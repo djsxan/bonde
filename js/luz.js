@@ -22,7 +22,7 @@ if(vel>.01){vec3 s=c;float n=1.;for(int i=1;i<4;i++){s+=texture2D(t,u-c0*dot(c0,
 c+=texture2D(b1,u).rgb*.42+texture2D(b2,u).rgb*(.5+noite*.25);gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,1.1);g=mix(g,g*g*(3.-2.*g),.34);g+=mix(vec3(-.006,.004,.016),vec3(.016,.006,-.012),smoothstep(.15,.8,l));g*=1.-dot(c0,c0)*.3;g+=(fract(sin(dot(gl_FragCoord.xy+tempo,vec2(12.9898,78.233)))*43758.5453)-.5)*.016;gl_FragColor=vec4(g,1.);}`, { t: { value: null }, b1: { value: null }, b2: { value: null }, a: { value: null }, ao: { value: 0 }, tempo: { value: 0 }, noite: { value: 0 }, vel: { value: 0 }, pa: { value: new T.Vector2() } }, true);
+vec3 g=gl_FragColor.rgb;float l=dot(g,vec3(.3,.59,.11));g=mix(vec3(l),g,.98);g=mix(g,g*g*(3.-2.*g),.2);g+=mix(vec3(-.006,.004,.016),vec3(.016,.006,-.012),smoothstep(.15,.8,l));g*=1.-dot(c0,c0)*.3;g+=(fract(sin(dot(gl_FragCoord.xy+tempo,vec2(12.9898,78.233)))*43758.5453)-.5)*.016;gl_FragColor=vec4(g,1.);}`, { t: { value: null }, b1: { value: null }, b2: { value: null }, a: { value: null }, ao: { value: 0 }, tempo: { value: 0 }, noite: { value: 0 }, vel: { value: 0 }, pa: { value: new T.Vector2() } }, true);
   const passe = (m, para) => { q.material = m; rend.setRenderTarget(para); rend.render(cena, cam); };
   const borrar = (par, n) => { const [a, b] = par; for (let k = 0; k < n; k++) { borra.uniforms.t.value = a.texture; borra.uniforms.d.value.set(1 / a.width, 0); passe(borra, b); borra.uniforms.t.value = b.texture; borra.uniforms.d.value.set(0, 1 / a.height); passe(borra, a); } };
   return {

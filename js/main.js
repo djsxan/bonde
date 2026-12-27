@@ -1,4 +1,5 @@
 // PRINCIPAL: tela, câmera, controles (toque, teclado e controle) e painel
+import { simples } from './real.js';
 import { T } from './geo.js';
 import { P, ZONAS, PASSO, PISTAS, carregar, adiante } from './pista.js';
 import { criarCenario, ambiente } from './cenario.js';
@@ -33,7 +34,7 @@ const ui = {
   },
 };
 const leve = toque || (navigator.hardwareConcurrency || 4) <= 4;
-const envs = ambiente(rend); let cenario, corrida, qual = salvo.qual ?? (toque ? 1 : 2), sombras = qual > 0 ? 1 : 0; const lente = criarLente(rend), GQ = ['leve', 'médio', 'alto'], qualidade = q => { qual = q; sombras = q ? 1 : 0; if (cenario) cenario.sol.castShadow = !!sombras; }, holofote = new T.SpotLight('#ffe6be', 0, 70, .42, .75, 1.3); cena.add(holofote, holofote.target); holofote.visible = qual === 2; const luzSombra = () => { const s = cenario.sol, r = leve ? 38 : 56; s.castShadow = !!sombras; s.shadow.mapSize.setScalar(leve ? 1536 : 3072); s.shadow.radius = 2.2; Object.assign(s.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 5, far: 260 }); s.shadow.camera.updateProjectionMatrix(); s.shadow.bias = -.0012; s.shadow.normalBias = .08; };
+const envs = ambiente(rend); let cenario, corrida, qual = salvo.qual ?? (toque ? 1 : 2), sombras = qual > 0 ? 1 : 0; const lente = criarLente(rend), GQ = ['leve', 'médio', 'alto'], qualidade = q => { qual = q; simples(q === 0); sombras = q ? 1 : 0; if (cenario) cenario.sol.castShadow = !!sombras; }, holofote = new T.SpotLight('#ffe6be', 0, 70, .42, .75, 1.3); cena.add(holofote, holofote.target); holofote.visible = qual === 2; const luzSombra = () => { const s = cenario.sol, r = leve ? 38 : 56; s.castShadow = !!sombras; s.shadow.mapSize.setScalar(leve ? 1536 : 3072); s.shadow.radius = 2.2; Object.assign(s.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 5, far: 260 }); s.shadow.camera.updateProjectionMatrix(); s.shadow.bias = -.0012; s.shadow.normalBias = .08; };
 function abrir(k) { pista = k; guarda.por({ pista }); if (corrida) { corrida.livrar(); cenario.livrar(); } carregar(k); cenario = criarCenario(cena, leve, envs); corrida = new Corrida(cena, cenario, ui, leve); corrida.ajuda = ajuda; corrida.papel = papel; corrida.dupla.toque = toque; luzSombra(); medir(); tracar(); }
 addEventListener('resize', medir);
 function tela(t) { document.body.dataset.tela = t; soltar(); }
@@ -151,7 +152,7 @@ function laco(ag) {
   if (dt > 0) fps += (1 / dt - fps) * .05; fT += dt; if (fT > 2.5) { fT = 0; if (fps < 36 && qual === 2) { qualidade(1); opcoes(); } else if (fps < 30 && qual && esc <= .85) { qualidade(0); opcoes(); } else if (fps < 42 && esc > .8) { esc = Math.max(.8, esc * .87); medir(); } else if (fps < 30 && cenario.alcance > 1) { cenario.alcance = 1; cenario.longe = 330; cena.fog.near = 60; } else if (fps > 57 && esc < escMax * .9) { esc = Math.min(escMax, esc * 1.06); medir(); } }
 }
 for (let i = 0; i < 5; i++) { const e = document.createElement('i'); e.id = 'rv' + i; $('prog').prepend(e); }
-abrir(pista); opcoes(); mapa(); dif(nivel); escPapel(papel); escolher(sel); tela('menu'); $('carga').remove();
+simples(qual === 0); abrir(pista); opcoes(); mapa(); dif(nivel); escPapel(papel); escolher(sel); tela('menu'); $('carga').remove();
 { const s = new URLSearchParams(location.search).get('sala'); if (s && podeRede) { $('sin').value = s.slice(0, 5).toUpperCase(); verSala(); } }
 if (window.__teste) window.J = { pinta, get qual() { return qual; }, qualidade(q) { qualidade(q); holofote.visible = q === 2; }, get corrida() { return corrida; }, get cenario() { return cenario; }, abrir, opcoes, set ajuda(v) { ajuda = v; opcoes(); }, escPapel, assento, mirar(y, p) { mirY = y; mirP = p; }, set camModo(v) { camModo = v; }, passo, quadro, rend, cena, cam, P, tela, correr, ui, set pausa(v) { pausa = v; } }; else requestAnimationFrame(laco);
 window.claude?.hot?.snapshot?.(() => ({ carro: sel, nivel, pista }));

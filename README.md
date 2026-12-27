@@ -36,6 +36,7 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/centro.js`, `js/marcos.js` | Centro do Rio em escala 1:1 |
 | `js/dupla.js`, `js/gente.js` | atirador, armas, gancho e desenho das pessoas |
 | `js/ronco.js` | motor e som ambiente gerados por código |
+| `js/real.js` | superfícies: sujeira, janelas com fundo, reflexo, poças, gente andando |
 | `js/ruas.js` | desenho e relevo das ruas reais |
 | `js/corrida.js` | rivais, trânsito e regras |
 | `js/briga.js` | furar pneu, carga da mala e óleo |
