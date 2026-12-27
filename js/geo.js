@@ -1,0 +1,94 @@
+// Ferramentas para montar modelos low-poly por código (sem baixar nenhum arquivo 3D)
+import * as T from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+export { T };
+// névoa que esquenta na direção do sol e esfria do lado oposto (vale para todos os materiais)
+export const SOLN = new Float32Array([0, 1, 0]);
+{ const C = T.ShaderChunk; C.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth;varying float vFogSol;uniform vec3 solF;\n#endif'; C.fog_vertex = '#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFogSol=max(dot(normalize(mvPosition.xyz),normalize((viewMatrix*vec4(solF,0.)).xyz)),0.);\n#endif'; C.fog_pars_fragment = '#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying float vFogSol;uniform float fogNear;uniform float fogFar;\n#endif'; C.fog_fragment = '#ifdef USE_FOG\nfloat fogFactor=smoothstep(fogNear,fogFar,vFogDepth);fogFactor=1.-(1.-fogFactor)*exp(-vFogDepth/(fogFar*1.5));vec3 fogC=fogColor*mix(vec3(.72,.82,1.),vec3(1.28,1.02,.7),pow(max(vFogSol,0.),2.5));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogC,fogFactor);\n#endif'; for (const k of ['basic', 'lambert', 'standard', 'physical', 'phong', 'points']) if (T.ShaderLib[k]) T.ShaderLib[k].uniforms.solF = { value: SOLN }; }
+export function sorteio(s) { return () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const brilho = (m) => {
+  m.onBeforeCompile = s => {
+    s.vertexShader = 'attribute float glow; varying float vGlow;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=glow;');
+    s.fragmentShader = 'varying float vGlow;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vGlow;');
+  }; return m;
+};
+export const MAT = brilho(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
+// vidro de verdade: escurece, reflete o céu e deixa ver o piloto
+export const MATG = new T.MeshStandardMaterial({ color: '#0c1416', transparent: true, opacity: .5, roughness: .04, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide });
+// lataria: "lus" vai de 0 (fosco) a 1 (pintura encerada); acima de 1 é vidro
+export const MATC = (() => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55 }); m.onBeforeCompile = s => {
+  s.vertexShader = 'attribute float glow,lus; varying float vGlow,vLus;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=glow;vLus=lus;');
+  s.fragmentShader = 'varying float vGlow,vLus;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vGlow;').replace('#include <opaque_fragment>', 'if(vLus>1.&&vGlow<.01)outgoingLight*=vec3(.27,.24,.21);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.9,.24,min(vLus,1.));if(vLus>1.)roughnessFactor=.05;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vLus>1.?0.:vLus*.3;');
+}; return m; })();
+const C = new T.Color(), V = T.Vector3;
+export class Geo {
+  constructor() { this.l = []; this.lu = 0; this.p = []; this.n = []; this.c = []; this.g = []; }
+  tri(a, b, c, cor, glow = 0) {
+    const u = new V().subVectors(b, a), v = new V().subVectors(c, a).cross(u).negate().normalize(); C.set(cor);
+    for (const q of [a, b, c]) { this.p.push(q.x, q.y, q.z); this.n.push(v.x, v.y, v.z); this.c.push(C.r, C.g, C.b); this.g.push(glow); this.l.push(this.lu); }
+    return this;
+  }
+  quad(a, b, c, d, cor, glow) { return this.tri(a, b, c, cor, glow).tri(a, c, d, cor, glow); }
+  // quadrilátero com normais suaves (p e n são listas de 4 vetores)
+  quadN(p, n, cor, glow = 0) { C.set(cor); for (const i of [0, 1, 2, 0, 2, 3]) { this.p.push(p[i].x, p[i].y, p[i].z); this.n.push(n[i].x, n[i].y, n[i].z); this.c.push(C.r, C.g, C.b); this.g.push(glow); this.l.push(this.lu); } return this; }
+  // caixa com topo afunilado: tx/tz = escala do topo, dz = desloca o topo
+  box(x, y, z, sx, sy, sz, cor, o = {}) {
+    const { tx = 1, tz = 1, dz = 0, ry = 0, rx = 0, rz = 0, g = 0 } = o, e = new T.Euler(rx, ry, rz);
+    const f = (i, j, k) => new V(i * sx / 2 * (j > 0 ? tx : 1), j * sy / 2, k * sz / 2 * (j > 0 ? tz : 1) + (j > 0 ? dz : 0)).applyEuler(e).add(new V(x, y, z));
+    const q = (a, b, c, d) => this.quad(f(...a), f(...b), f(...c), f(...d), cor, g);
+    q([-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]); q([1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]);
+    q([1, -1, 1], [1, -1, -1], [1, 1, -1], [1, 1, 1]); q([-1, -1, -1], [-1, -1, 1], [-1, 1, 1], [-1, 1, -1]);
+    q([-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]); q([-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]); return this;
+  }
+  cil(a, b, r1, r2, seg, cor, g = 0, tampa = true) {
+    a = new V(...a); b = new V(...b); const d = new V().subVectors(b, a).normalize(), u = Math.abs(d.y) > .9 ? new V(1, 0, 0) : new V(0, 1, 0), s = new V().crossVectors(u, d).normalize(), t = new V().crossVectors(d, s);
+    const f = (o, r, i) => { const k = i / seg * Math.PI * 2; return o.clone().addScaledVector(s, Math.cos(k) * r).addScaledVector(t, Math.sin(k) * r); };
+    for (let i = 0; i < seg; i++) { this.quad(f(a, r1, i), f(a, r1, i + 1), f(b, r2, i + 1), f(b, r2, i), cor, g); if (tampa) { this.tri(b, f(b, r2, i), f(b, r2, i + 1), cor, g); this.tri(a, f(a, r1, i + 1), f(a, r1, i), cor, g); } }
+    return this;
+  }
+  bola(x, y, z, sx, sy, sz, cor, det = 1, g = 0, rnd) {
+    const b = new T.IcosahedronGeometry(1, det).attributes.position, m = new Map(), f = i => { const q = new V().fromBufferAttribute(b, i); if (rnd) { const k = q.toArray().map(v => v.toFixed(2)).join(); if (!m.has(k)) m.set(k, .8 + rnd() * .4); q.multiplyScalar(m.get(k)); } return new V(q.x * sx + x, q.y * sy + y, q.z * sz + z); };
+    for (let i = 0; i < b.count; i += 3) this.tri(f(i), f(i + 1), f(i + 2), cor, g); return this;
+  }
+  fim() {
+    const g = new T.BufferGeometry(), a = (n, v, k) => g.setAttribute(n, new T.Float32BufferAttribute(v, k));
+    a('position', this.p, 3); a('normal', this.n, 3); a('color', this.c, 3); a('glow', this.g, 1); a('lus', this.l, 1); return g;
+  }
+  malha() { return new T.Mesh(this.fim(), MAT); }
+}
+export function engrenagem(r, dentes, larg, cor) {
+  const g = new Geo(); g.cil([0, 0, -larg / 2], [0, 0, larg / 2], r * .84, r * .84, 18, cor); g.cil([0, 0, -larg * .7], [0, 0, larg * .7], r * .3, r * .3, 10, '#c98a3a');
+  for (let i = 0; i < dentes; i++) { const a = i / dentes * Math.PI * 2; g.box(Math.cos(a) * r * .9, Math.sin(a) * r * .9, 0, r * .26, r * .24, larg, cor, { rz: a }); } return g;
+}
+export function tela(w, h, f, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h);
+  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; return t;
+}
+
+// ---------- vegetação: folhas em cartões recortados, tudo em um só desenho ----------
+const CEL = { copa: [0, 0], folha: [1, 0], ipe: [2, 0], palma: [3, 0], samambaia: [0, 1], banana: [1, 1], casca: [2, 1], capim: [3, 1] };
+export function texFolhas() {
+  const R = sorteio(5), L = 256, r = (a, b) => a + R() * (b - a);
+  return tela(1024, 512, g => {
+    const cel = (n, f) => { const [x, y] = CEL[n]; g.save(); g.beginPath(); g.rect(x * L, y * L, L, L); g.clip(); g.translate(x * L, y * L); f(); g.restore(); };
+    const fo = (x, y, c, l, a, cor) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = cor; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(c * .5, -l, c, 0); g.quadraticCurveTo(c * .5, l, 0, 0); g.fill(); g.strokeStyle = 'rgba(210,230,150,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 0); g.lineTo(c, 0); g.stroke(); g.restore(); };
+    const tufo = (n, tam, cores) => { for (let k = 0; k < n; k++) { const f = k / n, a = r(0, 6.3), d = Math.pow(R(), .6) * 104 * (1 - f * .15), x = 128 + Math.cos(a) * d, y = 128 + Math.sin(a) * d * .92; fo(x, y, r(.7, 1.2) * tam, r(.22, .34) * tam, a + r(-1, 1), cores(f, 1 - y / 256)); } };
+    const verde = (h, s) => (f, t) => `hsl(${h + r(-10, 12)},${s + r(-8, 8)}%,${9 + f * 17 + t * 13 + r(-3, 4)}%)`;
+    cel('copa', () => tufo(420, 24, verde(98, 48))); cel('folha', () => tufo(190, 44, verde(108, 50))); cel('ipe', () => { tufo(90, 24, verde(80, 35)); tufo(330, 17, (f, t) => `hsl(${44 + r(-5, 6)},95%,${38 + f * 14 + t * 14}%)`); });
+    const fronde = (n, tam, cor, larg) => { g.strokeStyle = '#6a7a35'; g.lineWidth = 5; g.beginPath(); g.moveTo(128, 254); g.lineTo(128, 6); g.stroke(); for (let k = 0; k < n; k++) { const t = k / n, y = 246 - t * 236, l = tam * Math.sin(Math.PI * Math.min(1, .18 + t * .8)); for (const s of [-1, 1]) fo(128, y, l, larg, s > 0 ? -.55 - t * .4 : Math.PI + .55 + t * .4, cor(R(), t)); } };
+    cel('palma', () => fronde(40, 118, (f, t) => `hsl(${88 + f * 14},42%,${17 + f * 13 + t * 8}%)`, 5)); cel('samambaia', () => fronde(26, 96, (f, t) => `hsl(${98 + f * 16},52%,${17 + f * 13 + t * 9}%)`, 9));
+    cel('banana', () => { g.fillStyle = '#3f7a26'; g.beginPath(); g.moveTo(128, 255); g.bezierCurveTo(30, 200, 44, 60, 128, 2); g.bezierCurveTo(212, 60, 226, 200, 128, 255); g.fill(); for (let y = 12; y < 250; y += 6) { g.strokeStyle = y % 12 ? 'rgba(20,60,14,.5)' : 'rgba(150,200,80,.35)'; g.lineWidth = 2; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(128, y + 12); g.lineTo(128 + s * 92, y - 14); g.stroke(); } } g.strokeStyle = '#a9c463'; g.lineWidth = 6; g.beginPath(); g.moveTo(128, 255); g.lineTo(128, 6); g.stroke(); });
+    cel('casca', () => { g.fillStyle = '#5a4a3a'; g.fillRect(0, 0, L, L); for (let k = 0; k < 420; k++) { g.fillStyle = `hsla(${r(22, 60)},${r(12, 28)}%,${r(12, 38)}%,.6)`; g.fillRect(r(0, L), r(-20, L), r(2, 7), r(14, 60)); } });
+    cel('capim', () => { for (let k = 0; k < 130; k++) { const x = r(14, 242), h = r(90, 235), d = r(-46, 46); g.strokeStyle = `hsl(${r(72, 104)},${r(34, 52)}%,${r(16, 38)}%)`; g.lineWidth = r(2, 5); g.beginPath(); g.moveTo(x, 256); g.quadraticCurveTo(x, 256 - h * .6, x + d, 256 - h); g.stroke(); } });
+  });
+}
+export class Veg {
+  constructor(s = 1) { this.p = []; this.n = []; this.u = []; this.R = sorteio(s); }
+  v(p, n, cel, u, w) { const [x, y] = CEL[cel]; this.p.push(p.x, p.y, p.z); this.n.push(n.x, n.y, n.z); this.u.push((x + .01 + u * .98) / 4, 1 - (y + .01 + (1 - w) * .98) / 2); }
+  // cartão: base b, para cima c (vetor), largura l (vetor), normal n
+  cartao(cel, b, c, l, n) { const q = (i, j) => b.clone().addScaledVector(l, i - .5).addScaledVector(c, j), P = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]; for (const [i, j] of P) { const p = q(i, j); this.v(p, n.isVector3 ? n : n(p), cel, i, j); } return this; }
+  tronco(a, b, r1, r2, seg = 6) { a = new V(...a); b = new V(...b); const f = (o, r, k) => { const t = k / seg * Math.PI * 2, n = new V(Math.cos(t), .1, Math.sin(t)); return [o.clone().addScaledVector(n, r), n]; }; for (let i = 0; i < seg; i++) { const A = f(a, r1, i), B = f(a, r1, i + 1), C = f(b, r2, i + 1), D = f(b, r2, i); for (const [q, u, w] of [[A, 0, 0], [B, 1, 0], [C, 1, 1], [A, 0, 0], [C, 1, 1], [D, 0, 1]]) this.v(q[0], q[1], 'casca', (i % 3 + u) / 3, w); } return this; }
+  // copa: cartões virados para fora em volta de um elipsoide
+  copa(cel, x, y, z, rx, ry, n, tam, baixo = -.25) { const R = this.R, c = new V(x, y, z); for (let i = 0; i < n; i++) { const h = baixo + (1 - baixo) * (i + .5) / n, a = i * 2.4 + R() * .5, s = Math.sqrt(1 - h * h), d = new V(Math.cos(a) * s, h, Math.sin(a) * s), p = new V(x + d.x * rx * .72, y + d.y * ry * .72, z + d.z * rx * .72), up = new V(R() - .5, 1.2, R() - .5).addScaledVector(d, -.4).normalize(), l = new V().crossVectors(up, d.clone().add(new V(R() - .5, R() - .5, R() - .5).multiplyScalar(.7))).normalize(), t = tam * (.8 + R() * .45); this.cartao(cel, p.addScaledVector(up, -t / 2), up.multiplyScalar(t), l.multiplyScalar(t), q => new V(q.x - x, (q.y - y) * 1.2 + ry * .45, q.z - z).normalize()); } return this; }
+  leque(cel, x, y, z, n, comp, larg, sobe, cai, ini = 0) { for (let i = 0; i < n; i++) { const a = ini + i / n * 6.283 + this.R() * .3, d = new V(Math.cos(a), 0, Math.sin(a)), l = new V(-d.z, 0, d.x).multiplyScalar(larg), b = new V(x, y, z), m = b.clone().addScaledVector(d, comp * .5).add(new V(0, sobe, 0)), e = b.clone().addScaledVector(d, comp * .95).add(new V(0, sobe - cai, 0)), N = new V(d.x * .4, 1, d.z * .4).normalize(); const Q = (A, B, w0, w1) => { const f = (o, s) => o.clone().addScaledVector(l, s); for (const [o, s, u, w] of [[A, -.5, 0, w0], [A, .5, 1, w0], [B, .5, 1, w1], [A, -.5, 0, w0], [B, .5, 1, w1], [B, -.5, 0, w1]]) this.v(f(o, s), N, cel, u, w); }; Q(b, m, 0, .5); Q(m, e, .5, 1); } return this; }
+  fim() { const g = new T.BufferGeometry(), a = (n, v, k) => g.setAttribute(n, new T.Float32BufferAttribute(v, k)); a('position', this.p, 3); a('normal', this.n, 3); a('uv', this.u, 2); return g; }
+}
