@@ -93,8 +93,11 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0}dd{margin:0
 <dl class="pc"><dt>W, S</dt><dd>Acelerar, frear e ré</dd><dt>A, D</dt><dd>Virar</dd><dt>Espaço</dt><dd>Freio de mão: vire e aperte para derrapar, solte o volante para endireitar</dd><dt>Shift</dt><dd>Nitro</dd><dt>F</dt><dd>Soltar óleo</dd><dt>N, B</dt><dd>Próxima música, ligar ou desligar a rádio</dd><dt>C, R, Esc</dt><dd>Câmera, voltar à rua, pausa</dd></dl>
 <p><b>Peso e piso:</b> freando, o carro joga o peso para a frente; acelerando, para trás. Paralelepípedo, terra e pista molhada seguram menos: freie antes. Com ajuda “muita”, a roda não trava.</p>
 <p>Dá para subir na calçada. Passe pela faixa da oficina para trocar peças. Lampião aceso na lateral indica atalho.</p>
-<p><b>Rádio:</b> toque as suas músicas enquanto corre. Os arquivos ficam só neste aparelho.</p>
-<label class="bl" style="display:block;text-align:center;cursor:pointer"><span id="musn">Escolher músicas</span><input id="mus" type="file" accept="audio/*" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label>
+<p><b>Rádio:</b> toque as suas músicas enquanto corre. A pasta pode ter outras dentro. Os arquivos ficam só neste aparelho e a rádio lembra deles da próxima vez.</p>
+<label id="lpas" class="bl" style="display:block;text-align:center;cursor:pointer">Escolher uma pasta<input id="pas" type="file" webkitdirectory multiple style="position:absolute;opacity:0;width:1px;height:1px"></label>
+<label class="bl" style="display:block;text-align:center;cursor:pointer">Escolher músicas<input id="mus" type="file" accept="audio/*" multiple style="position:absolute;opacity:0;width:1px;height:1px"></label>
+<p id="musn" role="status">Rádio vazia</p>
+<button id="must" class="bl" hidden>Tirar as músicas da rádio</button>
 <p style="font-size:14px;color:#a89f90">Traçado das ruas: © colaboradores do OpenStreetMap, licença ODbL. Prédios, ruas do Centro e morros: Data.Rio, Instituto Pereira Passos, Prefeitura do Rio. Relevo: SRTM, NASA. Fotos de asfalto, muro, pedra e chão: Poly Haven, CC0.</p>
 <div class="ops"><button class="bl oa"></button><button class="bl ot cel"></button><button class="bl os"></button></div><button id="fecha" class="bt">Entendi</button></div></section>
 <section id="pausa" class="cam folha"><div><h2>Pausa</h2><p id="zf"></p><button id="volta" class="bt">Voltar</button><button id="recomeca" class="bl">Recomeçar</button><div class="ops"><button class="bl oa"></button><button class="bl ot cel"></button><button class="bl os"></button></div><button id="sair" class="bl">Sair da corrida</button></div></section>
