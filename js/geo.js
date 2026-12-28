@@ -11,14 +11,31 @@ export const brilho = (m) => {
     s.fragmentShader = 'varying float vGlow;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vGlow;');
   }; return m;
 };
+// SOMBRA que amolece com a distância: nítida no pé do poste, macia na ponta. Substitui o filtro padrão da biblioteca.
+{ const k = 'shadowmap_pars_fragment', c = T.ShaderChunk[k], a = c.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )'), b = c.indexOf('#elif defined( SHADOWMAP_TYPE_VSM )'); if (a > 0 && b > a) T.ShaderChunk[k] = c.slice(0, a) + `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+vec2 tx=1./shadowMapSize;float gi=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,bz=0.,bn=0.;
+for(int i=0;i<6;i++){float r=sqrt((float(i)+.5)/6.)*4.5,a=float(i)*2.39996+gi;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(a),sin(a))*r*tx));if(z<shadowCoord.z){bz+=z;bn+=1.;}}
+if(bn>0.){float pe=clamp((shadowCoord.z-bz/bn)*190.,.9,6.5),s=0.;for(int i=0;i<11;i++){float r=sqrt((float(i)+.5)/11.)*pe,a=float(i)*2.39996+gi;s+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(a),sin(a))*r*tx,shadowCoord.z);}shadow=s/11.;}
+` + c.slice(b); }
+// REFLEXO DA RUA: a lataria e o vidro veem fachadas, janelas acesas, asfalto e postes passando, na direção certa da rua
+export const REF = { rua: { value: new T.Vector4(0, -1, 14, 14) }, mais: { value: new T.Vector4(0, 0, 0, 0) } }; // direção x,z e altura à esquerda e à direita; centro lateral, noite, mata, postes
+const REFLETE = q => `#include <lights_fragment_maps>
+#if defined(USE_ENVMAP)&&defined(RE_IndirectSpecular)
+{float qt=${q};if(qt>.02){vec3 rw=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix),wp=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;vec2 dr=rRua.xy,la=vec2(-dr.y,dr.x);float rl=dot(rw.xz,la),rd=dot(rw.xz,dr),ld=rl<0.?-1.:1.,t=11./max(abs(rl),.07),al=dot(wp.xz,dr)+rd*t,y=1.+rw.y*t,H=ld>0.?rRua.w:rRua.z,no=rMais.y,qd=floor(al/15.),h1=fract(sin(qd*12.9+ld*4.1)*4375.5),hb=H*(.55+.9*h1),pd=smoothstep(hb+.8,hb-.8,y)*step(.5,H)*smoothstep(150.,60.,t);
+vec2 jc=vec2(al/3.2,y/3.1),jn=abs(fract(jc)-.5);float jl=smoothstep(.34,.26,jn.x)*smoothstep(.36,.28,jn.y)*smoothstep(90.,30.,t),h2=fract(sin(dot(floor(jc),vec2(12.9,78.2)))*4375.5);
+vec3 dia=mix(vec3(.5,.42,.33),vec3(.3,.33,.33),h1)*(1.-.82*no),cp=mix(dia,dia*.28+step(.62,h2)*vec3(1.6,1.02,.5)*no,jl);cp=mix(cp,mix(vec3(.05,.085,.02),vec3(.12,.15,.04),h2)*(1.-.75*no),rMais.z);
+vec3 ch=vec3(.085,.08,.076)*(1.-.7*no);float bx=smoothstep(.03,-.05,rw.y);vec3 rf=mix(cp,ch,bx);radiance=mix(radiance,rf,max(pd,bx)*.92*min(qt,1.));
+if(rw.y>.04&&no>.05&&rMais.w>.5){vec2 hp=wp.xz+rw.xz*(7.4/rw.y);float a2=(fract(dot(hp,dr)/36.+.5)-.5)*36.,l2=abs(dot(hp,la)-rMais.x)-6.;radiance+=vec3(9.,7.4,5.2)*no*exp(-(a2*a2*.5+l2*l2*.22));}}}
+#endif`;
+export const refletir = (m, q) => { const a = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { a?.call(m, s, r); s.uniforms.rRua = REF.rua; s.uniforms.rMais = REF.mais; s.fragmentShader = 'uniform vec4 rRua,rMais;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', REFLETE(q)); }; m.customProgramCacheKey = () => 'ref' + q; return m; };
 export const MAT = brilho(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
 // vidro de verdade: escurece, reflete o céu e deixa ver o piloto
-export const MATG = new T.MeshStandardMaterial({ color: '#0c1416', transparent: true, opacity: .5, roughness: .04, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide });
+export const MATG = new T.MeshStandardMaterial({ color: '#0c1416', transparent: true, opacity: .5, roughness: .04, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide }); refletir(MATG, '1.');
 // lataria: "lus" vai de 0 (fosco) a 1 (pintura encerada); acima de 1 é vidro
-export const MATC = (() => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .55 }); m.onBeforeCompile = s => {
+export const MATC = (() => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .8 }); m.onBeforeCompile = s => {
   s.vertexShader = 'attribute float glow,lus; varying float vGlow,vLus;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=glow;vLus=lus;');
-  s.fragmentShader = 'varying float vGlow,vLus;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vGlow;').replace('#include <opaque_fragment>', 'if(vLus>1.&&vGlow<.01)outgoingLight*=vec3(.27,.24,.21);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.9,.24,min(vLus,1.));if(vLus>1.)roughnessFactor=.05;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vLus>1.?0.:vLus*.3;');
-}; return m; })();
+  s.fragmentShader = 'varying float vGlow,vLus;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vGlow;').replace('#include <opaque_fragment>', 'if(vLus>1.&&vGlow<.01)outgoingLight*=vec3(.27,.24,.21);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.9,.17,min(vLus,1.));if(vLus>1.)roughnessFactor=.05;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vLus>1.?0.:vLus*.3;');
+}; return refletir(m, 'vLus>1.?.6:smoothstep(.35,.8,vLus)'); })();
 const C = new T.Color(), V = T.Vector3;
 export class Geo {
   constructor() { this.l = []; this.lu = 0; this.p = []; this.n = []; this.c = []; this.g = []; }

@@ -41,9 +41,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/horizonte.js` | os morros do Rio no fundo, na posição certa |
 | `js/choques.js` | colisão entre todos os veículos, inclusive acidentados |
 | `js/povo.js` | pedestres que desviam, correm e são atropelados |
-| `js/gente.js` | desenho das pessoas |
+| `js/gente.js` | corpos, rostos e roupas das pessoas |
 | `js/avaria.js` | carro que quebra e volta |
-| `js/capricho.js` | detalhes de perto das casas da Rocinha |
+| `js/capricho.js` | detalhes de perto: casas da Rocinha, prédios, casarões, bares e bancas |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |
 | `js/real.js` | superfícies: sujeira, janelas com fundo, reflexo, poças, gente andando |

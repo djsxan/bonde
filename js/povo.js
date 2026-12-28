@@ -1,20 +1,20 @@
 // POVO: quem está na calçada reage. Uns pulam fora, uns correm do tiro, e quem não escapa voa. Sem sangue.
 import { T } from './geo.js';
 import { P, local } from './pista.js';
-import { tempo, andarAtor } from './real.js';
+import { tempo, andarAtor, variante, semente } from './real.js';
 import { efeito } from './som.js';
 const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), v1 = new V(), q1 = new T.Quaternion(), N = 14;
 export class Povo {
   constructor(c) {
     this.c = c; this.g = c.cen.gente; this.at = []; this.fora = []; this.vez = 0; const { F, somb } = this.g;
-    for (let i = 0; i < N; i++) { const [m, u, d] = andarAtor(this.g.mat), o = new T.Mesh(F[i % 3 ? 'genteA' : 'gente2A'][0], m); o.customDepthMaterial = d; somb(o, 1, 1); o.visible = false; o.frustumCulled = false; const g = new T.Group(); g.add(o); c.cena.add(g); this.at.push({ g, o, u, m, e: 0 }); }
+    for (let i = 0; i < N; i++) { const [m, u, d] = andarAtor(this.g.mat), o = new T.Mesh(F.genteA0[0], m); o.customDepthMaterial = d; somb(o, 1, 1); o.visible = false; o.frustumCulled = false; const g = new T.Group(); g.add(o); c.cena.add(g); this.at.push({ g, o, u, m, e: 0 }); }
   }
   // posição de agora: quem anda segue a mesma conta do shader
   onde(mt, s) { const e = mt.elements, sx = Math.hypot(e[0], e[1], e[2]); if (sx < .5) return null; if (sx < 1.015) return s.set(e[12], e[13], e[14]); const h = e[12] * .137 + e[14] * .071, hp = h - Math.floor(h), k = tempo.value * (1.05 + hp * .4) + hp * 32, ro = k - 32 * Math.floor(k / 32), fa = (ro < 16 ? ro : 32 - ro) - 8; return s.set(0, 0, -fa).applyMatrix4(mt); }
   some(o, j) { o.l[j][2] = 1; o.m.setMatrixAt(j, this.g.zero); o.m.instanceMatrix.needsUpdate = true; this.fora.push([o, j]); }
   limpar() { for (const [o, j] of this.fora) { o.l[j][2] = 0; o.on.delete(j); o.m.setMatrixAt(j, o.l[j][0]); o.m.instanceMatrix.needsUpdate = true; } this.fora.length = 0; for (const a of this.at) { a.e = 0; a.o.visible = false; } }
   livrar() { this.at.forEach(a => { this.c.cena.remove(a.g); a.m.dispose(); }); }
-  ator(o, j, p) { let a = this.at.find(a => !a.e); if (!a) { const E = this.c.eu.p; a = this.at.filter(a => a.t > 3).sort((x, y) => y.g.position.distanceToSquared(E) - x.g.position.distanceToSquared(E))[0]; if (!a) return null; } a.g.position.copy(p); a.g.quaternion.identity(); a.o.position.set(0, 0, 0); a.o.rotation.set(0, 0, 0); a.m.color.set(o.l[j][1]); a.o.visible = true; a.t = 0; a.u.amp.value = 0; a.u.ab.value = 0; a.chao = p.y; a.i = undefined; this.some(o, j); return a; }
+  ator(o, j, p) { let a = this.at.find(a => !a.e); if (!a) { const E = this.c.eu.p; a = this.at.filter(a => a.t > 3).sort((x, y) => y.g.position.distanceToSquared(E) - x.g.position.distanceToSquared(E))[0]; if (!a) return null; } a.g.position.copy(p); a.g.quaternion.identity(); a.o.position.set(0, 0, 0); a.o.rotation.set(0, 0, 0); { const e = o.l[j][0].elements; a.o.geometry = this.g.F[o.t + 'A' + variante(e)][0]; a.u.sem.value = semente(e); a.u.cam.value.set(o.l[j][1]); } a.o.visible = true; a.t = 0; a.u.amp.value = 0; a.u.ab.value = 0; a.chao = p.y; a.i = undefined; this.some(o, j); return a; }
   foge(o, j, p, de, vel) { const a = this.ator(o, j, p); if (!a) return; a.e = 1; const i = Math.max(0, Math.min(P.n - 2, de.i ?? 0)), n = v1.set(p.x - de.x, 0, p.z - de.z).normalize(); a.dx = n.x; a.dz = n.z; a.vel = vel; a.dur = rnd(2.5, 5); }
   atropela(o, j, p, c) { const a = this.ator(o, j, p); if (!a) return; const C = this.c, s = Math.sin(c.yaw), k = Math.cos(c.yaw), v = Math.hypot(c.v.x, c.v.z), lado = Math.sign((p.x - c.p.x) * k + (p.z - c.p.z) * s) || 1; a.e = 2; a.v = new V(c.v.x * rnd(.55, .85) + k * lado * v * .12, Math.min(7.5, 1.4 + v * .2), c.v.z * rnd(.55, .85) + s * lado * v * .12); a.w = new V(rnd(-1, 1), rnd(-1, 1) * .7, rnd(-1, 1)).normalize().multiplyScalar(Math.min(11, 2 + v * .35)); a.forte = v > 11; a.g.position.y += .85; a.o.position.y = -.85; a.u.ab.value = 1; if (!c.rem) { c.v.multiplyScalar(.975); if (v > 9) c.amassar(Math.min(6, 2 + v * .12), cl(((p.x - c.p.x) * k + (p.z - c.p.z) * s), -.7, .7), 1.9, 0, -1, .8); }
     if (p.distanceToSquared(C.eu.p) < 6400) { efeito('corpo', cl(v / 22, .25, 1)); efeito('grito', c === C.eu ? .9 : .5); } if (c === C.eu) C.tremor = Math.max(C.tremor, .25); }
