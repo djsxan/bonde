@@ -2,7 +2,7 @@
 
 Corrida de rua em 3D pelo Rio de Janeiro, no navegador. Funciona no celular e no computador.
 
-- 6 percursos: Morro, Orla, Linhas, Centro, Lapa e Barra, com ruas reais e dezenas de caminhos alternativos
+- 7 percursos: Morro, Orla, Linhas, Centro, Lapa, Barra e Rocinha, com ruas reais e dezenas de caminhos alternativos
 - Dupla no carro: um dirige, o outro atira, conserta e lança o gancho
 - 7 carros, peças que caem, drift, nitro, trânsito e briga entre os carros: furar pneu, abrir a mala, soltar óleo
 - Corrida com até 6 jogadores por código de sala
@@ -36,6 +36,7 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/centro.js`, `js/marcos.js` | Centro e Lapa em escala 1:1 |
 | `js/rio.js` | prédios, ruas e morros reais, em dados compactos |
 | `js/orla.js` | Copacabana, Ipanema e Leblon reais, em dados compactos |
+| `js/gavea.js` | São Conrado, Rocinha e Gávea reais, em dados compactos |
 | `js/horizonte.js` | os morros do Rio no fundo, na posição certa |
 | `js/choques.js` | colisão entre todos os veículos, inclusive acidentados |
 | `js/povo.js` | pedestres que desviam, correm e são atropelados |
@@ -53,4 +54,4 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 
 O traçado em `js/ruas.js` e o mapa do menu derivam do OpenStreetMap, © colaboradores do OpenStreetMap, sob a licença ODbL (https://www.openstreetmap.org/copyright). Relevo: missão SRTM, NASA.
 
-Prédios com altura, eixos de rua do Centro e relevo dos morros em `js/rio.js` e `js/orla.js` derivam de dados abertos do Data.Rio, Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro.
+Prédios com altura, eixos de rua do Centro e relevo dos morros em `js/rio.js`, `js/orla.js` e `js/gavea.js` derivam de dados abertos do Data.Rio, Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro.
