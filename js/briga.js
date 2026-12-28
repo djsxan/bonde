@@ -45,7 +45,7 @@ export class Briga {
   perto(c) { return c.p.distanceToSquared(this.c.eu.p) < 3600; }
   furar(o, r, de) {
     const C = this.c; if (o.rem || o.furo || o.caiu || o.imuneF > C.t) return; if (!(o.vida['r' + r] > 0)) r = [0, 1, 2, 3].find(k => o.vida['r' + k] > 0) ?? -1; if (r < 0) return;
-    o.furo = { r, t: FURADO }; o.imuneF = C.t + FURADO + 8; if (this.perto(o)) efeito('boom', .35); for (let k = 0; k < 14; k++) C.pt.solta(o.p.x + rnd(-1, 1), o.p.y + .4, o.p.z + rnd(-1, 1), o.v.x * .6 + rnd(-3, 3), rnd(1, 4), o.v.z * .6 + rnd(-3, 3), .5, .5, 1.4, .75, .74, .72, .5);
+    o.furo = { r, t: FURADO }; o.imuneF = C.t + FURADO + 8; if (this.perto(o)) efeito('pneu', .9); if (!o.solto3 && Math.abs(o.vf || 0) > 17) { o.guin += (r % 2 ? 1 : -1) * rnd(.7, 1.5); o.v.multiplyScalar(.9); } for (let k = 0; k < 14; k++) C.pt.solta(o.p.x + rnd(-1, 1), o.p.y + .4, o.p.z + rnd(-1, 1), o.v.x * .6 + rnd(-3, 3), rnd(1, 4), o.v.z * .6 + rnd(-3, 3), .5, .5, 1.4, .75, .74, .72, .5);
     if (o === C.eu) { C.tremor = Math.max(C.tremor, .4); C.ui.aviso(`${de.nomeReal || de.nome} furou seu pneu!`); }
   }
   receber(m, ac) { const c = ac(m.c); if (!c) return; if (m.k === 'furo') { const o = ac(m.o); if (o) this.furar(o, cl(m.r | 0, 0, 3), c); } else if (['mala', 'oleo'].includes(m.k) && c.rem) this.soltar(c, m); }

@@ -66,21 +66,21 @@ export class Carro {
       F.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); F.addScaledVector(N, -F.dot(N)).normalize(); L.crossVectors(F, N);
       let porta = null; if (l.r < 0) for (const r of P.ramos) if (l.i > r.de - 13 && l.i < r.de + 9 && l.lat * r.lado > l.w / 2 - 7.5 && I.dir * r.lado > .3 && !this.ia) porta = r;
       let vf = v.dot(F), vl = v.dot(L); const vel = Math.hypot(vf, vl); if (Math.abs(vl) > 10 && Math.abs(vl) > Math.abs(vf) * 1.3 && !this.der) { this.desgovernar(6, 0, 0); return this.tombar(dt); }
-      const fu = this.furo, dir = cl(I.dir + this.puxa + faltam * .035 * Math.sin(this.i * .3) + (fu ? (fu.r % 2 ? .13 : -.13) : 0), -1, 1);
+      const fu = this.furo, dir = cl(I.dir + this.puxa + faltam * .035 * Math.sin(this.i * .3) + (fu ? (fu.r % 2 ? .17 : -.17) : 0), -1, 1);
       const AJ = [0, FIS.aj, 1][this.ajuda | 0] || 0, turbo = I.nitro && this.nitro > 0 && I.ac > 0; if (turbo) this.nitro = Math.max(0, this.nitro - dt * .3); this.turbo = turbo || this.boost > 0;
-      const vm = (m.vmax * leveza + (turbo ? 9 : 0)) * (1 - faltam * .075) * (fu ? .84 : 1) * (this.elastico || 1) * (1 - this.motor * .12);
+      const vm = (m.vmax * leveza + (turbo ? 9 : 0)) * (1 - faltam * .075) * (fu ? .74 : 1) * (this.elastico || 1) * (1 - this.motor * .24);
       // câmbio automático de 5 marchas: força cai marcha a marcha, com um respiro na troca
       const mx = MARCHA[this.mar]; this.troca -= dt; if (vf > mx * .97 && this.mar < 5) { this.mar++; this.troca = .26; this.trocou = 1; } else if (this.mar > 1 && vf < MARCHA[this.mar - 1] * .72) { this.mar--; this.troca = .08; } this.rpm = cl(Math.abs(vf) / MARCHA[this.mar], .12, 1.05);
       // pneu ocupado em virar sobra pouco para acelerar, e arrasta
       const uso = Math.min(1, Math.abs(this.guin * vf) / 20) ** 2 * (this.der || this.ia ? 0 : 1); if (vf > 14) vf -= uso * (this.ajuda ? 1.9 : .8) * dt;
-      const pot = m.acel * (1 - (this.ajuda ? .5 : .3) * uso) * (turbo ? 1.7 : 1) * (m.ev ? cl(1.12 - Math.abs(vf) * .0125, .5, 1.12) : FORCA[this.mar] * (this.troca > 0 ? .25 : 1)) * (1 - this.motor * .3); let ac = I.ac, fr = I.fr;
+      const pot = m.acel * (1 - (this.ajuda ? .5 : .3) * uso) * (turbo ? 1.7 : 1) * (m.ev ? cl(1.12 - Math.abs(vf) * .0125, .5, 1.12) : FORCA[this.mar] * (this.troca > 0 ? .25 : 1)) * (1 - this.motor * .5); let ac = I.ac, fr = I.fr;
       if (AJ === 1) { const lm = limite(l.raw, 12) * .97 + (this.der ? 4 : 0); if (vf > lm + 1) { ac = 0; fr = Math.max(fr, cl((vf - lm) / 6, 0, .9)); } }
       if (ac) vf += pot * ac * (vf < vm ? Math.max(.05, 1 - Math.pow(Math.max(0, vf) / vm, 2.9)) : -.25) * dt; else vf -= Math.sign(vf) * Math.min(Math.abs(vf), (.8 + Math.abs(vf) * .05) * dt); // freio-motor
       if (fr) vf -= (vf > 0 ? 15.5 * (this.molhado ? .85 : 1) : vf > -7 ? 4.5 : 0) * fr * dt; if (I.drift && vf > 4) vf -= 4.5 * dt;
       if (this.boost > 0 && vf < this.boostV) vf = Math.min(this.boostV, vf + 9 * dt);
       // PNEUS: cada eixo tem aderência própria. O peso vai para a frente ao frear e para trás ao acelerar;
       // o freio de mão tira aderência só da traseira, e é daí que nasce a derrapagem
-      const av = Math.max(4, Math.abs(vf)), aG = 20.5 * m.curva * (this.molhado ? .84 : 1) * (1 - faltam * .06) * (this.ia ? 1.12 : 1) * (fu ? .86 : 1) * (this.oleo > 0 ? .3 : 1), pf = cl(.51 + .09 * fr - .04 * ac, .4, .62);
+      const av = Math.max(4, Math.abs(vf)), aG = 20.5 * m.curva * (this.molhado ? .84 : 1) * (1 - faltam * .06) * (this.ia ? 1.12 : 1) * (fu ? .78 : 1) * (this.oleo > 0 ? .3 : 1), pf = cl(.51 + .09 * fr - .04 * ac, .4, .62);
       const gF = aG * pf * Math.sqrt(1 - (.5 * fr) ** 2), gT = aG * (1 - pf) * (I.drift ? .4 : 1 - .1 * ac * (Math.abs(vl) > 3 ? 1 : 0)), beta0 = Math.atan2(vl, av), dMax = Math.min(.58, Math.atan(2.6 * aG / (av * av)) + FIS.folga);
       this.vol += (dir - this.vol) * (1 - Math.exp(-lerpN(FIS.vol0, FIS.vol1, cl(av / 50, 0, 1)) * dt)); let dl = this.vol * dMax + beta0 * (this.ia ? .8 : AJ ? FIS.alin : FIS.alin0);
       if (porta) dl = cl(Math.atan2(Math.sin(l.a + porta.lado * .5 - this.yaw), Math.cos(l.a + porta.lado * .5 - this.yaw)) * .8, -.35, .35);
@@ -151,7 +151,7 @@ export class Carro {
 }
 Object.assign(Carro.prototype, BATIDA);
 export function colidir(a, b) {
-  const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, dy = b.p.y - a.p.y; if (Math.abs(dy) > 1.7 || dx * dx + dz * dz > 22) return 0;
+  const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, dy = b.p.y - a.p.y; if (Math.abs(dy) > 1.7 || dx * dx + dz * dz > 22 || a.solto3 || b.solto3 || Math.cos(a.yaw - b.yaw) < .9 && Math.cos(a.yaw - b.yaw) > -.9) return 0;
   const s = Math.sin(a.yaw), c = Math.cos(a.yaw), lx = dx * c + dz * s, lz = dx * s - dz * c, px = 1.86 - Math.abs(lx), pz = 4.1 - Math.abs(lz); if (px <= 0 || pz <= 0) return 0;
   let nx, nz, pen; const lado = px < pz * .8; if (lado) { const k = Math.sign(lx) || 1; nx = c * k; nz = s * k; pen = px; } else { const k = Math.sign(lz) || 1; nx = s * k; nz = -c * k; pen = pz; }
   const ma = massa(a), mb = massa(b), u = mb / (ma + mb), move = (o, k) => { o.p.x += nx * k; o.p.z += nz * k; if (o.solto3) { o.solto3.cm.x += nx * k; o.solto3.cm.z += nz * k; } }; move(a, -pen * u); move(b, pen * (1 - u));

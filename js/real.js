@@ -1,6 +1,6 @@
 // REAL: o que tira a cara de plástico das superfícies. Tudo no shader, sem baixar imagem:
 // sujeira e variação no espaço do mundo, janelas com fundo e reflexo, poças, folha contra a luz e gente andando.
-import { T, SOLN, sorteio } from './geo.js';
+import { T, SOLN, sorteio, brilho } from './geo.js';
 export const tempo = { value: 0 }, molhado = { value: 0 }, noiteU = { value: 0 };
 // ruído contínuo em 4 canais: [largo, médio, fino, riscos verticais]
 const ruido = (() => {
@@ -57,11 +57,15 @@ vec3 w=(modelMatrix*mw).xyz;vec4 a=textureLod(ru,w.xz*.019,0.),b=textureLod(ru,(
 const PASSO_V = `
 float hp=0.,an=0.,vo=1.,fa=0.,ld=0.;
 #ifdef USE_INSTANCING
-hp=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5);an=step(1.015,length(instanceMatrix[0].xyz));ld=length(instanceMatrix[2].xyz)-1.;
+hp=fract(dot(instanceMatrix[3].xz,vec2(.137,.071)));an=step(1.015,length(instanceMatrix[0].xyz));ld=length(instanceMatrix[2].xyz)-1.;
 #endif
 float ro=mod(tempo*(1.05+hp*.4)+hp*32.,32.);vo=ro<16.?1.:-1.;fa=(ro<16.?ro:32.-ro)-8.;`, ANDA_V = `
 if(an>.5){float w=sin(tempo*(6.2+hp*1.6)+hp*20.),l=sign(position.x);float pe=smoothstep(.95,.05,position.y),bz=step(.165,abs(position.x))*smoothstep(1.34,.8,position.y);transformed.z+=w*l*(pe*.34-bz*.3)*(1.-step(.165,abs(position.x))*step(.7,position.y)*pe);transformed.y+=abs(w)*.03+max(0.,-w*l)*pe*.09;transformed.xz*=vo;transformed.z-=fa;transformed.y+=fa*ld;}else{transformed.x+=sin(tempo*(.7+hp*.5)+hp*30.)*.018*position.y;transformed.z+=cos(tempo*.6+hp*40.)*.012*position.y;}`;
-export const andar = m => emenda(m, 'anda', s => { s.uniforms.tempo = tempo; s.vertexShader = 'uniform float tempo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + (s.vertexShader.includes('float hp=0.') ? '' : PASSO_V) + ANDA_V); if (s.vertexShader.includes('#include <beginnormal_vertex>')) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifdef USE_INSTANCING\n{float h2=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5);if(length(instanceMatrix[0].xyz)>1.015&&mod(tempo*(1.05+h2*.4)+h2*32.,32.)>=16.)objectNormal.xz*=-1.;}\n#endif'); });
+export const andar = m => emenda(m, 'anda', s => { s.uniforms.tempo = tempo; s.vertexShader = 'uniform float tempo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>' + (s.vertexShader.includes('float hp=0.') ? '' : PASSO_V) + ANDA_V); if (s.vertexShader.includes('#include <beginnormal_vertex>')) s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n#ifdef USE_INSTANCING\n{float h2=fract(dot(instanceMatrix[3].xz,vec2(.137,.071)));if(length(instanceMatrix[0].xyz)>1.015&&mod(tempo*(1.05+h2*.4)+h2*32.,32.)>=16.)objectNormal.xz*=-1.;}\n#endif'); });
+// a mesma pessoa solta da calçada: fase e amplitude da passada vêm da simulação; ab abre os braços
+export const andarAtor = base => { const u = { fase: { value: 0 }, amp: { value: 0 }, ab: { value: 0 } }, f = s => { Object.assign(s.uniforms, u); s.vertexShader = 'attribute float bra;uniform float fase,amp,ab;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+{float w=sin(fase),l=sign(position.x),pe=smoothstep(.95,.05,position.y)*(1.-bra);transformed.z+=w*l*pe*.42*amp;transformed.y+=(abs(w)*.03+max(0.,-w*l)*pe*.16)*amp;if(bra>.5){vec3 o=vec3(l*.18,1.3,0.),d=transformed-o;float a=ab*l*(1.1+l*.35),c=cos(a),q=sin(a);d.xy=vec2(d.x*c-d.y*q,d.x*q+d.y*c);a=w*l*.7*amp;c=cos(a);q=sin(a);d.yz=vec2(d.y*c-d.z*q,d.y*q+d.z*c);transformed=o+d;}}`); }, m = brilhoDe(base), d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); emenda(m, 'ator', f); emenda(d, 'atorS', f); return [m, u, d]; };
+const brilhoDe = b => brilho(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: b.emissive.clone() }));
 export const sombraAnda = () => andar(new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }));
 // lataria de rua: poeira embaixo, para carro nenhum parecer recém-saído da loja
 export const empoeirar = m => emenda(m, 'po', s => { s.uniforms.ru = { value: ruido }; s.vertexShader = 'varying vec3 vPO;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvPO=position;'); s.fragmentShader = 'varying vec3 vPO;uniform sampler2D ru;float poe=0.;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>

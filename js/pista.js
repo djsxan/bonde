@@ -1,8 +1,9 @@
 // PISTAS: os três percursos, as zonas da cidade e os atalhos. Para mudar a corrida, mexa aqui.
 import { RUAS, CENTRO } from './ruas.js';
+import { TRACO, MAPA } from './rio.js';
 export const PASSO = 4; // metros entre amostras
 export const G = 17;
-export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32 };
+export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35 };
 // rua = largura da calçada de cada lado (dá para subir nela); sem muro, quem limita são as fachadas
 // piso, muro [cor, cor, altura], t = inclinação do terreno [esquerda, direita], c = cor do chão [esquerda, direita]
 export const ZONAS = [
@@ -39,15 +40,20 @@ export const ZONAS = [
   { nome: 'Cinelândia', frase: 'Teatro, biblioteca e protesto na mesma praça.', piso: 'avenida', muro: ['#c9c3b4', '#beb8a9', 0.2], t: [.002, .002], c: ['#a39c8e', '#7a746a'], rua: 4.5 },
   { nome: 'Avenida Chile', frase: 'Concreto, vidro e petróleo.', piso: 'avenida', muro: ['#c9c3b4', '#beb8a9', 0.2], t: [.002, .002], c: ['#6a7450', '#6a7450'], rua: 4 },
   { nome: 'Arcos da Lapa', frase: 'Aqueduto, bonde, samba. Nessa ordem.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', 0.2], t: [.002, .002], c: ['#8a8274', '#8a8274'], rua: 3.2 },
+  { nome: 'Rua do Lavradio', frase: 'Antiquário de dia, gafieira de noite.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', 0.2], t: [.002, .002], c: ['#8a8274', '#8a8274'], rua: 3.2 },
+  { nome: 'Saara', frase: 'Tem de tudo. E se não tiver, o vizinho arruma.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', 0.2], t: [.002, .002], c: ['#8a8274', '#8a8274'], rua: 3.2 },
+  { nome: 'Pedra do Sal', frase: 'Pequena África: o samba nasceu nesta esquina.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', 0.2], t: [.002, .002], c: ['#8a8274', '#8a8274'], rua: 3.2 },
 ];
+const LP = TRACO.lapa.da, parte = (n, a, b) => { RUAS['lapa_' + n] = { da: LP.slice(a, b), dy: [] }; return ['lapa_' + n, 0, 0]; }; RUAS.largo = { da: TRACO.largo.da, dy: TRACO.largo.da.map((_, i, a) => i > a.length - 88 ? 24 * Math.min(1, (i - a.length + 88) / 14) : 0) };
+const reais = n => TRACO[n].ramos.map(r => ({ ...r, abre: 1, larg: 9.5, piso: 'rua', porta: 'aberta' }));
 // trecho = [comprimento, curva em graus (+ direita), desnível, largura, zona, altura livre embaixo, tipo]
 // ou [nome em ruas.js, , , largura, zona, altura livre]: rua real, com o desenho e a subida de verdade
 // 'vao' na via principal é só um lugar marcante (ponte, mirante): a rua passa inteira. Pulo de verdade só nos caminhos alternativos (salto)
 export const PISTAS = [
-  { id: 'morro', nome: 'Do Morro ao Baile', titulo: ['Do Morro', 'ao Baile'], sub: 'Lapa, Santa Teresa, Floresta, Rocinha', rumo: 205, y: 14, mar: -26, hora: [.3, .95],
-    mapa: [[-43.1825,-22.9152],[-43.182,-22.9164],[-43.1814,-22.9158],[-43.1811,-22.9163],[-43.1816,-22.9167],[-43.1831,-22.9162],[-43.1841,-22.916],[-43.1846,-22.9166],[-43.1845,-22.9178],[-43.1833,-22.9185],[-43.1835,-22.9192],[-43.1848,-22.92],[-43.1848,-22.9211],[-43.1857,-22.9216],[-43.1865,-22.9217],[-43.1876,-22.922],[-43.1879,-22.9225],[-43.1876,-22.9236],[-43.1877,-22.9243],[-43.1883,-22.9243],[-43.1891,-22.9249],[-43.1898,-22.9247],[-43.1908,-22.9257],[-43.1917,-22.9264],[-43.1927,-22.9273],[-43.2416,-22.9658],[-43.2419,-22.9664],[-43.2425,-22.9672],[-43.2436,-22.9671],[-43.244,-22.9668],[-43.2445,-22.9665],[-43.2452,-22.9663],[-43.2458,-22.9657],[-43.2464,-22.9658],[-43.2467,-22.967],[-43.2466,-22.9675],[-43.2471,-22.968],[-43.2477,-22.9682],[-43.2483,-22.9676],[-43.2492,-22.9673],[-43.2493,-22.9678],[-43.2496,-22.9681],[-43.2506,-22.9678],[-43.2513,-22.9679],[-43.2518,-22.9689],[-43.2526,-22.9688],[-43.2534,-22.9688],[-43.2542,-22.9691],[-43.2541,-22.9699],[-43.2555,-22.9705],[-43.2554,-22.9709],[-43.2546,-22.9712],[-43.254,-22.9715],[-43.2532,-22.972],[-43.2523,-22.9727],[-43.251,-22.9727],[-43.2502,-22.973],[-43.2488,-22.9813],[-43.2478,-22.9817],[-43.2467,-22.9815],[-43.2456,-22.9823],[-43.2463,-22.9824],[-43.2476,-22.9828],[-43.2471,-22.9832],[-43.246,-22.9839],[-43.2452,-22.9848],[-43.244,-22.9855],[-43.2432,-22.9858],[-43.2435,-22.9859],[-43.2445,-22.986],[-43.2454,-22.9864],[-43.2455,-22.9868],[-43.2474,-22.9865],[-43.2476,-22.9866],[-43.2465,-22.9871],[-43.2458,-22.9874],[-43.2454,-22.9876],[-43.245,-22.9879],[-43.2455,-22.9878],[-43.2462,-22.9876],[-43.247,-22.9881],[-43.2481,-22.988],[-43.2489,-22.9885],[-43.2498,-22.989],[-43.2511,-22.9894],[-43.2516,-22.9893],[-43.2517,-22.9894],[-43.2515,-22.9895],[-43.2523,-22.9896],[-43.2522,-22.9899],[-43.2524,-22.9908],[-43.2533,-22.9913],[-43.2539,-22.992]],
+  { id: 'morro', nome: 'Do Morro ao Baile', titulo: ['Do Morro', 'ao Baile'], sub: 'Lapa, Santa Teresa, Floresta, Rocinha', cidade: 'largo', rumo: TRACO.largo.rumo * 180 / Math.PI, y: 14, mar: -26, hora: [.3, .95],
+    mapa: [...MAPA.largo,[-43.1831,-22.9162],[-43.1841,-22.916],[-43.1846,-22.9166],[-43.1845,-22.9178],[-43.1833,-22.9185],[-43.1835,-22.9192],[-43.1848,-22.92],[-43.1848,-22.9211],[-43.1857,-22.9216],[-43.1865,-22.9217],[-43.1876,-22.922],[-43.1879,-22.9225],[-43.1876,-22.9236],[-43.1877,-22.9243],[-43.1883,-22.9243],[-43.1891,-22.9249],[-43.1898,-22.9247],[-43.1908,-22.9257],[-43.1917,-22.9264],[-43.1927,-22.9273],[-43.2416,-22.9658],[-43.2419,-22.9664],[-43.2425,-22.9672],[-43.2436,-22.9671],[-43.244,-22.9668],[-43.2445,-22.9665],[-43.2452,-22.9663],[-43.2458,-22.9657],[-43.2464,-22.9658],[-43.2467,-22.967],[-43.2466,-22.9675],[-43.2471,-22.968],[-43.2477,-22.9682],[-43.2483,-22.9676],[-43.2492,-22.9673],[-43.2493,-22.9678],[-43.2496,-22.9681],[-43.2506,-22.9678],[-43.2513,-22.9679],[-43.2518,-22.9689],[-43.2526,-22.9688],[-43.2534,-22.9688],[-43.2542,-22.9691],[-43.2541,-22.9699],[-43.2555,-22.9705],[-43.2554,-22.9709],[-43.2546,-22.9712],[-43.254,-22.9715],[-43.2532,-22.972],[-43.2523,-22.9727],[-43.251,-22.9727],[-43.2502,-22.973],[-43.2488,-22.9813],[-43.2478,-22.9817],[-43.2467,-22.9815],[-43.2456,-22.9823],[-43.2463,-22.9824],[-43.2476,-22.9828],[-43.2471,-22.9832],[-43.246,-22.9839],[-43.2452,-22.9848],[-43.244,-22.9855],[-43.2432,-22.9858],[-43.2435,-22.9859],[-43.2445,-22.986],[-43.2454,-22.9864],[-43.2455,-22.9868],[-43.2474,-22.9865],[-43.2476,-22.9866],[-43.2465,-22.9871],[-43.2458,-22.9874],[-43.2454,-22.9876],[-43.245,-22.9879],[-43.2455,-22.9878],[-43.2462,-22.9876],[-43.247,-22.9881],[-43.2481,-22.988],[-43.2489,-22.9885],[-43.2498,-22.989],[-43.2511,-22.9894],[-43.2516,-22.9893],[-43.2517,-22.9894],[-43.2515,-22.9895],[-43.2523,-22.9896],[-43.2522,-22.9899],[-43.2524,-22.9908],[-43.2533,-22.9913],[-43.2539,-22.992]],
     trechos: [
-      [130, 0, 0, 20, 0, 0, ''], [56, 84, 0, 20, 0, 0, 'esq'], [100, 0, 0, 20, 0, 0, ''], [56, -82, 0, 20, 0, 0, 'esq'], [120, 0, 2, 20, 0, 0, ''], [60, -20, 3, 17, 0, 0, ''],
+      ['largo', 0, 0, 19, 0, 0, ''],
       ['murtinho', 0, 0, 15, 1, 0, ''], ['alexandrino', 0, 0, 15, 2, 0, ''], [110, 30, 8, 15, 3, 0, ''],
       ['horto', 0, 0, 16, 3, 0, ''], [60, 0, 3, 16, 4, 1, ''], [20, 0, 1, 16, 4, 13, 'vao'], [60, 0, 3, 16, 4, 0, ''], ['castorina', 0, 0, 16, 3, 0, ''], ['mirante', 0, 0, 16, 5, 0, ''],
       [40, 0, 0, 16, 5, 1, ''], [24, 0, -1, 16, 5, 14, 'vao'], [140, 30, -20, 17, 6, 0, ''], ['gavea', 0, 0, 17, 6, 0, ''], [60, 0, -2, 16, 6, 2, ''], [20, 0, -2, 15, 7, 12, 'vao'], [50, 0, -5, 15, 7, 3, ''],
@@ -63,34 +69,35 @@ export const PISTAS = [
     trechos: [
       ['vermelha', 0, 0, 20, 15, 10, ''], [150, -26, -9, 19, 15, 1, ''], [56, -78, 0, 20, 21, 0, 'esq'], [120, 0, 0, 18, 21, 0, ''], [56, 84, 0, 20, 21, 0, 'esq'], [150, -10, 0, 18, 21, 0, ''], [56, -84, 0, 20, 21, 0, 'esq'], [110, 0, 0, 18, 21, 0, ''], [56, 80, 0, 20, 21, 0, 'esq'], [90, 0, 0, 18, 21, 0, ''], [260, -30, 0, 22, 16, 0, ''], [300, 10, 0, 22, 16, 0, ''], [210, -52, 4.9, 20, 16, 1, ''], [120, -10, 6, 19, 17, 1, ''], ['amarela', 0, 0, 19, 17, 0, ''], [120, 0, 7, 19, 17, 0, ''], [120, 0, 0, 18, 18, 0, ''], [240, -26, -4, 18, 18, 0, ''], [240, 22, -6, 18, 18, 0, ''], ['jacare', 0, 0, 18, 19, 0, ''], [70, 0, 3.3, 18, 19, 5, ''], [20, 0, -2.2, 18, 19, 12, 'vao'], [16, 0, -1.8, 18, 19, 0, ''], [250, -10, -4, 19, 19, 0, ''], [260, 8, 0, 25, 13, 0, ''], [56, 82, 0, 22, 13, 0, 'esq'], [110, 0, 0, 20, 13, 0, ''], [56, -82, 0, 22, 13, 0, 'esq'], [170, 0, 0, 22, 13, 0, ''], [170, 0, 0, 22, 13, 0, 'fim']],
     atalhos: [] },
-  { id: 'centro', nome: 'Centro Velho', titulo: ['Centro', 'Velho'], sub: 'Ponte, Praça Mauá, Candelária, Praça XV, Cinelândia, Lapa', rumo: 219.66, y: 27, mar: 0, hora: [.12, .62], centro: 1,
+  { id: 'centro', nome: 'Centro Velho', titulo: ['Centro', 'Velho'], sub: 'Ponte, Praça Mauá, Candelária, Praça XV, Cinelândia, Lapa', rumo: 219.66, y: 27, mar: 0, hora: [.12, .62], centro: 1, cidade: 'centro',
     mapa: [[-43.17,-22.877],[-43.199,-22.885],[-43.201,-22.8915],[-43.1897,-22.893],[-43.1892,-22.8932],[-43.1886,-22.8933],[-43.1881,-22.8935],[-43.1876,-22.8936],[-43.1871,-22.8938],[-43.1866,-22.894],[-43.1861,-22.8942],[-43.1856,-22.8944],[-43.1851,-22.8946],[-43.1846,-22.8948],[-43.1841,-22.895],[-43.1836,-22.8952],[-43.1831,-22.8954],[-43.1826,-22.8956],[-43.1821,-22.8958],[-43.1815,-22.896],[-43.1811,-22.8963],[-43.1808,-22.8967],[-43.1806,-22.8971],[-43.1803,-22.8976],[-43.1801,-22.8981],[-43.18,-22.8985],[-43.1798,-22.899],[-43.1796,-22.8995],[-43.1795,-22.9],[-43.1793,-22.9005],[-43.1792,-22.901],[-43.1787,-22.9012],[-43.1782,-22.9012],[-43.1776,-22.9012],[-43.1771,-22.901],[-43.1766,-22.9011],[-43.1764,-22.9016],[-43.1761,-22.902],[-43.1758,-22.9025],[-43.1755,-22.9029],[-43.1752,-22.9033],[-43.1749,-22.9037],[-43.1746,-22.9041],[-43.1743,-22.9046],[-43.1741,-22.905],[-43.1738,-22.9054],[-43.1735,-22.9059],[-43.1733,-22.9064],[-43.1732,-22.9069],[-43.173,-22.9073],[-43.1729,-22.9078],[-43.1727,-22.9083],[-43.1725,-22.9088],[-43.1724,-22.9093],[-43.1722,-22.9098],[-43.1721,-22.9102],[-43.1719,-22.9107],[-43.172,-22.9112],[-43.1723,-22.9116],[-43.1728,-22.9119],[-43.1732,-22.9122],[-43.1736,-22.9125],[-43.1741,-22.9128],[-43.1746,-22.9128],[-43.1749,-22.9125],[-43.1751,-22.912],[-43.1753,-22.9115],[-43.1754,-22.911],[-43.1756,-22.9105],[-43.1758,-22.9101],[-43.1759,-22.9096],[-43.1761,-22.9091],[-43.1762,-22.9086],[-43.1765,-22.9082],[-43.177,-22.9081],[-43.1775,-22.9083],[-43.178,-22.9084],[-43.1785,-22.9085],[-43.1791,-22.9086],[-43.1796,-22.9088],[-43.1801,-22.909],[-43.1801,-22.9095],[-43.1799,-22.91],[-43.1798,-22.9105],[-43.1796,-22.9109],[-43.1794,-22.9114],[-43.1793,-22.9119],[-43.1791,-22.9124],[-43.1791,-22.9129],[-43.1795,-22.9132],[-43.1801,-22.9132],[-43.1806,-22.9131],[-43.1811,-22.9131],[-43.1817,-22.913]],
     trechos: [
       [820, -6, -4, 21, 23, 24, ''], [240, -60, -13, 20, 23, 8, ''], [240, -4, -7, 22, 16, 1, ''], [140, -42, 0, 23, 16, 0, ''],
       ['porto', 0, 0, 24, 24, 0, ''], ['maua', 0, 0, 25, 25, 0, ''], ['riobranco', 0, 0, 26, 26, 0, ''], ['vargas', 0, 0, 26, 26, 0, ''], ['marco', 0, 0, 21, 27, 0, ''], ['castelo', 0, 0, 27, 28, 0, ''], ['beiramar', 0, 0, 26, 29, 0, ''], ['cinelandia', 0, 0, 25, 30, 0, ''], ['chile', 0, 0, 26, 31, 0, ''], ['lapa', 0, 0, 20, 32, 0, ''], ['lapafim', 0, 0, 20, 32, 0, 'fim']],
     atalhos: [] },
+  { id: 'lapa', nome: 'Lapa até o Porto', titulo: ['Lapa', 'até o Porto'], sub: 'Lavradio, Tiradentes, Pedra do Sal, Praça Mauá, Rio Branco inteira', rumo: TRACO.lapa.rumo * 180 / Math.PI, y: 4, mar: 0, hora: [.16, .78], cidade: 'lapa', mapa: MAPA.lapa,
+    trechos: [[...parte('a', 0, 78), 21, 32, 0, ''], [...parte('b', 78, 243), 20, 33, 0, ''], [...parte('c', 243, 449), 21, 34, 0, ''], [...parte('d', 449, 736), 20, 35, 0, ''], [...parte('e', 736, 786), 24, 25, 0, ''], [...parte('f', 786, 1140), 26, 26, 0, ''], [...parte('g', 1140, 1262), 26, 30, 0, ''], [...parte('h', 1262, 1326), 22, 32, 0, ''], [...parte('i', 1326, LP.length), 22, 32, 0, 'fim']], atalhos: reais('lapa') },
 ];
 // de/ate em amostras da pista principal
 PISTAS[0].atalhos = [
-  { de: 30, ate: 122, lado: -1, abre: 1.05, onda: 12, larg: 10, nome: 'Rua das Barracas', piso: 'rua', porta: 'aberta' },
-  { de: 160, ate: 268, lado: -1, abre: 1.05, onda: 12, larg: 9.5, nome: 'Ladeira do Castro', piso: 'pedra', porta: 'aberta' },
-  { de: 210, ate: 318, lado: 1, abre: 1.05, onda: 12, larg: 9.5, nome: 'Rua Triunfo', piso: 'pedra', porta: 'aberta' },
-  { de: 380, ate: 480, lado: -1, abre: 1.05, onda: -12, sobe: 3, livre: 5, salto: 12, nome: 'De Laje em Laje', piso: 'laje', porta: 'tabua' },
-  { de: 440, ate: 548, lado: 1, abre: 1.05, onda: -12, nome: 'Viela do Varal', piso: 'beco', porta: 'pano' },
-  { de: 585, ate: 645, lado: 1, abre: 1.05, onda: -12, nome: 'Grota Funda', piso: 'terra', porta: 'mata' },
-  { de: 610, ate: 718, lado: -1, abre: 1.05, onda: 12, salto: 12, nome: 'Trilha do Aqueduto', piso: 'terra', porta: 'mata' },
-  { de: 680, ate: 780, lado: 1, abre: 1.05, onda: -12, larg: 9.5, nome: 'Caminho do Horto', piso: 'terra', porta: 'aberta' },
-  { de: 835, ate: 903, lado: -1, abre: 1.05, onda: -12, nome: 'Trilha da Onça', piso: 'terra', porta: 'mata' },
-  { de: 860, ate: 944, lado: 1, abre: 1.05, onda: -12, nome: 'Trilha do Bambuzal', piso: 'terra', porta: 'mata' },
-  { de: 965, ate: 1057, lado: -1, abre: 1.05, onda: -12, nome: 'Picada da Neblina', piso: 'terra', porta: 'mata' },
-  { de: 1025, ate: 1101, lado: 1, abre: 1.05, onda: 12, salto: 16, nome: 'Rampa do Mirante', piso: 'terra', porta: 'mata' },
-  { de: 1135, ate: 1235, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Rua dos Fundos', piso: 'asfalto', porta: 'aberta' },
-  { de: 1195, ate: 1279, lado: -1, abre: 1.05, onda: -12, nome: 'Entrada de Serviço', piso: 'pedra', porta: 'tabua' },
-  { de: 1300, ate: 1408, lado: 1, abre: 1.05, onda: 12, nome: 'Beco do Mototáxi', piso: 'beco', porta: 'aberta' },
-  { de: 1320, ate: 1364, lado: -1, abre: 1.05, onda: -12, nome: 'Quebrada do Grave', piso: 'laje', porta: 'pano' },
-  { de: 1445, ate: 1529, lado: 1, abre: 1.05, onda: 12, sobe: 3, livre: 5, salto: 12, nome: 'Caminho do Boiadeiro', piso: 'laje', porta: 'tabua' },
-  { de: 1485, ate: 1601, lado: -1, abre: 1.05, onda: 12, nome: 'Travessa da Roupa Suja', piso: 'beco', porta: 'pano' },
-  { de: 1565, ate: 1649, lado: 1, abre: 1.05, onda: -12, nome: 'Laje da Escolinha', piso: 'laje', porta: 'tabua' },
+  { de: 259, ate: 367, lado: -1, abre: 1.05, onda: 12, larg: 9.5, nome: 'Ladeira do Castro', piso: 'pedra', porta: 'aberta' },
+  { de: 309, ate: 417, lado: 1, abre: 1.05, onda: 12, larg: 9.5, nome: 'Rua Triunfo', piso: 'pedra', porta: 'aberta' },
+  { de: 479, ate: 579, lado: -1, abre: 1.05, onda: -12, sobe: 3, livre: 5, salto: 12, nome: 'De Laje em Laje', piso: 'laje', porta: 'tabua' },
+  { de: 539, ate: 647, lado: 1, abre: 1.05, onda: -12, nome: 'Viela do Varal', piso: 'beco', porta: 'pano' },
+  { de: 684, ate: 744, lado: 1, abre: 1.05, onda: -12, nome: 'Grota Funda', piso: 'terra', porta: 'mata' },
+  { de: 709, ate: 817, lado: -1, abre: 1.05, onda: 12, salto: 12, nome: 'Trilha do Aqueduto', piso: 'terra', porta: 'mata' },
+  { de: 779, ate: 879, lado: 1, abre: 1.05, onda: -12, larg: 9.5, nome: 'Caminho do Horto', piso: 'terra', porta: 'aberta' },
+  { de: 934, ate: 1002, lado: -1, abre: 1.05, onda: -12, nome: 'Trilha da Onça', piso: 'terra', porta: 'mata' },
+  { de: 959, ate: 1043, lado: 1, abre: 1.05, onda: -12, nome: 'Trilha do Bambuzal', piso: 'terra', porta: 'mata' },
+  { de: 1064, ate: 1156, lado: -1, abre: 1.05, onda: -12, nome: 'Picada da Neblina', piso: 'terra', porta: 'mata' },
+  { de: 1124, ate: 1200, lado: 1, abre: 1.05, onda: 12, salto: 16, nome: 'Rampa do Mirante', piso: 'terra', porta: 'mata' },
+  { de: 1234, ate: 1334, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Rua dos Fundos', piso: 'asfalto', porta: 'aberta' },
+  { de: 1294, ate: 1378, lado: -1, abre: 1.05, onda: -12, nome: 'Entrada de Serviço', piso: 'pedra', porta: 'tabua' },
+  { de: 1399, ate: 1507, lado: 1, abre: 1.05, onda: 12, nome: 'Beco do Mototáxi', piso: 'beco', porta: 'aberta' },
+  { de: 1419, ate: 1463, lado: -1, abre: 1.05, onda: -12, nome: 'Quebrada do Grave', piso: 'laje', porta: 'pano' },
+  { de: 1544, ate: 1628, lado: 1, abre: 1.05, onda: 12, sobe: 3, livre: 5, salto: 12, nome: 'Caminho do Boiadeiro', piso: 'laje', porta: 'tabua' },
+  { de: 1584, ate: 1700, lado: -1, abre: 1.05, onda: 12, nome: 'Travessa da Roupa Suja', piso: 'beco', porta: 'pano' },
+  { de: 1664, ate: 1748, lado: 1, abre: 1.05, onda: -12, nome: 'Laje da Escolinha', piso: 'laje', porta: 'tabua' },
 ];
 PISTAS[1].atalhos = [
   { de: 95, ate: 203, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Rua Barata Ribeiro', piso: 'rua', porta: 'aberta' },
@@ -157,9 +164,9 @@ export function carregar(k, extra) {
     for (let i = 0; i < n; i++) { const da = real ? real.da[i] * Math.PI / 1800 : curva * Math.PI / 180 * pe[i] / soma; a += da; P.x.push(x); P.z.push(z); P.a.push(a); P.k.push(da / PASSO); P.w.push(w); P.zona.push(zona); P.livre.push(livre); P.tipo.push(tipo === 'vao' ? '' : tipo); P.vao.push(false); P.ramo.push(-1); P.rua.push(tipo === 'vao' || livre > 2.5 || tipo === 'escada' ? 0 : ZONAS[zona].rua || 0); P.eq.push(P.n); dys.push(real ? (real.dy[i] || 0) / 100 : dy / n); run.push(r); x += Math.sin(a) * PASSO; z -= Math.cos(a) * PASSO; P.n++; }
   }
   const n = P.n, suav = (v, m, reps) => { for (let q = 0; q < reps; q++) { const o = v.slice(); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.max(0, i - m); j <= Math.min(n - 1, i + m); j++) if (run[j] === run[i]) { s += o[j]; c++; } v[i] = s / c; } } };
-  if (T.centro) { P.i0 = P.zona.indexOf(Z.PORTO); P.org = { x: P.x[P.i0] - CENTRO.x, z: P.z[P.i0] - CENTRO.z }; }
+  P.ct = T.cidade || ''; P.cfim = 0; P.i0 = 0; if (T.centro) { P.i0 = P.zona.indexOf(Z.PORTO); P.org = { x: P.x[P.i0] - CENTRO.x, z: P.z[P.i0] - CENTRO.z }; P.cfim = P.n; } else if (P.ct) { P.org = { x: P.x[0] - TRACO[P.ct].x, z: P.z[0] - TRACO[P.ct].z }; P.cfim = k ? P.n : TRACO.largo.da.length - 40; }
   suav(dys, 8, 3); suav(P.w, 5, 1); suav(P.livre, 5, 1); let y = T.y; for (let i = 0; i < n; i++) { P.y.push(y); y += dys[i]; }
-  P.b = P.k.map((k, i) => P.rua[i] ? cl(k * 2, -.05, .05) : cl(k * 11, -.15, .15)); P.esq = []; T.trechos.forEach((t, j) => { if (t[6] === 'esq') P.esq.push({ i: P.ini[j], f: (P.ini[j + 1] || n) - 1, d: Math.sign(t[1]) }); }); for (let q = 0; q < 2; q++) { const o = P.rua.slice(); for (let i = 1; i < n - 1; i++) if (o[i] && !(o[i - 1] && o[i + 1])) P.rua[i] = 0; } suav(P.b, 4, 2); P.t = n;
+  P.b = P.k.map((k, i) => P.rua[i] ? cl(k * 2, -.05, .05) : cl(k * 11, -.15, .15)); P.esq = []; T.trechos.forEach((t, j) => { if (t[6] === 'esq') P.esq.push({ i: P.ini[j], f: (P.ini[j + 1] || n) - 1, d: Math.sign(t[1]) }); }); for (let q = 0; q < 2; q++) { const o = P.rua.slice(); for (let i = 1; i < n - 1; i++) if (o[i] && !(o[i - 1] && o[i + 1])) P.rua[i] = 0; } suav(P.b, 4, 2); if (P.ct) for (let i = P.i0; i < P.cfim; i++) P.b[i] *= .25; P.t = n;
   inclinar(0, n);
   for (const at of extra || T.atalhos) ramo(at);
   for (const v of P.vaos) { const s = P.sl[v.i0 - 1], c = 1 / Math.hypot(1, s), alvo = (v.i1 - v.i0) * PASSO + (v.curto ? 4 : 6), ya = P.y[v.i1 + (v.curto ? 1 : 2)] - P.y[v.i0 - 1]; let vel = 12; for (; vel < 90; vel += .5) { const t = alvo / (vel * c); if (vel * c * s * t - G * t * t / 2 >= ya) break; } v.vel = vel; }
@@ -173,8 +180,9 @@ function ramo(at) {
     // onda: o caminho serpenteia; sobe: passa por cima (laje, barranco)
     K = t => { const p = H(t), g = Math.sin(Math.PI * t) ** 2, o = onda * g * Math.sin(2 * Math.PI * t); return [p[0] + nx * o, p[1] + sobe * g, p[2] + nz * o]; };
   const pts = [A]; let ant = A, ac = 0; for (let i = 1; i <= 4000; i++) { const p = K(i / 4000), e = Math.hypot(p[0] - ant[0], p[2] - ant[2]); ac += e; ant = p; if (ac >= PASSO) { pts.push(p); ac -= PASSO; } }
+  if (at.pts) { pts.length = 0; const n = at.pts.length; at.pts.forEach(([x, z], i) => pts.push([x + P.org.x, P.y[de] + (P.y[ate] - P.y[de]) * i / (n - 1), z + P.org.z])); }
   const b0 = P.t, N = pts.length, id = P.ramos.length, meio = N >> 1, nv = Math.round(salto / PASSO); let v0 = 1e9, v1 = 1e9; if (nv) { v0 = b0 + meio - (nv >> 1); v1 = v0 + nv; }
-  pts.forEach((p, i) => { const q = pts[Math.min(N - 1, i + 1)], o = pts[Math.max(0, i - 1)], I = b0 + i, f = i / (N - 1); P.x[I] = p[0]; P.y[I] = p[1] - .04; P.z[I] = p[2]; P.a[I] = i < N - 1 ? Math.atan2(q[0] - p[0], -(q[2] - p[2])) : Math.atan2(p[0] - o[0], -(p[2] - o[2])); P.w[I] = larg + 6 * Math.max(0, 1 - Math.min(i, N - 1 - i) / 8); P.zona[I] = at.zona ?? P.zona[Math.round(de + (ate - de) * f)]; P.vao[I] = I >= v0 && I < v1; P.livre[I] = P.vao[I] ? 9 : livre * Math.min(1, Math.min(i, N - 1 - i) / 8); P.tipo[I] = at.piso || 'atalho'; P.rua[I] = 0; P.ramo[I] = id; P.eq[I] = de + 2 + (ate - de - 4) * f; P.b[I] = 0; });
+  pts.forEach((p, i) => { const q = pts[Math.min(N - 1, i + 1)], o = pts[Math.max(0, i - 1)], I = b0 + i, f = i / (N - 1); P.x[I] = p[0]; P.y[I] = p[1] - .04; P.z[I] = p[2]; P.a[I] = i < N - 1 ? Math.atan2(q[0] - p[0], -(q[2] - p[2])) : Math.atan2(p[0] - o[0], -(p[2] - o[2])); P.w[I] = larg + 6 * Math.max(0, 1 - Math.min(i, N - 1 - i) / 8); P.zona[I] = at.zona ?? P.zona[Math.round(de + (ate - de) * f)]; P.vao[I] = I >= v0 && I < v1; P.livre[I] = P.vao[I] ? 9 : livre * Math.min(1, Math.min(i, N - 1 - i) / 8); P.tipo[I] = at.piso || 'atalho'; P.rua[I] = at.pts && i > 9 && i < N - 10 ? 1.6 : 0; P.ramo[I] = id; P.eq[I] = de + 2 + (ate - de - 4) * f; P.b[I] = 0; });
   const ref = P.a[b0]; for (let i = b0 + 1; i < b0 + N; i++) P.a[i] = P.a[i - 1] + ang(P.a[i] - P.a[i - 1]); for (let i = b0; i < b0 + N; i++) P.k[i] = ((P.a[Math.min(b0 + N - 1, i + 1)] - P.a[Math.max(b0, i - 1)]) / (2 * PASSO)) || 0;
   P.t = b0 + N; if (nv) { P.vaos.push({ i0: v0, i1: v1, curto: 1 }); for (let j = 0; j <= 5; j++) P.y[v0 - 1 - j] += 1.1 * ((5 - j) / 5) ** 2; }
   inclinar(b0, b0 + N); P.ramos.push({ ...at, b0, b1: b0 + N, id });

@@ -11,6 +11,12 @@ export const massa = c => .62 + c.m.casca * .5;
 const a1 = new V(), a2 = new V(), a3 = new V(), a4 = new V(), a5 = new V(), dq = new T.Quaternion(), iq = new T.Quaternion();
 // pontos que tocam o chão ou a parede: [x, y, z, é roda?]
 const PT = []; for (const x of [-1, 1]) for (const z of [-1, 1]) PT.push([x * .8, -CM, z * 1.3, 1], [x * .82, -.05, z * 2, 0], [x * .62, .82, z * .75 + .15, 0], [x * .86, .2, z * .9, 0]);
+// cada janela quebra sozinha: F para-brisa, T vidro de trás, E e D as laterais
+export function quebraVidro(c, onde) {
+  c.jan ||= {}; if (c.jan[onde] === 2 || !c.vidro.visible) return false; c.jan[onde] = 2; const m = c.vidro; if (!m.original) { m.original = m.geometry; m.geometry = m.geometry.clone(); } const g = m.geometry, p = g.attributes.position, ix = g.index, n = ix ? ix.count : p.count, W = c.D.W * .62, at = i => ix ? ix.getX(i) : i; const zm = (c.D.cab.zp + c.D.cab.zt) / 2;
+  for (let t = 0; t < n; t += 3) { const [a, b, d] = [at(t), at(t + 1), at(t + 2)], x1 = p.getX(b) - p.getX(a), y1 = p.getY(b) - p.getY(a), z1 = p.getZ(b) - p.getZ(a), x2 = p.getX(d) - p.getX(a), y2 = p.getY(d) - p.getY(a), z2 = p.getZ(d) - p.getZ(a), nx = Math.abs(y1 * z2 - z1 * y2), nz = Math.abs(x1 * y2 - y1 * x2), cx = p.getX(a) + p.getX(b) + p.getX(d), cz = (p.getZ(a) + p.getZ(b) + p.getZ(d)) / 3, k = nx > nz * 1.3 ? cx > 0 ? 'D' : 'E' : cz < zm ? 'F' : 'T'; if (k !== onde) continue; if (ix) { ix.setX(t + 1, a); ix.setX(t + 2, a); } else for (const q of [b, d]) p.setXYZ(q, p.getX(a), p.getY(a), p.getZ(a)); }
+  (ix || p).needsUpdate = true; if (c.tri) { (c.triK || []).forEach((k, i) => { if (k === onde) c.tri.setMatrixAt(i, new T.Matrix4().makeScale(0, 0, 0)); }); c.tri.instanceMatrix.needsUpdate = true; } c.fx?.estilhaco?.(c); return true;
+}
 export const BATIDA = {
   // empurrão: n = direção (mundo, unitária), dv = mudança de velocidade do centro (m/s), rx/rf = onde pegou (direita, frente)
   tranco(nx, nz, dv, rx, rf) { const s = Math.sin(this.yaw), c = Math.cos(this.yaw), nr = nx * c + nz * s, nf = nx * s - nz * c; this.v.x += nx * dv; this.v.z += nz * dv; const w = (rf * nr - rx * nf) * dv / K2; if (this.solto3) this.solto3.w.y -= w; else this.guin = cl(this.guin + w, -7, 7); return { nr, nf, w }; },
@@ -28,11 +34,11 @@ export const BATIDA = {
     this.nAm = (this.nAm || 0) + 1; this.ultAm = [this.nAm, ...[dv, rx, rf, nr, nf, y].map(v => Math.round(v * 100) / 100)]; if (!perto) return;
     // direção para dentro e ponto na casca, no referencial do modelo (frente = -z)
     const n = teto ? a1.set(0, -1, 0) : a1.set(nr, 0, -nf).normalize(), c = a2.set(cl(rx, -D.W, D.W), y, cl(-rf, D.zf, D.zr)); if (teto) c.y = this.altM || 1.4; else if (Math.abs(n.z) > Math.abs(n.x)) c.z = n.z > 0 ? D.zf - .06 : D.zr + .06; else c.x = n.x > 0 ? -D.W : D.W;
-    const zp = D.cab.zp - .2, zt = D.cab.zt; this.corpo.traverse(o => { if (o.isMesh) amassaMalha(o, n, c, d, teto, zp, zt); }); if (dv > 11 && this.vidro.visible) { this.vidro.visible = false; this.fx.estilhaco?.(this); }
+    const zp = D.cab.zp - .2, zt = D.cab.zt; this.corpo.traverse(o => { if (o.isMesh) amassaMalha(o, n, c, d, teto, zp, zt); }); if (dv > 7 && this.vidro.visible) { if (dv > 13) { this.vidro.visible = false; this.fx.estilhaco?.(this); } else quebraVidro(this, teto ? 'F' : Math.abs(nf) > Math.abs(nr) ? (nf < 0 ? 'F' : 'T') : nr < 0 ? 'D' : 'E'); }
     if (!teto && Math.abs(nf) > .6) this.eixos.forEach((e, i) => { if ((i < 2) === (nf < 0) && Math.sign(e.position.x) * rx > -.5) { e.position.z = cl(e.position.z + (nf < 0 ? 1 : -1) * d * .22, this.ez[i] - .16, this.ez[i] + .16); e.rotation.z = cl(e.rotation.z + d * .3 * Math.sign(e.position.x), -.2, .2); } });
     if (nf < -.5 && d > .2) this.lf.visible = false;
   },
-  desamassar() { this.motor = 0; this.puxa = 0; if (!this.corpo) return; this.corpo.traverse(o => { if (o.original) { o.geometry.dispose(); o.geometry = o.original; o.original = null; } }); if (this.vidro) this.vidro.visible = true; if (this.lf) this.lf.visible = true; this.eixos?.forEach((e, i) => { e.position.z = this.ez[i]; e.rotation.z = 0; }); },
+  desamassar() { this.motor = 0; this.puxa = 0; if (!this.corpo) return; this.corpo.traverse(o => { if (o.original) { o.geometry.dispose(); o.geometry = o.original; o.original = null; } }); if (this.vidro) { this.vidro.visible = true; this.jan = {}; } if (this.lf) this.lf.visible = true; this.eixos?.forEach((e, i) => { e.position.z = this.ez[i]; e.rotation.z = 0; }); },
   // ---------- corpo rígido ----------
   desgovernar(dv, nr, nf, vy = 0) {
     const w = new V(0, -this.guin, 0), f = a1.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)), d = a2.set(Math.cos(this.yaw), 0, Math.sin(this.yaw)), k = cl(dv - 6, 0, 16);
