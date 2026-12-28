@@ -1,6 +1,7 @@
 // MARCOS DO CENTRO: lugares reais, em metros (x = leste, z = sul). Posições lidas do OpenStreetMap (ODbL).
 // larg = frente, prof = fundo; giro fixa a direção da frente (graus, 0 = sul, 90 = leste)
 export const MARCOS = [
+  { id: 'palace', x: -134, z: 7054, larg: 94, prof: 40, r: 50 },
   { id: 'amanha', x: -172, z: -985, larg: 60, prof: 300, r: 60, solto: 1, giro: 206 },
   { id: 'mar', x: -400, z: -712, larg: 62, prof: 26, r: 30 },
   { id: 'anoite', x: -312, z: -628, larg: 34, prof: 40, r: 25 },

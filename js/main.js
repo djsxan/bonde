@@ -12,7 +12,7 @@ import { ARMAS } from './dupla.js';
 const $ = i => document.getElementById(i), cl = (v, a, b) => v < a ? a : v > b ? b : v, V = T.Vector3;
 const toque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const guarda = { ler() { try { return JSON.parse(localStorage.getItem('bonde')) || {}; } catch { return {}; } }, por(o) { try { localStorage.setItem('bonde', JSON.stringify({ ...this.ler(), ...o })); } catch { } } };
-let salvo = guarda.ler(), sel = cl(salvo.carro | 0, 0, MODELOS.length - 1), pista = cl(salvo.pista | 0, 0, 4), ajuda = salvo.aj2 ?? 1, modoT = salvo.modoT | 0, papel = salvo.papel === 'atira' ? 'atira' : 'dirige'; const achados = new Set(salvo.achados || []); let nivel = cl(salvo.nivel ?? 0, 0, 2), pausa = false;
+let salvo = guarda.ler(), sel = cl(salvo.carro | 0, 0, MODELOS.length - 1), pista = cl(salvo.pista | 0, 0, 5), ajuda = salvo.aj2 ?? 1, modoT = salvo.modoT | 0, papel = salvo.papel === 'atira' ? 'atira' : 'dirige'; const achados = new Set(salvo.achados || []); let nivel = cl(salvo.nivel ?? 0, 0, 2), pausa = false;
 document.body.classList.toggle('toque', toque);
 await Promise.race([Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px Anton')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
 await new Promise(r => setTimeout(r, 30));

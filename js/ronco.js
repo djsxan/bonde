@@ -35,7 +35,7 @@ class Voz { // um motor tocando
   fim() { const t = this.A.currentTime; this.g.gain.setTargetAtTime(0, t, .05); setTimeout(() => { for (const [s] of this.l) try { s.stop(); } catch { } (this.pan || this.g).disconnect(); }, 400); }
 }
 // ---------- ambiente ----------
-const LUG = z => z === Z.TUNEL ? 'tunel' : [Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO].includes(z) ? 'mata' : [Z.COPA, Z.IPANEMA, Z.NIEMEYER, Z.CONRADO, Z.JOA, Z.BARRA, Z.RECREIO, Z.PONTE, Z.PORTO, Z.MAUA].includes(z) ? 'mar' : [Z.ROCINHA, Z.PRAZERES, Z.RAMOS].includes(z) ? 'morro' : [Z.VERMELHA, Z.BRASIL, Z.AMARELA, Z.JACARE].includes(z) ? 'via' : 'cidade';
+const LUG = z => z === Z.TUNEL ? 'tunel' : [Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO].includes(z) ? 'mata' : [Z.COPA, Z.IPANEMA, Z.LEBLON, Z.NIEMEYER, Z.CONRADO, Z.JOA, Z.BARRA, Z.RECREIO, Z.PONTE, Z.PORTO, Z.MAUA].includes(z) ? 'mar' : [Z.ROCINHA, Z.PRAZERES, Z.RAMOS].includes(z) ? 'morro' : [Z.VERMELHA, Z.BRASIL, Z.AMARELA, Z.JACARE].includes(z) ? 'via' : 'cidade';
 export class Ronco {
   constructor(A, saida, ruido) {
     this.A = A; this.ru = ruido; this.sai = A.createGain(); this.sai.connect(saida); this.mot = A.createGain(); this.mot.gain.value = .5; this.mot.connect(this.sai); this.amb = A.createGain(); this.amb.gain.value = .9; this.amb.connect(this.sai); this.outros = []; this.px = 0; this.ac = 0; this.rpm = 900;
