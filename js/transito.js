@@ -42,6 +42,7 @@ export function mover(C, dt) {
     if (!o.trem && fr.quem?.l && fr.vl < -1 && fr.gap < 88) { const h = H(i0) - meu - .1, l2 = fr.quem.l.lat; alvo = l2 > o.lat + .3 || Math.abs(o.lat) > h - 1 ? -dirL(o) * h : l2 < o.lat - .3 ? cl(l2 + meu + 1.5, -h, h) : (o.lat < 0 ? -h : h); o.aperta = C.t + .5; if (fr.quem === C.eu && !(o.bz > C.t)) { o.bz = C.t + 4; efeito('buzina', .45); } }
     o.em = (o.em || 0) * Math.exp(-dt); const la0 = o.la ?? alvo, passoL = (o.aperta > C.t ? 3.4 : o.moto ? 3 : o.bus ? 1.1 : 1.7) * Math.min(1, v / 5) * dt, dl = alvo - la0; o.la = la0 + cl(dl * Math.min(1, dt * (o.aperta > C.t ? 4 : 1.6)), -passoL, passoL);
     o.va = v * dir; o.s += o.va * dt / PASSO;
+    /* contra o relógio: rua mais vazia */ if (C.modo === 'tempo' && T2.indexOf(o) % 5 > 1) { o.m.visible = false; o.lat = 99; o.s = 1e6; continue; }
     if (o.s < e - 22 || o.s > e + 210 || o.s > P.fim - 30 || (o.s < e && o.s > P.fim - 40)) { let s0 = 0; for (let k = 0; k < 12; k++) { s0 = e + (C.t < 4 ? 40 : 95) + Math.random() * 135; if (T2.every(x => x === o || Math.abs(x.s - s0) > (o.moto || x.moto ? 4 : !!x.contra === !!o.contra ? 9 : 5))) break; s0 = 1e6; } o.s = s0; o.em = 0; o.la = o.fx0 = null; o.vel = undefined; o.pre = 0; o.esp = 0; if (o.torto) C.desentorta(o); o.off = o.s > P.fim - 34; }
     if (o.s > P.n - 3 || o.s < 0) { o.m.visible = false; o.lat = 99; o.s = o.off || e > P.fim - 150 ? 1e6 : Math.max(1, e - 30); continue; }
     const i = o.s | 0, h = H(i); o.lat = cl(o.la ?? alvo, -h + meu, h - meu) + o.em;

@@ -57,7 +57,7 @@ export class Geo {
     q([-1, 1, 1], [1, 1, 1], [1, 1, -1], [-1, 1, -1]); q([-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]); return this;
   }
   cil(a, b, r1, r2, seg, cor, g = 0, tampa = true) {
-    a = new V(...a); b = new V(...b); const d = new V().subVectors(b, a).normalize(), u = Math.abs(d.y) > .9 ? new V(1, 0, 0) : new V(0, 1, 0), s = new V().crossVectors(u, d).normalize(), t = new V().crossVectors(d, s);
+    a = new V(...(a.isVector3 ? [a.x, a.y, a.z] : a)); b = new V(...(b.isVector3 ? [b.x, b.y, b.z] : b)); const d = new V().subVectors(b, a).normalize(), u = Math.abs(d.y) > .9 ? new V(1, 0, 0) : new V(0, 1, 0), s = new V().crossVectors(u, d).normalize(), t = new V().crossVectors(d, s);
     const f = (o, r, i) => { const k = i / seg * Math.PI * 2; return o.clone().addScaledVector(s, Math.cos(k) * r).addScaledVector(t, Math.sin(k) * r); };
     for (let i = 0; i < seg; i++) { this.quad(f(a, r1, i), f(a, r1, i + 1), f(b, r2, i + 1), f(b, r2, i), cor, g); if (tampa) { this.tri(b, f(b, r2, i), f(b, r2, i + 1), cor, g); this.tri(a, f(a, r1, i + 1), f(a, r1, i), cor, g); } }
     return this;
@@ -66,7 +66,7 @@ export class Geo {
     const b = new T.IcosahedronGeometry(1, det).attributes.position, m = new Map(), f = i => { const q = new V().fromBufferAttribute(b, i); if (rnd) { const k = q.toArray().map(v => v.toFixed(2)).join(); if (!m.has(k)) m.set(k, .8 + rnd() * .4); q.multiplyScalar(m.get(k)); } return new V(q.x * sx + x, q.y * sy + y, q.z * sz + z); };
     for (let i = 0; i < b.count; i += 3) this.tri(f(i), f(i + 1), f(i + 2), cor, g); return this;
   }
-  fim() {
+  fim() { for (let i = 0; i < this.p.length; i += 9) for (let j = 0; j < 9; j++) if (this.p[i + j] !== this.p[i + j]) { for (let q = 0; q < 9; q++) this.p[i + q] = 0; break; }
     const g = new T.BufferGeometry(), a = (n, v, k) => g.setAttribute(n, new T.Float32BufferAttribute(v, k));
     a('position', this.p, 3); a('normal', this.n, 3); a('color', this.c, 3); a('glow', this.g, 1); a('lus', this.l, 1); return g;
   }

@@ -6,7 +6,7 @@ const JEITO = { 'Dona Fumaça': { agr: .85, frio: .45, tarde: .8, rua: .9 }, 'Z�
 // o traçado: um elástico esticado dentro da rua, que abre antes da curva, beija o lado de dentro e abre na saída
 function tracado() {
   if (P.lin?.de === P.x) return P.lin; const n = P.n, L = new Float32Array(n), M = new Float32Array(n), X = new Float64Array(n), Y = new Float64Array(n), C = P.a.map(Math.cos), S = P.a.map(Math.sin);
-  for (let i = 0; i < n; i++) M[i] = Math.max(.6, P.w[i] / 2 - P.rua[i] - 1.75);
+  for (let i = 0; i < n; i++) M[i] = Math.max(.6, (P.pista.pedagio ? Math.min(20, P.w[i]) : P.w[i]) / 2 - P.rua[i] - 1.75);
   for (const s of [12, 6, 3, 1]) for (let q = 0; q < 70; q++) { for (let i = 0; i < n; i++) { X[i] = P.x[i] + C[i] * L[i]; Y[i] = P.z[i] + S[i] * L[i]; } for (let i = s; i < n - s; i++) { const mx = (X[i - s] + X[i + s]) / 2 - X[i], mz = (Y[i - s] + Y[i + s]) / 2 - Y[i]; L[i] = cl(L[i] + (mx * C[i] + mz * S[i]) * .5, -M[i], M[i]); } for (let i = 1; i < n - 1; i++) L[i] = (L[i - 1] + 2 * L[i] + L[i + 1]) / 4; }
   for (let i = 0; i < n; i++) { X[i] = P.x[i] + C[i] * L[i]; Y[i] = P.z[i] + S[i] * L[i]; } const K = new Float32Array(n); for (let i = 3; i < n - 3; i++) { const ax = X[i] - X[i - 3], az = Y[i] - Y[i - 3], bx = X[i + 3] - X[i], bz = Y[i + 3] - Y[i], la = Math.hypot(ax, az), lb = Math.hypot(bx, bz); K[i] = Math.atan2(ax * bz - az * bx, ax * bx + az * bz) / ((la + lb) / 2); }
   // velocidade que cada ponto aguenta, e a freada contada de trás para a frente
@@ -46,6 +46,8 @@ export function pilotar(C, c, dt) {
     if (c.seco < 9 || Math.abs(c.bom - alvo) > .3) alvo = c.bom; if (c.seco < 1.25) freia = 1;
     alvo = C.briga.desviar(c, alvo); for (const o of C.ofis) if ((c.furo || c.perdeu > 3 && c.pecas < 6) && o.s > s && o.s - s < 14) alvo = o.lat;
     alvo = cl(alvo, -M - .5, M + .5);
+    // pedágio: escolhe uma cabine de longe e não troca mais
+    const pd = P.pista.pedagio; if (pd && s > pd - 46 && s < pd + 5) { const dx = (P.w[pd] - 2) / 5; if (c.guiche === undefined) c.guiche = cl(Math.round(c.l.lat / dx + rnd(-.3, .3)), -2, 2); alvo = c.guiche * dx; if (s > pd - 22 && Math.abs(c.l.lat - alvo) > 1.6) freia = v > 24 ? 1 : 0; } else c.guiche = undefined;
   }
   c.mira = c.mira === undefined || c.mr !== c.l.r ? c.l.lat : c.mira + cl(alvo - c.mira, -1, 1) * Math.min(1, Math.abs(alvo - c.mira)) * dt * (2.6 + v * .07); c.mr = c.l.r;
   // rival esperto também conhece os atalhos

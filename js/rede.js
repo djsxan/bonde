@@ -1,7 +1,7 @@
 // REDE: sala com código. Quem cria a sala é o anfitrião; todos falam com ele, e ele repassa.
 // Cada aparelho simula só o próprio carro (o anfitrião cuida também dos rivais do computador).
 // A biblioteca PeerJS só é baixada quando alguém abre "Com amigos".
-const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PREF = 'bonde-rj-v8-', LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX = 6;
+const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PREF = 'bonde-rj-v9-', LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX = 6;
 const limpa = (t, n) => String(t ?? '').replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, n);
 let lib; const biblioteca = () => lib ||= new Promise((ok, ruim) => { if (window.Peer) return ok(); const s = document.createElement('script'); s.src = LIB; s.onload = () => ok(); s.onerror = () => { lib = null; ruim(Error('lib')); }; document.head.append(s); });
 const ERROS = { 'peer-unavailable': 'Não achei essa sala. Confira o código.', 'unavailable-id': 'Esse código já existe. Tente criar de novo.', network: 'Sem conexão com o servidor de salas. Tente de novo.', 'browser-incompatible': 'Este navegador não aceita jogo em rede.', lib: 'Não consegui baixar a parte de rede. Confira a internet.' };
