@@ -136,20 +136,9 @@ PISTAS[2].atalhos = [
   { de: 1520, ate: 1620, lado: 1, abre: 1.05, onda: 12, nome: 'Fundos do Shopping', piso: 'pedra', porta: 'tabua' },
   { de: 1565, ate: 1649, lado: -1, abre: 1.05, onda: 12, nome: 'Rua do Quebra-Mar', piso: 'asfalto', porta: 'aberta' },
 ];
-PISTAS[3].atalhos = [
-  { de: 360, ate: 436, lado: -1, abre: 1.05, onda: -12, nome: 'Fundos do Armazém', piso: 'pedra', porta: 'tabua', salto: 12 },
-  { de: 380, ate: 464, lado: 1, abre: 1.05, onda: -12, larg: 10, nome: 'Rua Sacadura Cabral', piso: 'pedra', porta: 'aberta' },
-  { de: 515, ate: 591, lado: -1, abre: 1.05, onda: -12, larg: 10, nome: 'Boulevard do Porto', piso: 'pedra', porta: 'aberta' },
-  { de: 560, ate: 628, lado: 1, abre: 1.05, onda: -12, nome: 'Largo da Prainha', piso: 'pedra', porta: 'pano' },
-  { de: 665, ate: 717, lado: 1, abre: 1.3, onda: 0, nome: 'Rua Acre', piso: 'rua', porta: 'aberta' },
-  { de: 690, ate: 806, lado: -1, abre: 1.05, onda: -12, larg: 9.5, nome: 'Rua Visconde de Itaboraí', piso: 'pedra', porta: 'aberta' },
-  { de: 755, ate: 855, lado: 1, abre: 1.05, onda: 12, larg: 9.5, nome: 'Rua da Quitanda', piso: 'pedra', porta: 'aberta' },
-  { de: 930, ate: 1014, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Rua Debret', piso: 'rua', porta: 'aberta' },
+PISTAS[3].atalhos = [...reais('centro'),
   { de: 970, ate: 1046, lado: -1, abre: 1.05, onda: 12, nome: 'Obra do Metrô', piso: 'laje', porta: 'tabua', sobe: 3, livre: 5, salto: 12 },
   { de: 1105, ate: 1173, lado: -1, abre: 1.05, onda: 12, larg: 10, nome: 'Pista do Aterro', piso: 'asfalto', porta: 'aberta' },
-  { de: 1130, ate: 1238, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Rua México', piso: 'rua', porta: 'aberta' },
-  { de: 1210, ate: 1286, lado: -1, abre: 1.05, onda: 12, nome: 'Rua Senador Dantas', larg: 9.5, piso: 'rua', porta: 'aberta' },
-  { de: 1350, ate: 1426, lado: 1, abre: 1.05, onda: -12, nome: 'Ladeira do Convento', piso: 'pedra', porta: 'tabua' },
   { de: 1450, ate: 1526, lado: -1, abre: 1.3, onda: 0, nome: 'Beco do Rato', piso: 'beco', porta: 'pano' },
 ];
 export const P = {};

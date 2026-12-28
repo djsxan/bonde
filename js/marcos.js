@@ -13,7 +13,7 @@ export const MARCOS = [
   { id: 'fazenda', x: 498, z: 655, larg: 96, prof: 44, r: 46 },
   { id: 'municipal', x: 138, z: 668, larg: 44, prof: 74, r: 38, solto: 1, giro: 338 },
   { id: 'camara', x: 162, z: 800, larg: 40, prof: 34, r: 26 },
-  { id: 'biblioteca', x: 288, z: 742, larg: 74, prof: 46, r: 38 },
+  { id: 'biblioteca', x: 288, z: 742, larg: 74, prof: 54, r: 38 },
   { id: 'belasartes', x: 236, z: 628, larg: 66, prof: 50, r: 34 },
   { id: 'avcentral', x: 62, z: 500, larg: 78, prof: 26, r: 38 },
   { id: 'convento', x: -120, z: 480, larg: 60, prof: 40, r: 50, solto: 1, giro: 20 },
