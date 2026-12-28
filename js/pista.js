@@ -2,11 +2,12 @@
 import { RUAS, CENTRO } from './ruas.js';
 import { TRACO, MAPA } from './rio.js';
 import { TRACO_ORLA, MAPA_ORLA } from './orla.js';
+import { TRACO_BARRA, MAPA_BARRA } from './barra.js';
 import { TRACO_GAVEA, MAPA_GAVEA } from './gavea.js';
-TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA;
+TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA;
 export const PASSO = 4; // metros entre amostras
 export const G = 17;
-export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38 };
+export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40 };
 // rua = largura da calçada de cada lado (dá para subir nela); sem muro, quem limita são as fachadas
 // piso, muro [cor, cor, altura], t = inclinação do terreno [esquerda, direita], c = cor do chão [esquerda, direita]
 export const ZONAS = [
@@ -22,7 +23,7 @@ export const ZONAS = [
   { nome: 'Ipanema', frase: 'O metro quadrado mais caro. O pôr do sol ainda é de graça.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [-.085, .01], c: ['#d9c294', '#6d6a62'], mar: 1, rua: 4 },
   { nome: 'Avenida Niemeyer', frase: 'Penhasco de um lado, Vidigal do outro.', piso: 'asfalto', muro: ['#a39a89', '#978e7e', .75], t: [-.8, .75], c: ['#4a5a34', '#3c5a2c'], mar: 1 },
   { nome: 'São Conrado', frase: 'Asa-delta no céu, Rocinha na encosta.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [-.085, .3], c: ['#d9c294', '#456a34'], mar: 1, rua: 3.5 },
-  { nome: 'Elevado do Joá', frase: 'Pista pendurada sobre o mar. Metade já caiu.', piso: 'asfalto', muro: ['#b0aa9c', '#a49e91', .8], t: [-.7, .75], c: ['#4f5a3a', '#3c5a2c'], mar: 1 },
+  { nome: 'Estrada do Joá', frase: 'A estrada velha, no meio da mata. Lá embaixo, o Elevado pendurado no mar.', piso: 'asfalto', muro: ['#b0aa9c', '#a49e91', .8], t: [-.7, .75], c: ['#4f5a3a', '#3c5a2c'], mar: 1 },
   { nome: 'Barra da Tijuca', frase: 'Reta longa. Aqui quem anda a pé é que está errado.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [-.07, .004], c: ['#d9c294', '#58743e'], mar: 1, rua: 3.5 },
   { nome: 'Recreio', frase: 'Onde a cidade quase acaba e o baile começa.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [-.07, .02], c: ['#d9c294', '#4d7038'], mar: 1, rua: 3 },
   { nome: 'Linha Vermelha', frase: 'Puseram painel para o turista não ver a Maré. A Maré vê tudo.', piso: 'rodovia', muro: ['#b0aba0', '#a5a095', .85], t: [.01, -.1], c: ['#75695a', '#6d6a5a'] },
@@ -49,11 +50,14 @@ export const ZONAS = [
   { nome: 'Leblon', frase: 'Novela das nove, pôr do sol e Dois Irmãos no fim da rua.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [-.085, .01], c: ['#d9c294', '#6d6a62'], mar: 1, rua: 4 },
   { nome: 'São Conrado', frase: 'Shopping de um lado, Rocinha do outro. A subida começa agora.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [.005, .005], c: ['#5b6b3c', '#5b6b3c'], rua: 3.5 },
   { nome: 'Gávea', frase: 'Aqui se corria Grande Prêmio nos anos 30. O apelido era Trampolim do Diabo.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', .3], t: [.005, .005], c: ['#4d6334', '#4d6334'], rua: 3 },
+  { nome: 'Joatinga', frase: 'Muro alto, guarita e curva fechada. A praia fica escondida lá embaixo.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', .5], t: [.005, .005], c: ['#4d6334', '#4d6334'], rua: 1.3 },
+  { nome: 'Barrinha', frase: 'Oficina, peixaria e barquinho. A Barra antes da Barra.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', .3], t: [.005, .005], c: ['#5b6b3c', '#5b6b3c'], rua: 2.2 },
 ];
 const LP = TRACO.lapa.da, parte = (n, a, b) => { RUAS['lapa_' + n] = { da: LP.slice(a, b), dy: [] }; return ['lapa_' + n, 0, 0]; }; RUAS.largo = { da: TRACO.largo.da, dy: TRACO.largo.da.map((_, i, a) => i > a.length - 88 ? 24 * Math.min(1, (i - a.length + 88) / 14) : 0) };
 // Orla em tamanho real: plana até o fim do Leblon, depois a Niemeyer sobe pelo costão
 const OD = TRACO_ORLA.da, OF = TRACO_ORLA.fim, parteO = (n, a, b, ...r) => { b = Math.min(b, OD.length); RUAS['orla_' + n] = { da: OD.slice(a, b), dy: Array.from({ length: b - a }, (_, i) => { const u = a + i - OF; return 100 * (u < 8 ? 0 : u < 150 ? .27 * Math.min(1, (u - 8) / 24, (150 - u) / 24) : .05 * Math.sin((u - 150) / 34)); }) }; return ['orla_' + n, 0, 0, ...r]; };
 const GD = TRACO_GAVEA, parteG = (n, a, b, ...r) => { b = Math.min(b, GD.da.length); RUAS['gav_' + n] = { da: GD.da.slice(a, b), dy: GD.dy.slice(a, b) }; return ['gav_' + n, 0, 0, ...r]; };
+const BD = TRACO_BARRA, parteB = (n, a, b, ...r) => { b = Math.min(b, BD.da.length); RUAS['bar_' + n] = { da: BD.da.slice(a, b), dy: BD.dy.slice(a, b) }; return ['bar_' + n, 0, 0, ...r]; };
 const reais = n => TRACO[n].ramos.map(r => ({ ...r, abre: 1, larg: 9.5, piso: 'rua', porta: 'aberta' }));
 // trecho = [comprimento, curva em graus (+ direita), desnível, largura, zona, altura livre embaixo, tipo]
 // ou [nome em ruas.js, , , largura, zona, altura livre]: rua real, com o desenho e a subida de verdade
@@ -85,10 +89,8 @@ export const PISTAS = [
     atalhos: [] },
   { id: 'lapa', nome: 'Lapa até o Porto', titulo: ['Lapa', 'até o Porto'], sub: 'Lavradio, Tiradentes, Pedra do Sal, Praça Mauá, Rio Branco inteira', rumo: TRACO.lapa.rumo * 180 / Math.PI, y: 4, mar: 0, hora: [.3, .95], cidade: 'lapa', mapa: MAPA.lapa,
     trechos: [[...parte('a', 0, 78), 21, 32, 0, ''], [...parte('b', 78, 243), 20, 33, 0, ''], [...parte('c', 243, 449), 21, 34, 0, ''], [...parte('d', 449, 736), 20, 35, 0, ''], [...parte('e', 736, 786), 24, 25, 0, ''], [...parte('f', 786, 1140), 26, 26, 0, ''], [...parte('g', 1140, 1262), 26, 30, 0, ''], [...parte('h', 1262, 1326), 22, 32, 0, ''], [...parte('i', 1326, LP.length), 22, 32, 0, 'fim']], atalhos: reais('lapa') },
-  { id: 'barra', orla: 1, nome: 'Costa da Barra', titulo: ['Costa', 'da Barra'], sub: 'Niemeyer, São Conrado, Joá, Barra, Recreio', rumo: 232, y: NIE.y, mar: 0, hora: [.12, .72],
-    mapa: [[-43.235,-22.995],[-43.236,-22.9964],[-43.2375,-22.9972],[-43.2398,-22.9979],[-43.2414,-23.0],[-43.2435,-23.0],[-43.244,-23.0006],[-43.246,-23.0006],[-43.246,-23.0006],[-43.2707,-22.9991],[-43.2724,-22.9995],[-43.2734,-23.0002],[-43.2751,-23.002],[-43.2777,-23.0038],[-43.28,-23.0055],[-43.2838,-23.0072],[-43.2861,-23.0083],[-43.2874,-23.0096],[-43.2877,-23.0099],[-43.3,-23.0118],[-43.33,-23.0112],[-43.367,-23.0107],[-43.3954,-23.0132],[-43.4196,-23.0168],[-43.4398,-23.0205],[-43.4595,-23.0256]],
-    trechos: [
-      ['niemeyer2', 0, 0, 15, 10, 0, ''], [60, 0, -4, 15, 10, 2, ''], [20, 0, -1, 15, 10, 10, 'vao'], [120, 0, -8, 16, 10, 0, ''], [220, -22, 0, 23, 11, 0, ''], [140, 0, 16, 16, 12, 10, ''], ['joa', 0, 0, 16, 12, 20, ''], [24, 0, 0, 16, 12, 18, 'vao'], [150, 0, -14, 16, 12, 8, ''], [330, -10, 0, 25, 13, 0, ''], [280, 8, 0, 25, 13, 0, ''], [240, -14, 0, 25, 13, 0, ''], [180, 16, 0, 22, 14, 0, ''], [56, 80, 0, 20, 14, 0, 'esq'], [80, 0, 0, 20, 14, 0, ''], [56, -80, 0, 20, 14, 0, 'esq'], [130, 0, 0, 20, 14, 0, ''], [170, 0, 0, 20, 14, 0, 'fim']],
+  { id: 'barra', orla: 1, nome: 'Costa da Barra', titulo: ['Costa', 'da Barra'], sub: 'São Conrado, Estrada do Joá, Joatinga, Barrinha, Avenida do Pepê', rumo: BD.rumo * 180 / Math.PI, y: BD.y, mar: 0, hora: [.12, .78], cidade: 'barra', mapa: MAPA_BARRA,
+    trechos: [parteB('sc', 0, BD.joa - 30, 23, 11, 0, ''), parteB('sub', BD.joa - 30, BD.joa + 90, 15, 39, 0, ''), parteB('joa', BD.joa + 90, 868, 13.5, 12, 0, ''), parteB('jt', 868, BD.largo, 14, 39, 0, ''), parteB('br', BD.largo, BD.barra, 14.5, 40, 0, ''), parteB('pepe', BD.barra, BD.da.length - 46, 23, 13, 0, ''), parteB('fim', BD.da.length - 46, BD.da.length, 23, 13, 0, 'fim')],
     atalhos: [] },
   { id: 'rocinha', nome: 'Trampolim do Diabo', titulo: ['Trampolim', 'do Diabo'], sub: 'São Conrado, Rocinha, Estrada da Gávea, Marquês de São Vicente', rumo: GD.rumo * 180 / Math.PI, y: GD.y, mar: 0, hora: [.25, .93], cidade: 'gavea', mapa: MAPA_GAVEA,
     trechos: [parteG('sc', 0, 440, 19, 37, 0, ''), parteG('roc', 440, 985, 13, 7, 0, ''), parteG('alto', 985, 1140, 14, 38, 0, ''), parteG('gavea', 1140, GD.da.length - 46, 17, 38, 0, ''), parteG('fim', GD.da.length - 46, GD.da.length, 17, 38, 0, 'fim')],
@@ -120,24 +122,6 @@ PISTAS[1].atalhos = [...TRACO_ORLA.ramos.map((r, i) => ({ ...r, abre: 1, larg: 9
   { de: OF + 130, ate: OF + 236, lado: -1, abre: 1.05, onda: 12, salto: 12, nome: 'Costão do Vidigal', piso: 'terra', porta: 'mata' },
   { de: OF + 190, ate: OF + 320, lado: 1, abre: 1.05, onda: 12, nome: 'Beco da Vista', piso: 'beco', porta: 'pano' },
 ];
-const ANT = [
-  { de: 95, ate: 203, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Rua Barata Ribeiro', piso: 'rua', porta: 'aberta' },
-  { de: 265, ate: 357, lado: 1, abre: 1.05, onda: -12, nome: 'Galeria do Posto', piso: 'pedra', porta: 'pano' },
-  { de: 445, ate: 569, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Beira do Canal', piso: 'rua', porta: 'aberta' },
-  { de: 480, ate: 516, lado: 1, abre: 1.3, nome: 'Beco do Arpoador', piso: 'pedra', porta: 'pano' },
-  { de: 695, ate: 803, lado: 1, abre: 1.05, onda: -12, nome: 'Subida do Vidigal', piso: 'beco', porta: 'aberta' },
-  { de: 765, ate: 873, lado: -1, abre: 1.05, onda: 12, salto: 12, nome: 'Costão do Vidigal', piso: 'terra', porta: 'mata' },
-  { de: 845, ate: 985, lado: 1, abre: 1.05, onda: 12, nome: 'Beco da Vista', piso: 'beco', porta: 'pano' },
-  { de: 915, ate: 1071, lado: -1, abre: 1.05, onda: 12, livre: 7, nome: 'Passarela do Costão', piso: 'laje', porta: 'mata' },
-  { de: 1125, ate: 1201, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Estrada do Joá', piso: 'asfalto', porta: 'aberta' },
-  { de: 1145, ate: 1245, lado: -1, abre: 1.05, onda: 12, livre: 10, salto: 16, nome: 'Obra Parada', piso: 'laje', porta: 'tabua' },
-  { de: 1285, ate: 1369, lado: 1, abre: 1.05, onda: 12, larg: 10, nome: 'Estrada das Canoas', piso: 'asfalto', porta: 'aberta' },
-  { de: 1390, ate: 1490, lado: -1, abre: 1.05, onda: 12, livre: 10, salto: 12, nome: 'Ponte Velha', piso: 'terra', porta: 'tabua' },
-  { de: 1525, ate: 1601, lado: -1, abre: 1.05, onda: 12, nome: 'Rua do Quebra-Mar', piso: 'asfalto', porta: 'aberta' },
-  { de: 1570, ate: 1654, lado: 1, abre: 1.05, onda: 12, nome: 'Fundos do Shopping', piso: 'pedra', porta: 'tabua' },
-  { de: 1695, ate: 1795, lado: 1, abre: 1.05, onda: 12, larg: 9.5, nome: 'Rua do Pontal', piso: 'rua', porta: 'aberta' },
-  { de: 1740, ate: 1816, lado: -1, abre: 1.05, onda: -12, nome: 'Rua da Reserva', piso: 'asfalto', porta: 'mata' },
-];
 
 PISTAS[2].atalhos = [
   { de: 55, ate: 131, lado: -1, abre: 1.05, onda: 12, larg: 9.5, livre: 8, salto: 16, nome: 'Alça Inacabada', piso: 'rodovia', porta: 'tabua' },
@@ -163,13 +147,12 @@ PISTAS[3].atalhos = [...reais('centro'),
   { de: 1105, ate: 1173, lado: -1, abre: 1.05, onda: 12, larg: 10, nome: 'Pista do Aterro', piso: 'asfalto', porta: 'aberta' },
   { de: 1450, ate: 1526, lado: -1, abre: 1.3, onda: 0, nome: 'Beco do Rato', piso: 'beco', porta: 'pano' },
 ];
-// atalhos da costa: os mesmos da pista antiga, contados a partir do novo começo
-{ const antes = (() => { let n = 0; for (const [L] of [['atlantica1'], [56], [100], [56], [250], [56], [90], [56], ['atlantica2'], [170], [190], [56], [90], [56], [210], [56], [90], [56], [150]]) n += RUAS[L] ? RUAS[L].da.length : Math.round(L / PASSO); return n + NIE.k; })(); PISTAS[5].atalhos = ANT.map(a => ({ ...a, de: a.de - antes, ate: a.ate - antes })).filter(a => a.de > 36); }
+PISTAS[5].atalhos = BD.ramos.map(r => ({ ...r, larg: 10, zona: r.de < 600 ? Z.JOATINGA : Z.IPAIN, piso: 'rua', porta: 'aberta' }));
 PISTAS[6].atalhos = GD.ramos.map((r, i) => ({ ...r, larg: i < 2 ? 8 : 9, zona: i < 2 ? Z.ROCINHA : Z.GAVEA, piso: i < 2 ? 'beco' : 'rua', porta: 'aberta' }));
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function carregar(k, extra) {
-  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.plana = k === 3 || k === 4; P.ab = [[], []];
+  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.rel = T.cidade === 'gavea' || T.cidade === 'barra'; P.plana = k === 3 || k === 4; P.ab = [[], []];
   let a = T.rumo * Math.PI / 180, x = 0, z = 0, dys = [], run = [], r = 0; P.ini = [];
   for (const [L, curva, dy, w, zona, livre, tipo] of T.trechos) {
     const real = RUAS[L], n = real ? real.da.length : Math.round(L / PASSO), pe = []; let soma = 0; P.ini.push(P.n);

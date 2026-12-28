@@ -1,0 +1,50 @@
+// TRÂNSITO: cada motorista enxerga quem vai na frente, guarda distância, freia, dá seta e troca de faixa
+import { T } from './geo.js';
+import { P, PASSO, ponto, ZONAS } from './pista.js';
+import { efeito } from './som.js';
+const cl = (v, a, b) => v < a ? a : v > b ? b : v;
+let gl = null, mF, mS;
+export function luzes(o) { // lanternas de freio e setas: quadradinhos que brilham
+  gl ||= new T.PlaneGeometry(1, 1); mF ||= new T.MeshBasicMaterial({ color: new T.Color(5, .22, .1), side: T.DoubleSide }); mS ||= new T.MeshBasicMaterial({ color: new T.Color(5, 1.7, .15), side: T.DoubleSide });
+  const b = o.m.children[0].geometry; b.computeBoundingBox(); const { min, max } = b.boundingBox, L = max.z + .02, F = min.z - .02, W = o.moto ? 0 : Math.min(1.15, max.x - .22), y = o.bus ? 1.1 : o.bau ? .95 : o.moto ? .82 : .78, q = (mt, x, z, s) => { const k = new T.Mesh(gl, mt); k.position.set(x, y, z); k.scale.set(s, s * .55, 1); k.visible = false; o.m.add(k); return k; };
+  o.fr = (W ? [-W, W] : [0]).map(x => q(mF, x, L, .3)); o.st = W ? [-1, 1].map(s => [q(mS, s * W, L + .01, .2), q(mS, s * W, F, .2)]) : null; o.meio = (max.z - min.z) / 2;
+}
+const H = i => P.w[i] / 2 - P.rua[i];
+// faixas de quem vai em cada mão, na posição lateral
+function faixas(i, contra, moto) { const h = H(i); if (!(P.rua[i] > 0) && h > 7.4) { const f = [-.7, -.25, .22, .66].map(x => x * h); return contra ? f.slice(0, 2) : f.slice(2); } if (h < 6.9) { const c = h * .54; return [contra ? -c : c]; } const s = contra ? -1 : 1; return [s * h * .25, s * h * .68]; }
+export function mover(C, dt) {
+  const e = C.eu.l.s, T2 = C.traf, mostra = P.ct === 'barra' ? 13 : 14.8;
+  for (const o of T2) {
+    if (o.cr) { C.escorrega(o, dt); if (o.cr) { for (const k of o.fr || []) k.visible = false; continue; } o.fx0 = null; }
+    const i0 = cl(o.s | 0, 0, P.n - 1), mao2 = o.contra && P.rua[i0] > 0, dir = mao2 ? -1 : 1, base = Math.abs(o.v);
+    // velocidade que ele quer: a dele, menos nas curvas
+    let v0 = mao2 ? Math.min(base, 12) : base; for (const j of [2, 5]) { const k = Math.abs(P.k[cl(i0 + j * dir, 0, P.n - 1)] || 0); if (k > .004) v0 = Math.min(v0, Math.sqrt(3.6 / k)); } if (C.cen.chuva) v0 *= .82; if (o.assusta > C.t) v0 *= .55;
+    let v = o.v2 !== undefined && o.v2 !== 0 && o.v2 !== null ? Math.abs(o.v2) : o.vel ?? v0; o.v2 = 0;
+    const L = faixas(i0, o.contra, o.moto); if (o.fx0 == null || o.fx0 >= L.length) { o.fx0 = o.fx0 == null ? (o.moto ? L.length - 1 : (o.s * 7 | 0) % L.length) : L.length - 1; o.la = null; }
+    // quem está na frente dentro da minha largura
+    const meu = o.bus || o.bau ? 1.35 : o.moto ? .45 : .95, olha = (lat, tras) => { let gap = 90, vl = 99, atras = 99, quem = null; const ver = (d, l2, larg, vv, c) => { if (Math.abs(l2 - lat) > meu + larg + .25) return; if (d > 0 && d < gap) { gap = d; vl = vv; quem = c; } else if (d <= 0 && -d < atras) atras = -d - Math.max(0, vv - v) * 1.6; };
+      for (const x of T2) if (x !== o && Math.abs(x.s - o.s) < 24 && x.lat < 50 && !x.off) { const d = (x.s - o.s) * PASSO * dir, m = (o.meio || 2) + (x.meio || 2); ver(d > 0 ? Math.max(.1, d - m) : Math.min(0, d + m), x.lat, x.bus || x.bau ? 1.35 : x.moto ? .45 : .95, x.cr ? 0 : (x.va ?? x.v) * dir, x); }
+      for (const c of C.carros) if (!c.caiu && c.l.r < 0 && Math.abs(c.l.s - o.s) < 24) { const d = (c.l.s - o.s) * PASSO * dir, m = (o.meio || 2) + 2.1; ver(d > 0 ? Math.max(.1, d - m) : Math.min(0, d + m), c.l.lat, .95, (c.vf || 0) * dir * Math.cos(c.yaw - c.l.a), c); }
+      return { gap, vl: Math.max(-3, vl), atras, quem }; };
+    const lat = o.la ?? L[o.fx0], fr = olha(o.lat < 50 ? o.lat : lat);
+    // modelo de motorista: acelera livre, guarda 1,3 s de distância, freia forte só se precisa
+    const am = o.moto ? 3.2 : o.bus || o.bau ? 1.2 : 2.2, dv = v - fr.vl, s2 = 2.4 + Math.max(0, v * (o.moto ? .8 : 1.25) + v * dv / (2 * Math.sqrt(am * 3.4))); let ac = am * (1 - Math.pow(v / Math.max(2, v0), 4) - (s2 / Math.max(.6, fr.gap)) ** 2); ac = cl(ac, o.bus || o.bau ? -6 : -8.5, am); v = Math.max(0, v + ac * dt); o.vel = v;
+    o.freio = ac < -.9 || v < .4 ? .25 : Math.max(0, (o.freio || 0) - dt); if (v < .5 && fr.gap < 9) { o.esp = (o.esp || 0) + dt; } else o.esp = 0;
+    if (fr.quem === C.eu && fr.gap < 12 && ac < -3 && !(o.bz > C.t)) { o.bz = C.t + 5; efeito('buzina', .4); }
+    // troca de faixa: gente lenta na frente, ou carro de corrida colado atrás
+    if (L.length > 1 && !(o.tr > C.t) && P.w[i0] > 13 && o.lat < 50) { const u = 1 - o.fx0, al = L[u], pe = olha(al), colado = C.carros.some(c => { const d = (o.s - c.l.s) * PASSO * dir; return c.l.r < 0 && d > 6 && d < 34 && Math.abs(c.l.lat - o.lat) < 2 && (c.vf || 0) * dir > v + 7; }), lento = fr.gap < 26 && fr.vl < v0 - 2.5 && pe.gap > fr.gap + 10; if ((lento && pe.atras > 8 || colado && pe.atras > 12 && pe.gap > 12 && !o.bus) ) { o.pre = C.t + (o.moto || colado ? .25 : .8); o.alvo = u; o.tr = C.t + 5 + (o.s * 13 % 4); } }
+    if (o.pre && C.t > o.pre) { const pe = olha(L[Math.min(o.alvo, L.length - 1)]); if (pe.atras > 5 && pe.gap > 4) o.fx0 = Math.min(o.alvo, L.length - 1); o.pre = 0; }
+    // obstáculo parado e nenhuma faixa: contorna devagar depois de esperar
+    let alvo = L[Math.min(o.fx0, L.length - 1)]; if (o.esp > 1.6 && fr.quem) { const l2 = fr.quem.lat ?? fr.quem.l?.lat ?? 0, h = H(i0) - meu - .2; alvo = cl(l2 + (l2 > 0 ? -1 : 1) * (meu + 1.75), -h, h); o.vel = v = Math.max(v, 2.2); }
+    o.em = (o.em || 0) * Math.exp(-dt); const la0 = o.la ?? alvo, passoL = (o.moto ? 3 : o.bus ? 1.1 : 1.7) * Math.min(1, v / 5) * dt, dl = alvo - la0; o.la = la0 + cl(dl * Math.min(1, dt * 1.6), -passoL, passoL);
+    o.va = v * dir; o.s += o.va * dt / PASSO;
+    if (o.s < e - 22 || o.s > e + 210 || o.s > P.fim - 30 || (o.s < e && o.s > P.fim - 40)) { let s0 = 0; for (let k = 0; k < 12; k++) { s0 = e + (C.t < 4 ? 40 : 95) + Math.random() * 135; if (T2.every(x => x === o || Math.abs(x.s - s0) > (o.moto || x.moto ? 4 : !!x.contra === !!o.contra ? 9 : 5))) break; s0 = 1e6; } o.s = s0; o.em = 0; o.la = o.fx0 = null; o.vel = undefined; o.pre = 0; o.esp = 0; if (o.torto) C.desentorta(o); o.off = o.s > P.fim - 34; }
+    if (o.s > P.n - 3 || o.s < 0) { o.m.visible = false; o.lat = 99; o.s = o.off || e > P.fim - 150 ? 1e6 : Math.max(1, e - 30); continue; }
+    const i = o.s | 0, h = H(i); o.lat = cl(o.la ?? alvo, -h + meu, h - meu) + o.em;
+    const mal = o.off || P.w[i] < mostra || P.zona[i] === 3 || P.vao.slice(Math.max(0, i - 14), i + 20).some(Boolean) || C.arm.some(a => a.tipo === 'pedagio' && Math.abs(a.s - i) < 9) || C.ofis.some(f => Math.abs(f.s - i) < 5 && Math.sign(o.lat) === f.L);
+    o.m.visible = !mal && Math.abs(o.s - e) < 170; if (mal) { o.lat = 99; continue; }
+    const q = ponto(o.s, o.lat), vl = cl(dl * 1.6, -1.7, 1.7) / Math.max(5, v); o.gy = (o.gy || 0) + (cl(vl, -.16, .16) - (o.gy || 0)) * Math.min(1, dt * 4); o.nar = (o.nar || 0) + (cl(-ac * .0045, -.012, .035) - (o.nar || 0)) * Math.min(1, dt * 6);
+    o.m.position.set(q.x, q.y, q.z); o.m.rotation.set(0, -q.a + (mao2 ? Math.PI : 0) - o.gy * dir, 0); o.m.rotateX(Math.atan(P.sl[q.i]) * dir - (o.moto ? 0 : o.nar)); if (o.moto) o.m.rotateZ(-o.gy * 1.6);
+    const seta = o.pre || Math.abs(dl) > .5 ? Math.sign((o.pre ? L[o.alvo] ?? alvo : alvo) - o.la) * dir : 0, pisca = (C.t * 1.5 + o.s * 0) % 1 < .55; for (const k of o.fr) k.visible = o.freio > 0; if (o.st) o.st.forEach((p, k) => { const on = pisca && (seta === (k ? 1 : -1) || o.esp > 2); for (const x of p) x.visible = on; });
+  }
+}
