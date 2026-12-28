@@ -59,6 +59,8 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/gente.js` | corpos, rostos e roupas das pessoas |
 | `js/avaria.js` | carro que quebra e volta |
 | `js/capricho.js` | detalhes de perto: casas da Rocinha, prédios, casarões, bares e bancas |
+| `js/comercio.js` | lojas do Saara, camelôs, feira do Lavradio e gente no Centro |
+| `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |
 | `js/real.js` | superfícies: sujeira, janelas com fundo, reflexo, poças, gente andando |

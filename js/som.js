@@ -2,10 +2,10 @@
 import { Ronco, MOTORES } from './ronco.js';
 import { Pancadas } from './pancadas.js';
 export const eletrico = id => !!MOTORES[id]?.ev;
-let panc = null; let A, mestre, musica, filtro, seco, ronco, der, ruido, prox = 0, passo = 0; export const BPM = 150; let t0 = 0; export let mudo = false;
+let panc = null, abafa = null; let A, mestre, musica, filtro, seco, ronco, der, ruido, prox = 0, passo = 0; export const BPM = 150; let t0 = 0; export let mudo = false;
 export const batida = () => (A ? Math.max(0, A.currentTime - t0) : performance.now() / 1000) * BPM / 60;
 export function ligar(ctx) {
-  if (A) { A.resume?.(); return; } const K = window.AudioContext || window.webkitAudioContext; if (!ctx && !K) return; A = ctx || new K(); mestre = A.createGain(); mestre.gain.value = mudo ? 0 : .8; const c = A.createDynamicsCompressor(); c.threshold.value = -20; c.ratio.value = 9; c.attack.value = .002; c.release.value = .09; const sai = A.createGain(); sai.gain.value = .82; mestre.connect(c); c.connect(sai); sai.connect(A.destination);
+  if (A) { A.resume?.(); return; } const K = window.AudioContext || window.webkitAudioContext; if (!ctx && !K) return; A = ctx || new K(); mestre = A.createGain(); mestre.gain.value = mudo ? 0 : .8; const c = A.createDynamicsCompressor(); c.threshold.value = -20; c.ratio.value = 9; c.attack.value = .002; c.release.value = .09; const sai = A.createGain(); sai.gain.value = .82; abafa = A.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.value = 20000; abafa.Q.value = .4; mestre.connect(abafa); abafa.connect(c); c.connect(sai); sai.connect(A.destination);
   filtro = A.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 9000; musica = A.createGain(); musica.gain.value = .6; filtro.connect(musica); musica.connect(mestre);
   const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ruido = b;
   // eco curto de quadra
@@ -46,6 +46,11 @@ export function efeito(n, v = 1, lado = 0) {
   
   // vulto que passa: o ar comprimido entre os dois carros, do lado em que ele passou
   if (n === 'vulto') { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = cl2(lado); s.buffer = ruido; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(420, t); f.frequency.linearRampToValueAtTime(1300, t + .09); f.frequency.exponentialRampToValueAtTime(260, t + .42); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.55 * v, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + .45); s.connect(f); f.connect(g); if (A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.value = l; g.connect(p); p.connect(d); } else g.connect(d); s.start(t, Math.random()); s.stop(t + .5); }
+  // depois da batida: caco e plástico quicando no asfalto, cada vez mais espaçados
+  if (n === 'detrito') { const N = 7 + v * 16 | 0; for (let i = 0; i < N; i++) { const q = t + .12 + Math.pow(Math.random(), 1.5) * (.6 + v * .9), a = .2 * v * (1 - (q - t) / 1.9); Math.random() < .55 ? chi(q, 2600 + Math.random() * 4200, .03, Math.max(.02, a), d, 'bandpass', 5) : chi(q, 500 + Math.random() * 900, .045, Math.max(.02, a * 1.3), d, 'bandpass', 3); } }
+  // batida forte: o mundo fica abafado por um instante e volta
+  if (n === 'zumbe' && abafa) { const f = abafa.frequency; f.cancelScheduledValues(t); f.setValueAtTime(520 + (1 - v) * 1600, t + .05); f.exponentialRampToValueAtTime(20000, t + .9 + v * .9); }
+  if (n === 'pisa') { for (let i = 0; i < 4; i++) chi(t + i * .018 + Math.random() * .02, 1700 + Math.random() * 3000, .03, .16 * v, d, 'bandpass', 4); }
   if (n === 'latido') for (let i = 0; i < 2 + Math.random() * 2; i++) { const q = t + i * (.2 + Math.random() * .08); tom(q, 620 + Math.random() * 80, 300, .11, .3 * v, 'sawtooth', d); chi(q, 1100, .09, .35 * v, d, 'bandpass', 1.4); }
   if (n === 'trovao') { chi(t, 120, 3.4, 1 * v, d, 'lowpass', .5); chi(t + .12, 300, 1.2, .5 * v, d, 'lowpass', .6); for (let i = 0; i < 4; i++) chi(t + .3 + Math.random() * 1.8, 70 + Math.random() * 70, .9, .7 * v, d, 'lowpass', .8); if (v > .6) chi(t, 1400, .22, .5 * v, d, 'bandpass', .5); }
   if (n === 'lataria') { tom(t, 1500 + Math.random() * 900, 700, .09, .2 * v, 'triangle', d); chi(t, 2400, .05, .5 * v, d, 'bandpass', 2); }
