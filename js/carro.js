@@ -57,7 +57,7 @@ export class Carro {
   contar() { this.rodas = 0; this.pecas = 0; for (const k in PECAS) if (this.vida[k] > 0) k[0] === 'r' ? this.rodas++ : this.pecas++; }
   // carro ruim: qualquer coisa que atrapalhe a direção ou a força
   get ruim() { return !!this.furo || this.rodas < 4 || this.motor > .3 || Math.abs(this.puxa) > .035; }
-  soltar(k) { /* no máximo uma roda se perde: com menos que isso ninguém termina a corrida */ if (k[0] === 'r' && this.rodas < 4 && !this.rem) { this.vida[k] = 12; return; } this.vida[k] = 0; const o = this.partes[k]; if (o.visible) { o.visible = false; this.fx.destroco(this, o, k); this.perdeu++; } this.contar(); }
+  soltar(k) { /* no máximo uma roda se perde: com menos que isso ninguém termina a corrida */ if (k[0] === 'r' && this.rodas < 4 && !this.rem && this.partes[k].visible) { this.vida[k] = 12; return; } this.vida[k] = 0; const o = this.partes[k]; if (o.visible) { o.visible = false; this.fx.destroco(this, o, k); this.perdeu++; } this.contar(); }
   // dano: dx/dz = de onde veio a pancada, no referencial do carro
   dano(forca, dx, dz) {
     if (this.inv > 0 || forca < 3) return; let r = forca * 1.1 / this.m.casca, q = 0; this.nitro = Math.min(1, this.nitro + .03);
