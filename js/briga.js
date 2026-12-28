@@ -1,9 +1,9 @@
-// BRIGA: o que um carro faz com o outro. Ponteira que fura pneu, mala que despeja carga e óleo na pista.
+// BRIGA: o que um carro faz com o outro. Mala que despeja carga, óleo na pista e pneu que estoura na pancada.
 import { T, Geo, MAT, MATC, sorteio, tela } from './geo.js';
 import { P, ponto } from './pista.js';
 import { efeito } from './som.js';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), V = T.Vector3;
-const CARGAS = 2, DUR = 1.5, ESPERA = 6, FURADO = 15, MANCHA = 26, CAIXA = 45;
+const CARGAS = 2, FURADO = 15, MANCHA = 26, CAIXA = 45;
 // o que cada carro leva na mala
 const GE = {};
 function carga(id) {
@@ -18,19 +18,15 @@ function carga(id) {
 let matOleo; const mancha = () => matOleo ||= new T.MeshStandardMaterial({ transparent: true, depthWrite: false, roughness: .08, metalness: .35, envMapIntensity: 1.2, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -4, map: tela(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); const R = sorteio(9); for (let k = 0; k < 16; k++) { const a = R() * 6.28, d = R() * 34, r = 12 + R() * 18, x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(8,7,9,.95)'); q.addColorStop(.75, 'rgba(12,10,14,.85)'); q.addColorStop(1, 'rgba(14,12,16,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); } }, 1) });
 export class Briga {
   constructor(c) {
-    this.c = c; this.coisas = []; const g = new Geo();
-    for (const x of [-1, 1]) for (const z of [-1.3, 1.3]) { g.cil([x * .8, .385, z], [x * 1.02, .385, z], .085, .07, 8, '#6b6863').cil([x * 1.02, .385, z], [x * 1.42, .385, z], .07, .008, 8, '#b9bcb8'); for (let k = 0; k < 3; k++) { const a = k * 2.09; g.cil([x * 1.06, .385 + Math.cos(a) * .05, z + Math.sin(a) * .05], [x * 1.18, .385 + Math.cos(a) * .19, z + Math.sin(a) * .19], .025, .004, 5, '#9a9d99'); } }
-    this.gp = g.fim();
+    this.c = c; this.coisas = [];
   }
-  vestir(c) { c.malas = c.oleos = CARGAS; c.pont = c.pontC = 0; c.bt = rnd(4, 9); c.imuneF = 0; c.pm = new T.Mesh(this.gp, MATC); c.pm.visible = false; c.pm.position.y = c.RR - .385; c.g.add(c.pm); }
+  vestir(c) { c.malas = c.oleos = CARGAS; c.bt = rnd(4, 9); c.imuneF = 0; }
   limpar() { for (const o of this.coisas) this.c.cena.remove(o.m); this.coisas.length = 0; this.ult = -9; }
   // posição de "o" vista de "c": x para a direita, z para a frente
   rel(c, o) { const dx = o.p.x - c.p.x, dz = o.p.z - c.p.z, s = Math.sin(c.yaw), k = Math.cos(c.yaw); return [dx * k + dz * s, dx * s - dz * k, o.p.y - c.p.y]; }
-  lado(c, x = 3.4, z = 4.4) { let m = null, d = 99; for (const o of this.c.carros) { if (o === c || o.caiu || o.fim || o.furo) continue; const [a, b, h] = this.rel(c, o), e = Math.hypot(a, b); if (Math.abs(a) < x && Math.abs(a) > .9 && Math.abs(b) < z && Math.abs(h) < 1.5 && e < d) { d = e; m = o; } } return m; }
   atras(c, a = 2, b = 11, lat = 3) { let m = null; for (const o of this.c.carros) { if (o === c || o.caiu || o.fim || o.l.r !== c.l.r) continue; const d = c.l.s - o.l.s; if (d > a && d < b && Math.abs(o.l.lat - c.l.lat) < lat && (!m || d < c.l.s - m.l.s)) m = o; } return m; }
   usar(c, k) {
     const C = this.c; if (!c || c.rem || c.caiu || c.fim || C.estado !== 'corre') return false; const eu = c === C.eu;
-    if (k === 'pneu') { if (c.pontC > 0) return false; c.pont = DUR; c.pontC = ESPERA; if (eu) efeito('papel'); return true; }
     if (k === 'mala') { if (!(c.malas > 0)) { if (eu) C.ui.aviso(c.vida.mala > 0 ? 'Mala vazia' : 'Você está sem mala'); return false; } c.malas--; }
     if (k === 'oleo') { if (!(c.oleos > 0)) { if (eu) C.ui.aviso('Acabou o óleo'); return false; } c.oleos--; }
     const m = { t: 'br', k, c: c.rid, raw: Math.round(c.l.raw * 100) / 100, lat: Math.round(c.l.lat * 100) / 100, s: Math.random() * 1e6 | 0 }; C.rede?.manda(m); this.soltar(c, m); return true;
@@ -43,22 +39,16 @@ export class Briga {
     if (m.k === 'oleo') { this.go ||= new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); for (let k = 0; k < 5; k++) { const g = new T.Mesh(this.go, mancha()); g.rotation.y = R() * 6; const ta = 3.6 + R() * 1.3; g.scale.set(.01, 1, .01); g.renderOrder = 3; por(raw - .7 - k * .55, lat + (R() - .5) * 1.3, { k: 'oleo', ta, at: k * .13 }, g); } if (this.perto(c)) efeito('onda', .25); }
   }
   perto(c) { return c.p.distanceToSquared(this.c.eu.p) < 3600; }
-  furar(o, r, de) {
+  furar(o, r) {
     const C = this.c; if (o.rem || o.furo || o.caiu || o.imuneF > C.t) return; if (!(o.vida['r' + r] > 0)) r = [0, 1, 2, 3].find(k => o.vida['r' + k] > 0) ?? -1; if (r < 0) return;
     o.furo = { r, t: FURADO }; o.imuneF = C.t + FURADO + 8; if (this.perto(o)) efeito('pneu', .9); if (!o.solto3 && Math.abs(o.vf || 0) > 17) { o.guin += (r % 2 ? 1 : -1) * rnd(.7, 1.5); o.v.multiplyScalar(.9); } for (let k = 0; k < 14; k++) C.pt.solta(o.p.x + rnd(-1, 1), o.p.y + .4, o.p.z + rnd(-1, 1), o.v.x * .6 + rnd(-3, 3), rnd(1, 4), o.v.z * .6 + rnd(-3, 3), .5, .5, 1.4, .75, .74, .72, .5);
-    if (o === C.eu) { C.tremor = Math.max(C.tremor, .4); C.ui.aviso(`${de.nomeReal || de.nome} furou seu pneu!`); }
+    if (o === C.eu) { C.tremor = Math.max(C.tremor, .4); C.ui.aviso('A pancada furou o pneu!'); }
   }
-  receber(m, ac) { const c = ac(m.c); if (!c) return; if (m.k === 'furo') { const o = ac(m.o); if (o) this.furar(o, cl(m.r | 0, 0, 3), c); } else if (['mala', 'oleo'].includes(m.k) && c.rem) this.soltar(c, m); }
+  receber(m, ac) { const c = ac(m.c); if (!c) return; if (['mala', 'oleo'].includes(m.k) && c.rem) this.soltar(c, m); }
   passo(dt) {
     const C = this.c, eu = C.eu;
     for (const c of C.carros) {
-      c.pontC = Math.max(0, (c.pontC || 0) - dt); if (!c.rem) c.pont = Math.max(0, c.pont - dt);
       if (c.furo && !c.rem) { c.furo.t -= dt; if (c.furo.t <= 0) { c.furo = null; if (c === eu) C.ui.aviso('A espuma segurou o pneu'); } }
-      if (c.pont > 0 && !c.rem && c.pont < DUR - .15) for (const o of C.carros) {
-        if (o === c || o.caiu || o.furo || o.fim) continue; const [x, z, h] = this.rel(c, o); if (Math.abs(x) > 2.45 || Math.abs(x) < .9 || Math.abs(z) > 3.3 || Math.abs(h) > 1.2) continue;
-        const [a, b] = this.rel(o, c), r = (a > 0 ? 1 : 0) + (b > 0 ? 0 : 2); c.pont = 0; if (o.rem) C.rede?.manda({ t: 'br', k: 'furo', c: c.rid, o: o.rid, r }); else this.furar(o, r, c);
-        if (c === eu) { C.ui.aviso(`Pneu de ${o.nomeReal || o.nome} já era`); efeito('peca'); } break;
-      }
       if (c.ia && !c.rem && !c.fim && !c.caiu && c !== eu) this.pensar(c, dt);
       if (c.furo && c.vf > 7 && c.chao && this.perto(c) && Math.random() < .5) { const r = c.furo.r, x = r % 2 ? .85 : -.85, z = r < 2 ? 1.3 : -1.3, s = Math.sin(c.yaw), k = Math.cos(c.yaw); C.pt.solta(c.p.x + k * x + s * z, c.p.y + .1, c.p.z + s * x - k * z, c.v.x * .4 + rnd(-2, 2), rnd(.5, 2.5), c.v.z * .4 + rnd(-2, 2), .35, .13, .04, 1, .7, .3, 1, 12); }
     }
@@ -90,8 +80,8 @@ export class Briga {
   pegou(o, c, t) { const C = this.c; if (o.dono === C.eu && c !== C.eu && !(this.falou > C.t)) { this.falou = C.t + 1.5; C.ui.aviso(`${c.nomeReal || c.nome} ${t}`); C.eu.nitro = Math.min(1, C.eu.nitro + .12); } }
   // rivais: usam quando faz sentido, com calma, e sem perseguir sempre o mesmo
   pensar(c, dt) {
-    if ((c.bt -= dt) > 0) return; c.bt = .35; const C = this.c, n = C.nivel; if (C.t < 10 || C.t - this.ult < [7, 4.5, 2.5][n] || Math.random() > [.12, .24, .42][n]) return; const livre = o => o && !(o.poupa > C.t); let o, k = '';
-    if (c.pontC <= 0 && livre(o = this.lado(c, 2.9, 3.4))) k = 'pneu'; else if (c.malas > 0 && livre(o = this.atras(c, 2.5, 9, 2.6)) && Math.random() < .5) k = 'mala'; else if (c.oleos > 0 && livre(o = this.atras(c, 3, 12, 2.6))) k = 'oleo';
+    if ((c.bt -= dt) > 0) return; c.bt = .35; const C = this.c, n = C.nivel; if (C.t < 10 || C.t - this.ult < [7, 4.5, 2.5][n] || Math.random() > [.12, .24, .42][n]) return; const livre = o => o && !(o.poupa > C.t) && !(C.equipe && o.time === c.time); let o, k = '';
+    if (c.malas > 0 && livre(o = this.atras(c, 2.5, 9, 2.6)) && Math.random() < .5) k = 'mala'; else if (c.oleos > 0 && livre(o = this.atras(c, 3, 12, 2.6))) k = 'oleo';
     if (k && this.usar(c, k)) { this.ult = C.t; o.poupa = C.t + [16, 11, 7][n]; c.bt = rnd(5, 10); }
   }
   // desvio dos rivais: quanto mais difícil, melhor eles enxergam
@@ -101,7 +91,7 @@ export class Briga {
   }
   desenhar(dt) {
     for (const c of this.c.carros) {
-      if (!c.pm) continue; c.pmF = cl((c.pmF || 0) + (c.pont > 0 ? 9 : -6) * dt, 0, 1); c.pm.visible = c.pmF > .02; c.pm.scale.x = .62 + .38 * c.pmF; const l = c.partes.mala;
+      const l = c.partes.mala;
       if (!(c.abre > 0) || !(c.vida.mala > 0)) continue; c.abre -= dt; if (!l.dob) { l.geometry.computeBoundingBox(); const b = l.geometry.boundingBox; l.dob = new V(0, b.max.y, b.min.z); }
       if (c.abre <= 0) { l.rotation.x = 0; l.position.set(0, 0, 0); continue; } const a = -1.05 * Math.sin(cl(c.abre / 1.1, 0, 1) * Math.PI) ** .5, y = l.dob.y, z = l.dob.z; l.rotation.x = a; l.position.set(0, y - (y * Math.cos(a) - z * Math.sin(a)), z - (y * Math.sin(a) + z * Math.cos(a)));
     }

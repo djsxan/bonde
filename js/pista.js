@@ -219,7 +219,12 @@ export function ponto(s, lat = 0, alt = 0) {
   return { x: L(P.x) + Math.cos(a) * lat, y: L(P.y) - lat * L(P.b) + alt, z: L(P.z) + Math.sin(a) * lat, a, i };
 }
 // velocidade máxima para fazer as curvas à frente, já contando a distância de freada
-export function limite(raw, freio = 13) { let m = 99; for (let j = 0; j < 34; j++) { const k = Math.abs(P.k[adiante(raw, j) | 0] || 0); if (k > .007) m = Math.min(m, Math.sqrt(20 / k + 2 * freio * Math.max(0, j - 1) * PASSO)); } return m; }
+// PISO: quanto cada superfície segura, e quanto sobra dela com chuva
+const SEGURA = { avenida: 1, rodovia: 1.03, asfalto: 1, rua: .97, mata: .9, beco: .9, laje: .92, trilho: .86, pedra: .8, escada: .8, terra: .66, areia: .55 }, CHUVA = { pedra: .62, trilho: .64, escada: .55, laje: .7, terra: .72, areia: 1.05 };
+export const pisoEm = i => SEGURA[P.tipo[i]] ? P.tipo[i] : ZONAS[P.zona[i]]?.piso || 'rua';
+export const MU = 15.8; // m/s² em asfalto seco: 0,93 da gravidade do jogo
+export const segura = (i, molhado) => { const p = pisoEm(i); return (SEGURA[p] || .95) * (molhado ? CHUVA[p] || .74 : 1); };
+export function limite(raw, molhado = 0) { const ad = segura(raw | 0, molhado), freio = 10.5 * ad; let m = 99; for (let j = 0; j < 38; j++) { const i = adiante(raw, j) | 0, k = Math.abs(P.k[i] || 0); if (k > .006) m = Math.min(m, Math.sqrt(MU * .98 * segura(i, molhado) / k + 2 * freio * Math.max(0, j - 1) * PASSO)); } return m; }
 // anda "d" amostras para a frente; se o atalho acaba, continua na pista principal
 export function adiante(raw, d) { const r = P.ramo[raw | 0]; if (r < 0) return Math.min(P.n - 2, raw + d); const R = P.ramos[r], s = raw + d; return s < R.b1 - 2 ? s : R.ate - 2 + (s - R.b1 + 2); }
 export const _ramo = ramo;
