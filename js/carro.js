@@ -23,6 +23,7 @@ const RODA = [[-.72, -1.3], [.72, -1.3], [-.72, 1.3], [.72, 1.3]];
 const modeloGeo = {};
 const gerar = m => modeloGeo[m.id + m.cor] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), luz: { f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
 import { MATC, MATG } from './geo.js';
+import { pocaEm } from './real.js';
 import { BATIDA, choque, massa } from './batida.js';
 import { montarCarro, matDec, CARROS } from './lataria.js';
 export { montarCarro };
@@ -74,7 +75,9 @@ export class Carro {
       F.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); F.addScaledVector(N, -F.dot(N)).normalize(); L.crossVectors(F, N);
       let porta = null; if (l.r < 0) for (const r of P.ramos) if (l.i > r.de - 13 && l.i < r.de + 9 && l.lat * r.lado > l.w / 2 - 7.5 && I.dir * r.lado > .3 && !this.ia) porta = r;
       let vf = v.dot(F), vl = v.dot(L); const vel = Math.hypot(vf, vl); if (Math.abs(vl) > 10 && Math.abs(vl) > Math.abs(vf) * 1.3 && !this.der) { this.desgovernar(6, 0, 0); return this.tombar(dt); }
-      const fu = this.furo, dir = cl(I.dir + cl(this.puxa * .6 + (fu ? (fu.r % 2 ? .05 : -.05) : 0), -.07, .07), -1, 1), /* avaria pesa, mas nunca impede de guiar */ pior = Math.max(.82, (1 - faltam * .06) * (fu ? .9 : 1) * (1 - this.motor * .12));
+      // POÇA: a mesma mancha de água que aparece no asfalto. Rápido, o pneu flutua; só uma roda na água puxa o carro para aquele lado
+      const po = this.pocas || 0, ag = this.agua ||= [0, 0]; let flu = 0; if (po > .05 && vf > 6 && !['terra', 'areia'].includes(pisoEm(l.i)) && !l.vao) { const fx = p.x + F.x * 1.2, fz = p.z + F.z * 1.2; ag[0] = pocaEm(fx - L.x * .72, fz - L.z * .72) * po; ag[1] = pocaEm(fx + L.x * .72, fz + L.z * .72) * po; flu = cl((vf - 16) / 20, 0, 1) * (this.ia ? .4 : this.ajuda === 2 ? .45 : 1); } else ag[0] = ag[1] = 0; const puxaA = (ag[1] - ag[0]) * .13 * flu; if (flu) vf *= 1 - (ag[0] + ag[1]) * .045 * flu * dt;
+      const fu = this.furo, dir = cl(I.dir + puxaA + cl(this.puxa * .6 + (fu ? (fu.r % 2 ? .05 : -.05) : 0), -.07, .07), -1, 1), /* avaria pesa, mas nunca impede de guiar */ pior = Math.max(.82, (1 - faltam * .06) * (fu ? .9 : 1) * (1 - this.motor * .12));
       const volta = this.livre && Math.cos(l.a - this.yaw) < -.1, AJ = volta || this.livre && Math.abs(vf) < 6 ? 0 : [0, FIS.aj, 1][this.ajuda | 0] || 0, turbo = I.nitro && this.nitro > 0 && I.ac > 0; if (turbo) this.nitro = Math.max(0, this.nitro - dt * .3 * (m.nit || 1)); this.turbo = turbo || this.boost > 0;
       const J = jeito(m), vm = (m.vmax * leveza + (turbo ? 9 : 0)) * pior * (this.elastico || 1);
       // câmbio automático de 5 marchas: força cai marcha a marcha, com um respiro na troca
@@ -83,7 +86,7 @@ export class Carro {
       if (AJ === 1) { const lm = limite(l.raw, this.molhado) * .97 + (this.der ? 4 : 0); if (vf > lm + 1) { ac = 0; fr = Math.max(fr, cl((vf - lm) / 6, 0, .9)); } }
       // PISO E PESO: a aderência vem do chão embaixo do carro, e se divide entre os eixos conforme o peso anda.
       // Freou, o peso vai para a frente e a traseira fica leve; acelerou, volta para trás.
-      const piso = this.piso = segura(l.i, this.molhado), av = Math.max(4, Math.abs(vf)), aG = MU * piso * m.curva * (1 - faltam * .04) * (this.ia ? 1.1 : 1) * (fu ? .9 : 1) * (this.oleo > 0 ? .3 : 1), pF0 = m.pesoF, LA = 2.6 * (1 - pF0), LB = 2.6 * pF0;
+      const piso = this.piso = segura(l.i, this.molhado), av = Math.max(4, Math.abs(vf)), aG = MU * piso * m.curva * (1 - faltam * .04) * (this.ia ? 1.1 : 1) * (fu ? .9 : 1) * (this.oleo > 0 ? .3 : 1) * (1 - .24 * (ag[0] + ag[1]) * flu), pF0 = m.pesoF, LA = 2.6 * (1 - pF0), LB = 2.6 * pF0;
       const pF = this.pesoF = cl(pF0 - this.axm / G * m.cg, .28, .86), lado = Math.min(1, Math.abs(this.guin * vf) / MU), mu2 = aG * (1 - .07 * lado * m.mole), uF = mu2 * pF, uT = mu2 * (1 - pF) * 1.06;
       // FREIO: a pressão sobe enquanto o pé fica no pedal. Passou do que o pneu segura, a roda trava, escorrega e não vira mais
       const solto = this.ia || this.ajuda === 2 || AJ === 1, teto = solto ? .9 * piso : 1.22, ra = this.ajuda === 0 && !this.ia ? 9 : this.pe < .8 * piso ? 6 : .32; this.pe = fr > .03 && vf > .5 ? Math.min(teto, fr * 1.22, (this.pe || 0) + ra * dt) : 0;

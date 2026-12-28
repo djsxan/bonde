@@ -9,6 +9,9 @@ const ruido = (() => {
   for (let c = 0; c < 4; c++) { let a = 9, b = 0; const o = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const v = o[y * N + x] = F[c](x, y); a = Math.min(a, v); b = Math.max(b, v); } for (let i = 0; i < N * N; i++) d[i * 4 + c] = (o[i] - a) / (b - a) * 255; }
   const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 })();
+// a mesma conta da poça do asfalto, para o pneu sentir a água onde o olho vê
+const amostra = (u, v, c) => { const N = 256, d = ruido.image.data, x = ((u * N - .5) % N + N) % N, y = ((v * N - .5) % N + N) % N, i = x | 0, j = y | 0, a = x - i, b = y - j, q = (p, r) => d[(((j + r) % N) * N + (i + p) % N) * 4 + c]; return ((q(0, 0) * (1 - a) + q(1, 0) * a) * (1 - b) + (q(0, 1) * (1 - a) + q(1, 1) * a) * b) / 255; };
+export const pocaEm = (x, z) => { if (leveS) return 0; const t = (amostra(x * .047, z * .047, 0) * .6 + amostra(x * .0083, z * .0083, 1) * .4 - .54) / .1, k = t < 0 ? 0 : t > 1 ? 1 : t; return k * k * (3 - 2 * k); };
 // no gráfico leve, sujeira, poça, fundo de janela e reflexo saem do shader
 let leveS = false; const todos = new Set(); export const simples = v => { if (v === leveS) return; leveS = v; for (const m of todos) m.needsUpdate = true; };
 const emenda = (m, chave, f, pula) => { const a = m.onBeforeCompile, k = Object.hasOwn(m, 'customProgramCacheKey') ? m.customProgramCacheKey : (m.onBeforeCompile + ''); m.onBeforeCompile = (s, r) => { a?.call(m, s, r); if (!(leveS && pula)) f(s); }; m.customProgramCacheKey = () => (typeof k === 'function' ? k() : k) + (leveS && pula ? '' : chave) + (leveS ? '-' : ''); todos.add(m); return m; };
