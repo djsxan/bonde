@@ -24,8 +24,8 @@ export const BATIDA = {
   // consequências de uma mudança de velocidade
   pancada(dv, rx, rf, nr, nf, y = .55) {
     if (this.imuneB > 0 && dv < 6) return; if (dv > 2.4) { this.amassar(dv, rx, rf, nr, nf, y); this.fx.batida?.(this, dv, rx, rf); }
-    if (rf > .8 && dv > 5) { this.motor = Math.min(1, this.motor + (dv - 4) * .022); this.puxa = cl(this.puxa + rx * dv * .0028, -.09, .09); }
-    if (dv > 6 && this.casco !== undefined && !(this.imuneT > 0)) this.casco -= (dv - 5) * 1.5 / (this.m.ref || 1);
+    if (rf > .8 && dv > 5) { this.motor = Math.min(1, this.motor + (dv - 5) * .016); this.puxa = cl(this.puxa + rx * dv * .002, -.07, .07); }
+    if (dv > 6 && this.casco !== undefined && !(this.imuneT > 0)) this.casco -= (dv - 6) * 1.15 / (this.m.ref || 1);
     if (dv > 3) { this.inv = 0; this.dano(dv * (dv > 9 ? 1.25 : .9), rx, -rf); }
     if (!this.solto3 && !this.l.vao && !this.caiu && (dv > 13 || (dv > 8.5 && Math.abs(nr) > .6))) this.desgovernar(dv, nr, nf);
   },

@@ -41,6 +41,8 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/gavea.js` | São Conrado, Rocinha e Gávea reais, em dados compactos |
 | `js/floresta.js`, `js/mirante.js` | Horto, Vista Chinesa, Mesa do Imperador e Alto da Boa Vista |
 | `js/penha.js`, `js/alemao.js` | Morro: Complexo do Alemão, Serra da Misericórdia, Vila Cruzeiro e Penha, com ruas, relevo e casas reais |
+| `js/oeste.js` | Barra e Rocinha: placas de esquina com nome real, voo livre, kitesurf, feirinha e mototáxi |
+| `js/garagem.js` | a garagem 3D do menu e da carreira |
 | `js/linha.js` | Linha Amarela: placas das saídas, viadutos, passarelas, pedágio e túnel |
 | `js/modos.js` | contra o relógio com fantasma, eliminação e passeio livre |
 | `js/vida.js` | vida na rua: bares, camelôs, guarda-chuvas, vira-latas, pipas e passageiros do bonde |

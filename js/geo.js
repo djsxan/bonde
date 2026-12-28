@@ -49,7 +49,7 @@ export class Geo {
   quadN(p, n, cor, glow = 0) { C.set(cor); for (const i of [0, 1, 2, 0, 2, 3]) { this.p.push(p[i].x, p[i].y, p[i].z); this.n.push(n[i].x, n[i].y, n[i].z); this.c.push(C.r, C.g, C.b); this.g.push(glow); this.l.push(this.lu); } return this; }
   // caixa com topo afunilado: tx/tz = escala do topo, dz = desloca o topo
   box(x, y, z, sx, sy, sz, cor, o = {}) {
-    const { tx = 1, tz = 1, dz = 0, ry = 0, rx = 0, rz = 0, g = 0 } = o, e = new T.Euler(rx, ry, rz);
+    const { tx = 1, tz = 1, dz = 0, ry = 0, rx = 0, rz = 0, g = 0 } = o, e = new T.Euler(rx, ry, rz, 'YXZ');
     const f = (i, j, k) => new V(i * sx / 2 * (j > 0 ? tx : 1), j * sy / 2, k * sz / 2 * (j > 0 ? tz : 1) + (j > 0 ? dz : 0)).applyEuler(e).add(new V(x, y, z));
     const q = (a, b, c, d) => this.quad(f(...a), f(...b), f(...c), f(...d), cor, g);
     q([-1, -1, 1], [1, -1, 1], [1, 1, 1], [-1, 1, 1]); q([1, -1, -1], [-1, -1, -1], [-1, 1, -1], [1, 1, -1]);

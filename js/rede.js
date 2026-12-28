@@ -1,7 +1,7 @@
 // REDE: sala com código. Quem cria a sala é o anfitrião; todos falam com ele, e ele repassa.
 // Cada aparelho simula só o próprio carro (o anfitrião cuida também dos rivais do computador).
 // A biblioteca PeerJS só é baixada quando alguém abre "Com amigos".
-const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PREF = 'bonde-rj-v9-', LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX = 6;
+const LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', PREF = 'bonde-rj-v10-', LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX = 6;
 const limpa = (t, n) => String(t ?? '').replace(/[^\p{L}\p{N} ._-]/gu, '').trim().slice(0, n);
 let lib; const biblioteca = () => lib ||= new Promise((ok, ruim) => { if (window.Peer) return ok(); const s = document.createElement('script'); s.src = LIB; s.onload = () => ok(); s.onerror = () => { lib = null; ruim(Error('lib')); }; document.head.append(s); });
 const ERROS = { 'peer-unavailable': 'Não achei essa sala. Confira o código.', 'unavailable-id': 'Esse código já existe. Tente criar de novo.', network: 'Sem conexão com o servidor de salas. Tente de novo.', 'browser-incompatible': 'Este navegador não aceita jogo em rede.', lib: 'Não consegui baixar a parte de rede. Confira a internet.' };
@@ -31,16 +31,16 @@ export class Rede {
   // pulso: quem some da rede sem avisar é retirado depois de alguns segundos
   pulsa() { clearInterval(this.bat); this.bat = setInterval(() => { this.manda({ t: 'p' }); const t = Date.now(); if (this.host) { for (const c of [...this.cons.values()]) if (t - c.visto > 9000) { c.fora(); c.close(); } } else if (this.vivo && t - this.visto > 12000) { this.vivo = false; this.ev.caiu(); this.fechar(); } }, 2000); }
   static erro(e) { return e?.texto || ERROS[e?.type] || ERROS[e?.message] || (e?.type === 'bloqueio' ? 'Achei a sala, mas a rede bloqueou a conexão. Tente no mesmo Wi-Fi.' : 'Não deu para conectar. Tente de novo.'); }
-  // equipes: cada um no seu carro, em um de dois times
+  // equipe: 0 cada um por si, 1 dois times, 2 eliminação, 3 melhor tempo
   menor() { const n = [0, 0]; for (const j of this.jogs) n[j.time | 0]++; return n[1] < n[0] ? 1 : 0; }
   virar(id) { const j = this.jogs.find(j => j.id === id); if (j && !this.correndo) { j.time = j.time ? 0 : 1; this.sala(); } }
   trocar() { if (this.host) this.virar(0); else this.manda({ t: 'time' }); }
-  modo(v) { if (this.host) { this.equipe = v ? 1 : 0; this.sala(); } }
+  modo(v) { if (this.host) { this.equipe = Math.max(0, Math.min(3, v | 0)); this.sala(); } }
   sala() { this.repassa({ t: 'sala', j: this.jogs, e: this.equipe }); this.ev.sala(this); }
   repassa(m, menos = -1) { for (const [id, c] of this.cons) if (id !== menos && c.open) { if (m.t === 'c' && c.dataChannel?.bufferedAmount > 60000) continue; c.send(m); } }
   manda(m) { if (!this.vivo) return; if (this.host) { m.id ??= 0; this.repassa(m); } else if (this.con?.open) this.con.send(m); }
   // o anfitrião manda todos abrirem a pista e só dá a largada quando todo mundo carregou
-  largar(pista, nivel, ceu = {}) { if (!this.host) return; const l = this.jogs.map(j => ({ ...j })), n = [0, 0]; for (const j of l) n[j.time | 0]++; for (let k = 0; l.length < MAX; k++) { const t = n[1] < n[0] ? 1 : 0; n[t]++; l.push({ id: 100 + k, ia: k, time: t }); } this.correndo = true; this.prontos = new Set(); this.dada = false; const m = { t: 'larga', pista, nivel, hora: ceu.hora | 0, tempo: ceu.tempo | 0, equipe: this.equipe, semente: Math.random() * 1e9 | 0, l }; this.repassa(m); this.ev.msg(m); clearTimeout(this.tp); this.tp = setTimeout(() => this.confere(true), 15000); }
+  largar(pista, nivel, ceu = {}) { if (!this.host) return; const l = this.jogs.map(j => ({ ...j })), n = [0, 0]; for (const j of l) n[j.time | 0]++; if (this.equipe !== 3) for (let k = 0; l.length < MAX; k++) { const t = n[1] < n[0] ? 1 : 0; n[t]++; l.push({ id: 100 + k, ia: k, time: t }); } this.correndo = true; this.prontos = new Set(); this.dada = false; const m = { t: 'larga', pista, nivel, hora: ceu.hora | 0, tempo: ceu.tempo | 0, equipe: this.equipe === 1 ? 1 : 0, modo: ['corrida', 'corrida', 'elimina', 'tempo'][this.equipe], semente: Math.random() * 1e9 | 0, l }; this.repassa(m); this.ev.msg(m); clearTimeout(this.tp); this.tp = setTimeout(() => this.confere(true), 15000); }
   pronto() { if (this.host) { this.prontos.add(0); this.confere(); } else this.manda({ t: 'pronto' }); }
   confere(ja) { if (!this.host || !this.prontos || this.dada || !(ja || this.jogs.every(j => this.prontos.has(j.id)))) return; this.dada = true; clearTimeout(this.tp); this.repassa({ t: 'vai' }); this.ev.msg({ t: 'vai' }); }
   fechar() { this.vivo = false; clearInterval(this.bat); clearTimeout(this.tp); try { this.peer?.destroy(); } catch { } this.cons.clear(); this.jogs = []; }

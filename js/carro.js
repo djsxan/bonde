@@ -55,7 +55,9 @@ export class Carro {
   largar(s, lat, vel = 0) { this.solto3 = null; this.axm = this.pe = 0; this.atalho = null; const q = ponto(s, lat); this.p.set(q.x, q.y, q.z); this.yaw = q.a; this.v.set(Math.sin(q.a), 0, -Math.cos(q.a)).multiplyScalar(vel); this.i = s | 0; local(q.x, q.z, this.i, this.l, 9, 9); this.chao = true; this.mar = vel > 27 ? 4 : vel > 18 ? 3 : vel > 10 ? 2 : 1; this.arT = 0; this.giro = 0; this.rolo = 0; this.guin = 0; this.vol = 0; this.beta = 0; this.der = 0; this.oleo = 0; this.q.setFromAxisAngle(Y, -q.a); }
   consertar(n) { this.furo = null; if (n >= 6) this.desamassar(); for (const k of Object.keys(PECAS).reverse()) { if (n <= 0) break; const max = k[0] === 'r' ? 46 : 20; if (this.vida[k] !== max) { if (!(this.vida[k] > 0)) n--; this.vida[k] = max; this.partes[k].visible = true; } } this.contar(); }
   contar() { this.rodas = 0; this.pecas = 0; for (const k in PECAS) if (this.vida[k] > 0) k[0] === 'r' ? this.rodas++ : this.pecas++; }
-  soltar(k) { this.vida[k] = 0; const o = this.partes[k]; if (o.visible) { o.visible = false; this.fx.destroco(this, o, k); this.perdeu++; } this.contar(); }
+  // carro ruim: qualquer coisa que atrapalhe a direção ou a força
+  get ruim() { return !!this.furo || this.rodas < 4 || this.motor > .3 || Math.abs(this.puxa) > .035; }
+  soltar(k) { /* no máximo uma roda se perde: com menos que isso ninguém termina a corrida */ if (k[0] === 'r' && this.rodas < 4 && !this.rem) { this.vida[k] = 12; return; } this.vida[k] = 0; const o = this.partes[k]; if (o.visible) { o.visible = false; this.fx.destroco(this, o, k); this.perdeu++; } this.contar(); }
   // dano: dx/dz = de onde veio a pancada, no referencial do carro
   dano(forca, dx, dz) {
     if (this.inv > 0 || forca < 3) return; let r = forca * 1.1 / this.m.casca, q = 0; this.nitro = Math.min(1, this.nitro + .03);
@@ -72,16 +74,16 @@ export class Carro {
       F.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); F.addScaledVector(N, -F.dot(N)).normalize(); L.crossVectors(F, N);
       let porta = null; if (l.r < 0) for (const r of P.ramos) if (l.i > r.de - 13 && l.i < r.de + 9 && l.lat * r.lado > l.w / 2 - 7.5 && I.dir * r.lado > .3 && !this.ia) porta = r;
       let vf = v.dot(F), vl = v.dot(L); const vel = Math.hypot(vf, vl); if (Math.abs(vl) > 10 && Math.abs(vl) > Math.abs(vf) * 1.3 && !this.der) { this.desgovernar(6, 0, 0); return this.tombar(dt); }
-      const fu = this.furo, dir = cl(I.dir + this.puxa + faltam * .035 * Math.sin(this.i * .3) + (fu ? (fu.r % 2 ? .17 : -.17) : 0), -1, 1);
+      const fu = this.furo, dir = cl(I.dir + cl(this.puxa * .6 + (fu ? (fu.r % 2 ? .05 : -.05) : 0), -.07, .07), -1, 1), /* avaria pesa, mas nunca impede de guiar */ pior = Math.max(.82, (1 - faltam * .06) * (fu ? .9 : 1) * (1 - this.motor * .12));
       const volta = this.livre && Math.cos(l.a - this.yaw) < -.1, AJ = volta || this.livre && Math.abs(vf) < 6 ? 0 : [0, FIS.aj, 1][this.ajuda | 0] || 0, turbo = I.nitro && this.nitro > 0 && I.ac > 0; if (turbo) this.nitro = Math.max(0, this.nitro - dt * .3 * (m.nit || 1)); this.turbo = turbo || this.boost > 0;
-      const J = jeito(m), vm = (m.vmax * leveza + (turbo ? 9 : 0)) * (1 - faltam * .075) * (fu ? .74 : 1) * (this.elastico || 1) * (1 - this.motor * .24);
+      const J = jeito(m), vm = (m.vmax * leveza + (turbo ? 9 : 0)) * pior * (this.elastico || 1);
       // câmbio automático de 5 marchas: força cai marcha a marcha, com um respiro na troca
       const MR = g => g > 0 && g < 5 ? MARCHA[g] * J.mar : MARCHA[g], mx = MR(this.mar); this.troca -= dt; if (vf > mx * .97 && this.mar < 5) { this.mar++; this.troca = J.troca; this.trocou = 1; } else if (this.mar > 1 && vf < MR(this.mar - 1) * .72) { this.mar--; this.troca = .08; } this.rpm = cl(Math.abs(vf) / MR(this.mar), .12, 1.05); if (J.lag) this.tb = (this.tb || 0) + ((I.ac > .5 ? Math.min(1, this.rpm * 1.4) : 0) - (this.tb || 0)) * Math.min(1, dt / (I.ac > .5 ? J.lag : .2));;
-      const pot = m.acel * .84 * (turbo ? 1.7 : 1) * (m.ev ? cl(1.12 - Math.abs(vf) * .0125, .5, 1.12) : FORCA[this.mar] / (this.mar < 5 ? J.mar : 1) * J.n * (1 - J.seca * 1.6 * (Math.max(.3, this.rpm) - J.pico) ** 2) * (J.lag ? .8 + .3 * (this.tb || 0) : 1) * (this.troca > 0 ? .2 : 1)) * (1 - this.motor * .5); let ac = I.ac, fr = I.fr;
+      const pot = m.acel * .84 * (turbo ? 1.7 : 1) * (m.ev ? cl(1.12 - Math.abs(vf) * .0125, .5, 1.12) : FORCA[this.mar] / (this.mar < 5 ? J.mar : 1) * J.n * (1 - J.seca * 1.6 * (Math.max(.3, this.rpm) - J.pico) ** 2) * (J.lag ? .8 + .3 * (this.tb || 0) : 1) * (this.troca > 0 ? .2 : 1)) * (1 - this.motor * .22); let ac = I.ac, fr = I.fr;
       if (AJ === 1) { const lm = limite(l.raw, this.molhado) * .97 + (this.der ? 4 : 0); if (vf > lm + 1) { ac = 0; fr = Math.max(fr, cl((vf - lm) / 6, 0, .9)); } }
       // PISO E PESO: a aderência vem do chão embaixo do carro, e se divide entre os eixos conforme o peso anda.
       // Freou, o peso vai para a frente e a traseira fica leve; acelerou, volta para trás.
-      const piso = this.piso = segura(l.i, this.molhado), av = Math.max(4, Math.abs(vf)), aG = MU * piso * m.curva * (1 - faltam * .06) * (this.ia ? 1.1 : 1) * (fu ? .78 : 1) * (this.oleo > 0 ? .3 : 1), pF0 = m.pesoF, LA = 2.6 * (1 - pF0), LB = 2.6 * pF0;
+      const piso = this.piso = segura(l.i, this.molhado), av = Math.max(4, Math.abs(vf)), aG = MU * piso * m.curva * (1 - faltam * .04) * (this.ia ? 1.1 : 1) * (fu ? .9 : 1) * (this.oleo > 0 ? .3 : 1), pF0 = m.pesoF, LA = 2.6 * (1 - pF0), LB = 2.6 * pF0;
       const pF = this.pesoF = cl(pF0 - this.axm / G * m.cg, .28, .86), lado = Math.min(1, Math.abs(this.guin * vf) / MU), mu2 = aG * (1 - .07 * lado * m.mole), uF = mu2 * pF, uT = mu2 * (1 - pF) * 1.06;
       // FREIO: a pressão sobe enquanto o pé fica no pedal. Passou do que o pneu segura, a roda trava, escorrega e não vira mais
       const solto = this.ia || this.ajuda === 2 || AJ === 1, teto = solto ? .9 * piso : 1.22, ra = this.ajuda === 0 && !this.ia ? 9 : this.pe < .8 * piso ? 6 : .32; this.pe = fr > .03 && vf > .5 ? Math.min(teto, fr * 1.22, (this.pe || 0) + ra * dt) : 0;

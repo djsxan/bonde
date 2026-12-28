@@ -30,17 +30,23 @@ export class Fantasma {
 // ---------- eliminação: a cada volta do relógio, quem está por último sai ----------
 export function comecaModo(C) {
   C.fant?.tira(); C.fant = null; C.grav = null; const eu = C.eu; C.corte = 0; C.vivos = C.carros.length; for (const c of C.carros) c.fora = 0;
-  if (C.modo === 'elimina') { C.gap = cl((P.fim - 10) * PASSO / 34 * .8 / (C.carros.length - 1), 16, 40); C.corte = C.gap + 8; }
-  if (C.modo === 'tempo') { C.grav = new Gravador(); const f = guardado(P.num); if (f) C.fant = new Fantasma(C, f); }
+  if (C.modo === 'elimina') { C.gap = cl((P.fim - 10) * PASSO / 34 * .8 / Math.max(1, C.carros.length - 1), 16, 40); C.corte = C.gap + 8; }
+  if (C.modo === 'tempo' && !C.rede) { C.grav = new Gravador(); const f = guardado(P.num); if (f) C.fant = new Fantasma(C, f); }
   if (C.modo === 'passeio') eu.livre = 1;
 }
+// quem saiu encosta na direita e para
+export function encosta(c) { const lado = P.w[c.l.i] / 2 - (P.rua[c.l.i] || 0) - 1.1, k = (lado - c.l.lat) * .22 - (c.yaw - c.l.a); c.in.dir = cl(wrap(k), -.7, .7); c.in.ac = 0; c.in.fr = c.vf > 9 ? .45 : c.vf > .5 && c.l.lat > lado - 1.6 ? .8 : 0; if (c.vf < 7 && c.l.lat < lado - 1.6) c.in.ac = .5; c.in.nitro = 0; c.in.drift = 0; }
+// aplica um corte: no jogo com amigos quem decide é o dono da sala, e os outros só recebem
+export function corta(C, c, vivos) {
+  if (!c || c.fora) return; const eu = C.eu; c.fora = C.t || 1; C.vivos = vivos; C.classificar(); const so = vivos === 1 && !eu.fora && !eu.fim;
+  if (c === eu) { eu.fim ||= C.t; if (C.estado !== 'fim') C.acabou(eu, vivos + 1); } else if (so) { eu.fim = C.t; C.acabou(eu, 1); } else if (C.estado === 'corre') C.ui.aviso(`${c.nomeReal || c.nome} saiu. Restam ${vivos}`);
+}
 export function passoModo(C, dt) {
-  const eu = C.eu;
-  if (C.modo === 'tempo') C.grav?.passo(eu, dt);
-  if (C.modo === 'passeio') { eu.casco = Math.max(eu.casco ?? 100, 25); if (eu.l.r < 0 && eu.l.i >= P.fim + 2 && eu.chao) { eu.largar(12, 2, 8); C.ui.aviso('Fim da rua. De volta ao começo'); } }
-  if (C.modo !== 'elimina') return;
-  for (const c of C.carros) if (c.fora && c !== eu) { const lado = P.w[c.l.i] / 2 - (P.rua[c.l.i] || 0) - 1.1, k = (lado - c.l.lat) * .22 - (c.yaw - c.l.a); c.in.dir = cl(wrap(k), -.7, .7); c.in.ac = 0; c.in.fr = c.vf > 9 ? .45 : c.vf > .5 && c.l.lat > lado - 1.6 ? .8 : 0; if (c.vf < 7 && c.l.lat < lado - 1.6) c.in.ac = .5; c.in.nitro = 0; c.in.drift = 0; }
-  if ((C.corte -= dt) > 0) { const s = Math.ceil(C.corte); if (s <= 3 && s !== C.cs) { C.cs = s; efeito('conta'); } return; }
-  const v = C.ord.filter(c => !c.fora && !c.fim), ult = v.at(-1); C.corte += C.gap; C.cs = 0; if (!ult || v.length < 2) return; ult.fora = C.t; C.vivos = v.length - 1; C.classificar();
-  if (ult === eu) { eu.fim = C.t; C.acabou(eu, v.length); } else if (C.vivos === 1) { eu.fim = C.t; C.acabou(eu, 1); } else C.ui.aviso(`${ult.nome} saiu. Restam ${C.vivos}`);
+  const eu = C.eu, corre = C.estado === 'corre';
+  if (corre && C.modo === 'tempo') C.grav?.passo(eu, dt);
+  if (corre && C.modo === 'passeio') { eu.casco = Math.max(eu.casco ?? 100, 25); if (eu.l.r < 0 && eu.l.i >= P.fim + 2 && eu.chao) { eu.largar(12, 2, 8); C.ui.aviso('Fim da rua. De volta ao começo'); } }
+  if (C.modo !== 'elimina' || !corre && !C.rede?.host) return; C.corte -= dt;
+  if (C.corte > 0) { const s = Math.ceil(C.corte); if (corre && s <= 3 && s !== C.cs) { C.cs = s; efeito('conta'); } return; }
+  if (C.rede && !C.rede.host) { C.corte = 0; return; }
+  const v = C.ord.filter(c => !c.fora && !c.fim), ult = v.at(-1); C.corte += C.gap; C.cs = 0; if (!ult || v.length < 2) return; C.rede?.manda({ t: 'corte', b: ult.rid, n: v.length - 1, c: C.corte }); corta(C, ult, v.length - 1);
 }
