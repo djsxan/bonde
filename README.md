@@ -2,7 +2,7 @@
 
 Corrida de rua em 3D pelo Rio de Janeiro, no navegador. Funciona no celular e no computador.
 
-- 7 percursos: Morro, Orla, Linhas, Centro, Lapa, Barra e Rocinha, com ruas reais e dezenas de caminhos alternativos
+- 7 percursos: Morro, Orla, Linha Amarela, Centro, Lapa, Barra e Rocinha, com ruas reais e dezenas de caminhos alternativos
 - Com amigos: cada um no seu carro, por si ou em equipe
 - Peso, freio que trava e aderência diferente em cada piso e na chuva
 - 7 carros, peças que caem, drift, nitro, trânsito e briga entre os carros: empurrar, fechar a porta, soltar óleo
@@ -58,6 +58,6 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 
 O traçado em `js/ruas.js` e o mapa do menu derivam do OpenStreetMap, © colaboradores do OpenStreetMap, sob a licença ODbL (https://www.openstreetmap.org/copyright). Relevo: missão SRTM, NASA.
 
-Prédios com altura, eixos de rua do Centro e relevo dos morros em `js/rio.js`, `js/orla.js`, `js/gavea.js` e `js/barra.js` derivam de dados abertos do Data.Rio, Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro.
+Prédios com altura, eixos de rua do Centro e relevo dos morros em `js/rio.js`, `js/orla.js`, `js/gavea.js`, `js/barra.js` e `js/amarela.js` derivam de dados abertos do Data.Rio, Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro.
 
 As fotos de `tex/` derivam de texturas do [Poly Haven](https://polyhaven.com), licença CC0: asphalt_02, cobblestone_01, worn_mossy_plasterwall, dirty_concrete, rock_face_03, forrest_ground_01 e red_laterite_soil_stones.

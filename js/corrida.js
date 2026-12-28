@@ -1,4 +1,5 @@
 // CORRIDA: rivais, oficina, trânsito e efeitos
+import { pilotar } from './piloto.js';
 import { mover, luzes } from './transito.js';
 import { T, Geo, MAT, MATC, sorteio, tela } from './geo.js';
 import { P, PASSO, G, Z, local, ponto, adiante, limite, pisoEm, ZONAS } from './pista.js';
@@ -64,7 +65,7 @@ export class Corrida {
     this.cena.remove(this.raizArm); this.raizArm = new T.Group(); this.cena.add(this.raizArm); this.arm = []; this.cen.apagao = this.cen.chuva = 0;
     const amb = { alagado: [0, 20, 21, 8, 16, 13], capivaras: [13, 14, 19, 5], fogos: [2, 7, 21, 14, 13], feira: [0, 1, 21, 22, 7] };
     const usou = this.usados || [], mist = o => Object.keys(o).map(t => [t, Math.random() + (usou.includes(t) ? .6 : 0)]).sort((a, b) => a[1] - b[1]).map(x => x[0]), S = this.ofis.map(o => o.s), tem = new Set(P.zona.slice(0, P.fim - 20)), posto = (tipo, s, o = {}) => { const q = ponto(s), a = { tipo, s, q, c: Math.cos(q.a), sn: Math.sin(q.a), f: Math.random() * 6, w: P.w[s] / 2, L: Math.random() < .5 ? -1 : 1, x: 99, ...o }; S.push(s); this.montarArm(a); this.arm.push(a); };
-    if (P.num === 2) posto('pedagio', this.cen.zi(Z.AMARELA, .55));
+    if (P.num === 2) posto('pedagio', P.pista.pedagio ?? this.cen.zi(Z.AMARELA, .55));
     const tenta = (t, onde, esp) => { const zs = onde[t].filter(z => tem.has(z)); if (!zs.length) return; for (let k = 0; k < 14; k++) { let s, o = {}; s = this.cen.zi(zs[Math.random() * zs.length | 0], rnd(.05, .95)); if (s < 46 || s > P.fim - 30 || S.some(x => Math.abs(x - s) < esp) || P.vao.slice(s - 12, s + 14).some(Boolean) || P.ramos.some(r => Math.abs(r.de - s) < 14 || Math.abs(r.ate - s) < 14)) continue; posto(t, s, o); return; } };
     for (const t of mist(amb).slice(0, 3)) tenta(t, amb, 60);
     this.usados = this.arm.map(a => a.tipo).filter(t => amb[t]); this.chuvaEm = Math.random() < .3 ? rnd(.1, .7) * P.fim : 1e9; if (this.bonde) this.bonde.fora = Math.random() < .45;
@@ -118,16 +119,7 @@ export class Corrida {
   }
   enviar(dt) { if ((this.envT -= dt) > 0) return; this.envT = 1 / 18; for (const c of this.carros) if (!c.rem) this.rede.manda({ t: 'c', b: c.rid, e: c.estado() }); }
   classificar() { this.ord = [...this.carros].sort((a, b) => (a.fim && b.fim) ? a.fim - b.fim : a.fim ? -1 : b.fim ? 1 : b.l.s - a.l.s); this.ord.forEach((c, i) => c.pos = i + 1); }
-  pilotar(c, dt) {
-    const I = c.in, s = c.l.s, raw = c.l.raw, v = c.vf || 0; c.tf -= dt; if (c.tf < 0) { c.tf = rnd(1.2, 3.5); c.faixa = rnd(-1, 1) * (c.l.w / 2 - 2.7 - (c.l.rua || 0)); }
-    let vaoPerto = 0, km = 0; for (let j = 0; j < 26; j++) { const i = adiante(raw, j) | 0; if (P.vao[i]) { vaoPerto = 1; break; } km = Math.max(km, Math.abs(P.k[i]) * (1 - j / 60)); }
-    let lat = vaoPerto ? c.faixa * .4 : c.l.r >= 0 ? c.faixa * .3 : c.faixa; for (const o of this.traf) if (o.s > s && o.s - s < 16 && Math.abs(o.lat - lat) < 3) { if (!o.moto) lat = o.lat > 0 ? o.lat - 4 : o.lat + 4; } lat = this.briga.desviar(c, lat); for (const o of this.ofis) if ((c.furo || c.perdeu > 3 && c.pecas < 6) && o.s > s && o.s - s < 14) lat = o.lat;
-    // rival esperto também conhece os atalhos
-    let q; if (c.l.r < 0) { for (const r of P.ramos) if (c.l.i > r.de - 24 && c.l.i < r.de + 6) { if (q) break; if (!c.sorte?.has?.(r)) (c.sorte = c.sorte?.has ? c.sorte : new Map()).set(r, c.forca ?? Math.random() < [.08, .16, .26][this.nivel]); if (c.sorte.get(r)) q = c.l.i < r.de - 9 ? ponto(raw + 2.6 + v * .1, r.lado * (P.w[r.de] / 2 - 2.4)) : ponto(r.b0 + Math.max(2, raw - r.de + 3 + v * .06)); } }
-    q ||= ponto(adiante(raw, 2.6 + v * .1), lat); const d = Math.atan2(q.x - c.p.x, -(q.z - c.p.z)) - c.yaw, e = Math.atan2(Math.sin(d), Math.cos(d)); I.dir = cl(e * 2.6, -1, 1);
-    const vm = limite(raw, c.molhado) * (c === this.eu ? .97 : [.76, .87, .97][this.nivel]); I.ac = v < vm ? 1 : 0; I.fr = v > vm + 2 ? 1 : 0; I.drift = 0; I.nitro = c.nitro > .55 && km < .004 && !vaoPerto ? 1 : (I.nitro && c.nitro > .05 && km < .006 ? 1 : 0);
-    const dif = s - this.eu.l.s; c.elastico = c === this.eu ? 1 : c.hab * cl(1 - dif * .0011, .9, 1.1);
-  }
+  pilotar(c, dt) { pilotar(this, c, dt); }
   placar() { const p = [0, 0]; for (const c of this.ord) if (c.time !== undefined) p[c.time] += PONTOS[c.pos - 1] || 0; return { p, fim: this.carros.every(c => c.fim) }; }
   acabou(c) { this.estado = 'fim'; this.res = { pos: this.ord.filter(o => o.fim).length, t: this.t, perdeu: c.perdeu, voo: this.voo, rodas: c.rodas }; this.ui.fim(this.res, this); efeito('vai'); }
   acertar(c, f, giro = 0) { if (c.inv > 0 && c.inv > .4) return; c.inv = 0; c.dano(f, rnd(-1, 1), rnd(-1, 1)); if (giro) c.giro = Math.max(c.giro, giro); if (c === this.eu) { efeito('bate', f / 14); this.tremor = Math.max(this.tremor, .5); } }

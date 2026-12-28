@@ -9,7 +9,7 @@ export function luzes(o) { // lanternas de freio e setas: quadradinhos que brilh
   const b = o.m.children[0].geometry; b.computeBoundingBox(); const { min, max } = b.boundingBox, L = max.z + .02, F = min.z - .02, W = o.moto ? 0 : Math.min(1.15, max.x - .22), y = o.bus ? 1.1 : o.bau ? .95 : o.moto ? .82 : .78, q = (mt, x, z, s) => { const k = new T.Mesh(gl, mt); k.position.set(x, y, z); k.scale.set(s, s * .55, 1); k.visible = false; o.m.add(k); return k; };
   o.fr = (W ? [-W, W] : [0]).map(x => q(mF, x, L, .3)); o.st = W ? [-1, 1].map(s => [q(mS, s * W, L + .01, .2), q(mS, s * W, F, .2)]) : null; o.meio = (max.z - min.z) / 2;
 }
-const H = i => P.w[i] / 2 - P.rua[i];
+const dirL = o => o.lat < 0 ? 1 : -1, H = i => P.w[i] / 2 - P.rua[i];
 // faixas de quem vai em cada mão, na posição lateral
 function faixas(i, contra, moto) { const h = H(i); if (!(P.rua[i] > 0) && h > 7.4) { const f = [-.7, -.25, .22, .66].map(x => x * h); return contra ? f.slice(0, 2) : f.slice(2); } if (h < 6.9) { const c = h * .54; return [contra ? -c : c]; } const s = contra ? -1 : 1; return [s * h * .25, s * h * .68]; }
 export function mover(C, dt) {
@@ -36,7 +36,9 @@ export function mover(C, dt) {
     if (o.pre && C.t > o.pre) { const pe = olha(L[Math.min(o.alvo, L.length - 1)]); if (pe.atras > 5 && pe.gap > 4) o.fx0 = Math.min(o.alvo, L.length - 1); o.pre = 0; }
     // obstáculo parado e nenhuma faixa: contorna devagar depois de esperar
     let alvo = L[Math.min(o.fx0, L.length - 1)]; if (o.esp > 1.6 && fr.quem) { const l2 = fr.quem.lat ?? fr.quem.l?.lat ?? 0, h = H(i0) - meu - .2; alvo = cl(l2 + (l2 > 0 ? -1 : 1) * (meu + 1.75), -h, h); o.vel = v = Math.max(v, 2.2); }
-    o.em = (o.em || 0) * Math.exp(-dt); const la0 = o.la ?? alvo, passoL = (o.moto ? 3 : o.bus ? 1.1 : 1.7) * Math.min(1, v / 5) * dt, dl = alvo - la0; o.la = la0 + cl(dl * Math.min(1, dt * 1.6), -passoL, passoL);
+    // carro de corrida vindo de frente: buzina e se espreme no meio-fio
+    if (fr.quem?.l && fr.vl < -1 && fr.gap < 88) { const h = H(i0) - meu - .1, l2 = fr.quem.l.lat; alvo = l2 > o.lat + .3 || Math.abs(o.lat) > h - 1 ? -dirL(o) * h : l2 < o.lat - .3 ? cl(l2 + meu + 1.5, -h, h) : (o.lat < 0 ? -h : h); o.aperta = C.t + .5; if (fr.quem === C.eu && !(o.bz > C.t)) { o.bz = C.t + 4; efeito('buzina', .45); } }
+    o.em = (o.em || 0) * Math.exp(-dt); const la0 = o.la ?? alvo, passoL = (o.aperta > C.t ? 3.4 : o.moto ? 3 : o.bus ? 1.1 : 1.7) * Math.min(1, v / 5) * dt, dl = alvo - la0; o.la = la0 + cl(dl * Math.min(1, dt * (o.aperta > C.t ? 4 : 1.6)), -passoL, passoL);
     o.va = v * dir; o.s += o.va * dt / PASSO;
     if (o.s < e - 22 || o.s > e + 210 || o.s > P.fim - 30 || (o.s < e && o.s > P.fim - 40)) { let s0 = 0; for (let k = 0; k < 12; k++) { s0 = e + (C.t < 4 ? 40 : 95) + Math.random() * 135; if (T2.every(x => x === o || Math.abs(x.s - s0) > (o.moto || x.moto ? 4 : !!x.contra === !!o.contra ? 9 : 5))) break; s0 = 1e6; } o.s = s0; o.em = 0; o.la = o.fx0 = null; o.vel = undefined; o.pre = 0; o.esp = 0; if (o.torto) C.desentorta(o); o.off = o.s > P.fim - 34; }
     if (o.s > P.n - 3 || o.s < 0) { o.m.visible = false; o.lat = 99; o.s = o.off || e > P.fim - 150 ? 1e6 : Math.max(1, e - 30); continue; }
