@@ -3,7 +3,7 @@
 import { T } from './geo.js';
 import { P } from './pista.js';
 import { massa, choque, MASSA, Avulso } from './batida.js';
-import { efeito } from './som.js';
+import { pancada } from './som.js';
 const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, f = new V(), rnd = (a, b) => a + Math.random() * (b - a);
 const TAM = { carro: [.86, 2.05, 1.45], bus: [1.25, 5.5, 3.1], bau: [1.05, 3, 3], moto: [.32, 1, 1.5] }, tp = o => o.bus ? 'bus' : o.bau ? 'bau' : o.moto ? 'moto' : 'carro';
 function caixa(o, k, B) { // k: 0 carro da corrida, 1 trânsito, 2 estacionado
@@ -30,10 +30,10 @@ function bate(C, A, B, { nx, nz, pen, x, z }) {
   const loc = q => { const ex = x - q.x, ez = z - q.z; return [cl(ex * q.c + ez * q.s, -q.w, q.w), cl(ex * q.s - ez * q.c, -q.l, q.l)]; }, [xa, fa] = loc(A), [xb, fb] = loc(B), br = (q, X, F) => (F * (nx * q.c + nz * q.s) - X * (nx * q.s - nz * q.c)) / (q.l / 2.05), [da, db] = choque(vr, A.m, br(A, xa, fa), B.m, br(B, xb, fb), .15);
   if (C.op && vr > 4 && !A.k && !B.k && (A.o === C.eu || B.o === C.eu)) { const a = A.vx * nx + A.vz * nz, b = -(B.vx * nx + B.vz * nz); if (A.o === C.eu ? a > b : b > a) C.lembra(A.o === C.eu ? B.o : A.o); }
   leva(C, A, -nx, -nz, da, xa, fa, x, z, B, ra); leva(C, B, nx, nz, db, xb, fb, x, z, A, rb);
-  if (vr > 3 && f.set(x, A.y, z).distanceToSquared(C.eu.p) < 6400) { if (A.k && B.k) efeito('bate', vr / 16); for (let i = 0; i < Math.min(14, 2 + vr); i++) C.pt.solta(x, A.y + rnd(.4, 1), z, (A.vx + B.vx) * .3 + rnd(-5, 5), rnd(1, 5), (A.vz + B.vz) * .3 + rnd(-5, 5), .4, .15, .04, 1, .75, .3, 1, 12); }
+  if (vr > 3 && f.set(x, A.y, z).distanceToSquared(C.eu.p) < 6400) { if (A.k && B.k) pancada(A.t === 'bus' || B.t === 'bus' ? 'onibus' : A.t === 'moto' || B.t === 'moto' ? 'moto' : 'lata', vr / 22, C.ladoDe(x, z)); C.fa.jorro(Math.min(26, vr * 1.6 | 0), x, A.y + .5, z, (A.vx + B.vx) * .35, 1.6, (A.vz + B.vz) * .35, 2 + vr * .22, A.y); for (let i = 0; i < Math.min(14, 2 + vr); i++) C.pt.solta(x, A.y + rnd(.4, 1), z, (A.vx + B.vx) * .3 + rnd(-5, 5), rnd(1, 5), (A.vz + B.vz) * .3 + rnd(-5, 5), .4, .15, .04, 1, .75, .3, 1, 12); }
 }
 function leva(C, Q, nx, nz, d, X, F, x, z, outro, rem) {
-  const o = Q.o; if (!Q.k) { if (rem) return; if (d < .25) return; const q = o.tranco(nx, nz, d, X, F); if (o.destruido > 0) { if (d > 2.4) { o.imuneB = 0; o.amassar(d, X, F, q.nr, q.nf, .7); o.fx.batida?.(o, d, X, F); } if (!o.solto3 && !o.l.vao && d > 1) o.desgovernar(6, q.nr, q.nf); } else { if (o.solto3 && d > 3) { o.imuneB = 0; const S = o.solto3; S.t = Math.min(S.t, 2); S.par = 0; o.v.y += Math.min(3, d * .16); S.w.addScaledVector(f.set(Q.s, 0, -Q.c), -q.nr * Math.min(d, 14) * .22); } o.pancada(d, X, F, q.nr, q.nf, outro.t === 'bus' || outro.t === 'bau' ? .8 : .55); } Q.vx = o.v.x; Q.vz = o.v.z; if (o === C.eu && outro.t === 'bus' && d > 5) C.ui.aviso('O ônibus nem sentiu'); return; }
+  const o = Q.o; if (!Q.k) { if (rem) return; if (d < .25) return; o.batN = outro.t === 'carro' ? 'lata' : outro.t === 'bau' ? 'onibus' : outro.t; const q = o.tranco(nx, nz, d, X, F); if (o.destruido > 0) { if (d > 2.4) { o.imuneB = 0; o.amassar(d, X, F, q.nr, q.nf, .7); o.fx.batida?.(o, d, X, F); } if (!o.solto3 && !o.l.vao && d > 1) o.desgovernar(6, q.nr, q.nf); } else { if (o.solto3 && d > 3) { o.imuneB = 0; const S = o.solto3; S.t = Math.min(S.t, 2); S.par = 0; o.v.y += Math.min(3, d * .16); S.w.addScaledVector(f.set(Q.s, 0, -Q.c), -q.nr * Math.min(d, 14) * .22); } o.pancada(d, X, F, q.nr, q.nf, outro.t === 'bus' || outro.t === 'bau' ? .8 : .55); } Q.vx = o.v.x; Q.vz = o.v.z; if (o === C.eu && outro.t === 'bus' && d > 5) C.ui.aviso('O ônibus nem sentiu'); return; }
   const gira = (F * (nx * Q.c + nz * Q.s) - X * (nx * Q.s - nz * Q.c)) / Q.l; if (d > 3 && !o.moto) { o.torto = 1; C.amassaRua(o.m, x, z, nx, nz, d, Q.w, Q.l); }
   if (o.cr) { const k = o.cr; k.v.x += nx * d; k.v.z += nz * d; if (d > 3) k.v.y += Math.min(3, d * .12); if (k.solto3) { k.solto3.w.y -= gira * d * .7; k.solto3.par = 0; } k.parou = 0; Q.vx = k.v.x; Q.vz = k.v.z; return; }
   if (Q.k === 2) { if (d < .4) return; o.fora = 1; o.cr = new Avulso(o.m, 'carro', new V(nx * d, Math.min(4, d * .1), nz * d), cl(gira * d * .7, -5, 5), 0, Math.max(0, o.s | 0), C.efx); Q.solto = true; Q.vx = nx * d; Q.vz = nz * d; return; }

@@ -3,13 +3,14 @@ import { RUAS, CENTRO } from './ruas.js';
 import { TRACO, MAPA } from './rio.js';
 import { TRACO_ORLA, MAPA_ORLA } from './orla.js';
 import { TRACO_FLORESTA, MAPA_FLORESTA } from './floresta.js';
+import { TRACO_TERESA, MAPA_TERESA } from './teresa.js';
 import { TRACO_AMARELA, MAPA_AMARELA } from './amarela.js';
 import { TRACO_BARRA, MAPA_BARRA } from './barra.js';
 import { TRACO_GAVEA, MAPA_GAVEA } from './gavea.js';
-TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA; TRACO.amarela = TRACO_AMARELA; TRACO.floresta = TRACO_FLORESTA;
+TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA; TRACO.amarela = TRACO_AMARELA; TRACO.floresta = TRACO_FLORESTA; TRACO.teresa = TRACO_TERESA;
 export const PASSO = 4; // metros entre amostras
 export const G = 17;
-export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40, MARE: 41, ENCANTADO: 42, HORTO: 43, ALTO: 44 };
+export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40, MARE: 41, ENCANTADO: 42, HORTO: 43, ALTO: 44, SILV: 45 };
 // rua = largura da calçada de cada lado (dá para subir nela); sem muro, quem limita são as fachadas
 // piso, muro [cor, cor, altura], t = inclinação do terreno [esquerda, direita], c = cor do chão [esquerda, direita]
 export const ZONAS = [
@@ -58,6 +59,7 @@ export const ZONAS = [
   { nome: 'Encantado', frase: 'Quintal, varal e muro baixo. O subúrbio olha a pista pela janela.', piso: 'rodovia', muro: ['#c0b89c', '#b2aa90', .85], t: [.01, .01], c: ['#6d6a5a', '#6d6a5a'] },
   { nome: 'Horto', frase: 'Vila operária de um lado, jardim do imperador do outro. A subida começa aqui.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', .3], t: [.005, .005], c: ['#4d6334', '#4d6334'], rua: 1.8 },
   { nome: 'Alto da Boa Vista', frase: 'Casarão, neblina e curva sem fim. Faz frio até no verão.', piso: 'mata', muro: ['#8d8678', '#827b6e', .7], t: [.3, -.3], c: ['#3a582c', '#3a582c'], mato: 1 },
+  { nome: 'Silvestre', frase: 'Aqui em cima o bonde ainda passa no meio do mato.', piso: 'pedra', muro: ['#b9a88f', '#a89880', .9], t: [.3, -.3], c: ['#4d6334', '#4d6334'], rua: 1.5 },
 ];
 const LP = TRACO.lapa.da, parte = (n, a, b) => { RUAS['lapa_' + n] = { da: LP.slice(a, b), dy: [] }; return ['lapa_' + n, 0, 0]; }; RUAS.largo = { da: TRACO.largo.da, dy: TRACO.largo.da.map((_, i, a) => i > a.length - 88 ? 24 * Math.min(1, (i - a.length + 88) / 14) : 0) };
 // Orla em tamanho real: plana até o fim do Leblon, depois a Niemeyer sobe pelo costão
@@ -67,6 +69,7 @@ const BD = TRACO_BARRA, parteB = (n, a, b, ...r) => { b = Math.min(b, BD.da.leng
 // a via expressa em pedaços: muda de bairro e, nos viadutos, sobe do chão
 const AD = TRACO_AMARELA, parteA = zs => { const N = AD.da.length, c = [...new Set([...zs.map(z => z[0]), ...AD.livre.flat(), N])].sort((a, b) => a - b), o = []; for (let k = 0; k < c.length - 1; k++) { const [a, b] = [c[k], c[k + 1]], z = zs.filter(q => q[0] <= a).at(-1)[1], l = AD.livre.some(v => a >= v[0] && b <= v[1]) ? 6.6 : 0; RUAS['ama_' + k] = { da: AD.da.slice(a, b), dy: AD.dy.slice(a, b) }; o.push(['ama_' + k, 0, 0, 20, z, l, b === N ? 'fim' : '']); } return o; };
 const FD = TRACO_FLORESTA, parteF = (n, a, b, ...r) => { RUAS['flo_' + n] = { da: FD.da.slice(a, b), dy: FD.dy.slice(a, b) }; return ['flo_' + n, 0, 0, ...r]; };
+const SD = TRACO_TERESA, parteT = (n, a, b, ...r) => { RUAS['ter_' + n] = { da: SD.da.slice(a, b), dy: SD.dy.slice(a, b) }; return ['ter_' + n, 0, 0, ...r]; };
 const reais = n => TRACO[n].ramos.map(r => ({ ...r, abre: 1, larg: 9.5, piso: 'rua', porta: 'aberta' }));
 // trecho = [comprimento, curva em graus (+ direita), desnível, largura, zona, altura livre embaixo, tipo]
 // ou [nome em ruas.js, , , largura, zona, altura livre]: rua real, com o desenho e a subida de verdade
@@ -103,6 +106,8 @@ export const PISTAS = [
     atalhos: [] },
   { id: 'floresta', nome: 'Floresta da Tijuca', titulo: ['Floresta', 'da Tijuca'], sub: 'Horto, Dona Castorina, Vista Chinesa, Mesa do Imperador, Alto da Boa Vista', rumo: FD.rumo * 180 / Math.PI, y: FD.y, mar: 0, hora: [.1, .62], cidade: 'floresta', mapa: MAPA_FLORESTA, traf: 0,
     trechos: [parteF('horto', 0, FD.horto, 14.5, 43, 0, ''), parteF('cast', FD.horto, FD.vista - 70, 12.5, 3, 0, ''), parteF('vista', FD.vista - 70, FD.vista + 60, 13, 5, 0, ''), parteF('mesa', FD.vista + 60, FD.juncao, 12.5, 3, 0, ''), parteF('alto', FD.juncao, FD.da.length - 46, 13, 44, 0, ''), parteF('fim', FD.da.length - 46, FD.da.length, 14, 44, 0, 'fim')], atalhos: [] },
+  { id: 'teresa', nome: 'Santa Teresa', titulo: ['Santa', 'Teresa'], sub: 'Silvestre, Largo do França, Guimarães, Curvelo, Joaquim Murtinho, Arcos da Lapa', rumo: SD.rumo * 180 / Math.PI, y: SD.y, mar: 0, hora: [.2, .8], cidade: 'teresa', mapa: MAPA_TERESA,
+    trechos: [parteT('silv', 0, SD.franca - 90, 13.5, 45, 0, ''), parteT('alex', SD.franca - 90, SD.lapa - 6, 13.5, 1, 0, ''), parteT('lapa', SD.lapa - 6, SD.da.length - 42, 18, 32, 0, ''), parteT('fim', SD.da.length - 42, SD.da.length, 20, 32, 0, 'fim')], atalhos: [] },
 ];
 // de/ate em amostras da pista principal
 PISTAS[0].atalhos = [
@@ -139,11 +144,12 @@ PISTAS[3].atalhos = [...reais('centro'),
 ];
 PISTAS[5].atalhos = BD.ramos.map(r => ({ ...r, larg: 10, zona: r.de < 600 ? Z.JOATINGA : Z.IPAIN, piso: 'rua', porta: 'aberta' }));
 PISTAS[7].atalhos = FD.ramos.map(r => ({ ...r, salto: r.nome.includes('Jaqueira') ? 0 : r.salto, zona: r.de < FD.horto ? Z.HORTO : Z.FLORESTA, porta: r.piso === 'terra' ? 'mata' : 'aberta' }));
+PISTAS[8].atalhos = SD.ramos.map(r => ({ ...r, zona: r.piso === 'beco' ? Z.SILV : Z.SANTA, porta: 'aberta' }));
 PISTAS[6].atalhos = GD.ramos.map((r, i) => ({ ...r, larg: i < 2 ? 8 : 9, zona: i < 2 ? Z.ROCINHA : Z.GAVEA, piso: i < 2 ? 'beco' : 'rua', porta: 'aberta' }));
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function carregar(k, extra) {
-  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.rel = ['gavea', 'barra', 'amarela', 'floresta'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []];
+  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.rel = ['gavea', 'barra', 'amarela', 'floresta', 'teresa'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []];
   let a = T.rumo * Math.PI / 180, x = 0, z = 0, dys = [], run = [], r = 0; P.ini = [];
   for (const [L, curva, dy, w, zona, livre, tipo] of T.trechos) {
     const real = RUAS[L], n = real ? real.da.length : Math.round(L / PASSO), pe = []; let soma = 0; P.ini.push(P.n);
@@ -174,7 +180,7 @@ function ramo(at) {
   const ref = P.a[b0]; for (let i = b0 + 1; i < b0 + N; i++) P.a[i] = P.a[i - 1] + ang(P.a[i] - P.a[i - 1]); for (let i = b0; i < b0 + N; i++) P.k[i] = ((P.a[Math.min(b0 + N - 1, i + 1)] - P.a[Math.max(b0, i - 1)]) / (2 * PASSO)) || 0;
   P.t = b0 + N; if (nv) { P.vaos.push({ i0: v0, i1: v1, curto: 1 }); for (let j = 0; j <= 5; j++) P.y[v0 - 1 - j] += 1.1 * ((5 - j) / 5) ** 2; }
   // na serra a rua principal sobe e desce rápido: as pontas do caminho pegam a altura dela no ponto mais próximo
-  if (P.ct === 'floresta') { const fixo = new Uint8Array(N), H = Math.min(16, N >> 1); for (const [c, dir, base] of [[de, 1, b0], [ate, -1, b0 + N - 1]]) for (let q = 0; q < H; q++) { const I = base + dir * q; let m = 1e9, k = c; for (let j = Math.max(0, c - 14); j < Math.min(P.n, c + 14); j++) { const d = (P.x[j] - P.x[I]) ** 2 + (P.z[j] - P.z[I]) ** 2; if (d < m) { m = d; k = j; } } m = Math.sqrt(m); if (m > 24) break; const u = cl((24 - m) / 12, 0, 1); P.y[I] += (P.y[k] - .04 - P.y[I]) * u * u * (3 - 2 * u); if (m < 13) fixo[I - b0] = 1; }
+  if (P.ct === 'floresta' || P.ct === 'teresa') { const fixo = new Uint8Array(N), H = Math.min(16, N >> 1); for (const [c, dir, base] of [[de, 1, b0], [ate, -1, b0 + N - 1]]) for (let q = 0; q < H; q++) { const I = base + dir * q; let m = 1e9, k = c; for (let j = Math.max(0, c - 14); j < Math.min(P.n, c + 14); j++) { const d = (P.x[j] - P.x[I]) ** 2 + (P.z[j] - P.z[I]) ** 2; if (d < m) { m = d; k = j; } } m = Math.sqrt(m); if (m > 24) break; const u = cl((24 - m) / 12, 0, 1); P.y[I] += (P.y[k] - .04 - P.y[I]) * u * u * (3 - 2 * u); if (m < 13) fixo[I - b0] = 1; }
     for (let v = 0; v < 30; v++) for (let i = 1; i < N - 1; i++) if (!fixo[i]) P.y[b0 + i] = (P.y[b0 + i - 1] + 2 * P.y[b0 + i] + P.y[b0 + i + 1]) / 4; }
   inclinar(b0, b0 + N); P.ramos.push({ ...at, b0, b1: b0 + N, id });
   // onde o muro abre

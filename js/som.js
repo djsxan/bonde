@@ -1,7 +1,8 @@
 // SOM: batidas e efeitos sintetizados na hora, e a rádio do carro. O motor e o ambiente ficam em ronco.js.
 import { Ronco, MOTORES } from './ronco.js';
+import { Pancadas } from './pancadas.js';
 export const eletrico = id => !!MOTORES[id]?.ev;
-let A, mestre, musica, filtro, seco, ronco, der, ruido, prox = 0, passo = 0; export const BPM = 150; let t0 = 0; export let mudo = false;
+let panc = null; let A, mestre, musica, filtro, seco, ronco, der, ruido, prox = 0, passo = 0; export const BPM = 150; let t0 = 0; export let mudo = false;
 export const batida = () => (A ? Math.max(0, A.currentTime - t0) : performance.now() / 1000) * BPM / 60;
 export function ligar(ctx) {
   if (A) { A.resume?.(); return; } const K = window.AudioContext || window.webkitAudioContext; if (!ctx && !K) return; A = ctx || new K(); mestre = A.createGain(); mestre.gain.value = mudo ? 0 : .8; const c = A.createDynamicsCompressor(); c.threshold.value = -20; c.ratio.value = 9; c.attack.value = .002; c.release.value = .09; const sai = A.createGain(); sai.gain.value = .82; mestre.connect(c); c.connect(sai); sai.connect(A.destination);
@@ -9,15 +10,16 @@ export function ligar(ctx) {
   const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ruido = b;
   // eco curto de quadra
   seco = A.createGain(); const dl = A.createDelay(1), fb = A.createGain(), fe = A.createBiquadFilter(); dl.delayTime.value = 60 / BPM * .75; fb.gain.value = .32; fe.type = 'highpass'; fe.frequency.value = 500; seco.connect(filtro); seco.connect(dl); dl.connect(fe); fe.connect(fb); fb.connect(dl); fb.connect(filtro);
-  const lo = (fr, Q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = Q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(mestre); s.start(); return { f, g }; }; der = lo(1500, 3); ronco = new Ronco(A, mestre, b); t0 = prox = A.currentTime + .08; radio.comeca();
+  const lo = (fr, Q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = Q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(mestre); s.start(); return { f, g }; }; der = lo(1500, 3); ronco = new Ronco(A, mestre, b); panc = new Pancadas(A, mestre, b); t0 = prox = A.currentTime + .08; radio.comeca();
 }
 export function calar(v) { mudo = v; if (mestre) mestre.gain.value = v ? 0 : .8; if (radio.el && !radio.sai) radio.el.volume = v ? 0 : radio.vol; }
 export const pausar = v => { if (A) v ? A.suspend() : A.resume(); radio.pausa(v); };
 const env = (n, t, v, d) => { n.gain.setValueAtTime(v, t); n.gain.exponentialRampToValueAtTime(.001, t + d); };
 function tom(t, f0, f1, d, v, tipo = 'sine', dst = filtro) { const o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + d * .7); env(g, t, v, d); o.connect(g); g.connect(dst); o.start(t); o.stop(t + d + .02); }
 function chi(t, f, d, v, dst = filtro, tipo = 'bandpass', Q = 1) { const s = A.createBufferSource(), k = A.createBiquadFilter(), g = A.createGain(); s.buffer = ruido; k.type = tipo; k.frequency.value = f; k.Q.value = Q; env(g, t, v, d); s.connect(k); k.connect(g); g.connect(dst); s.start(t, Math.random()); s.stop(t + d + .02); }
-export const _p = 0;
-export function motor(C, dt, cam, on) { if (!A || A.state !== 'running') return; ronco.passo(C, dt, cam, on); radio.mistura(C.eu, false, on); const t = A.currentTime, d = C.eu.derrapa || 0; der.g.gain.setTargetAtTime(on ? Math.min(.2, d * .015) : 0, t, .05); der.f.frequency.setTargetAtTime(900 + Math.min(900, d * 60) + Math.random() * 160, t, .05); }
+// tipo: lata, muro, onibus, moto, teto, plast, caco, trinca
+export function pancada(tipo, v = 1, lado = 0) { if (!A || A.state !== 'running' || !panc || v < .05) return; panc.toca(tipo, Math.min(1.1, v), lado); if (v > .55 && ['muro', 'onibus', 'lata', 'teto'].includes(tipo)) tom(A.currentTime, tipo === 'onibus' ? 62 : 88, 28, .3, .5 * v, 'sine', mestre); }
+export function motor(C, dt, cam, on, dentro = false) { if (!A || A.state !== 'running') return; ronco.passo(C, dt, cam, on); panc.passo(C.eu, dentro, on); radio.mistura(C.eu, false, on); const t = A.currentTime, d = C.eu.derrapa || 0; der.g.gain.setTargetAtTime(on ? Math.min(.2, d * .015) : 0, t, .05); der.f.frequency.setTargetAtTime(900 + Math.min(900, d * 60) + Math.random() * 160, t, .05); }
 // ---------- rádio: faixas autorizadas do jogo e arquivos do próprio aparelho (nunca saem dele) ----------
 // quando houver autorização por escrito do artista: { artista, faixa, url }
 export const FAIXAS = [];
@@ -44,6 +46,7 @@ export function efeito(n, v = 1, lado = 0) {
   
   // vulto que passa: o ar comprimido entre os dois carros, do lado em que ele passou
   if (n === 'vulto') { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = cl2(lado); s.buffer = ruido; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(420, t); f.frequency.linearRampToValueAtTime(1300, t + .09); f.frequency.exponentialRampToValueAtTime(260, t + .42); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.55 * v, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + .45); s.connect(f); f.connect(g); if (A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.value = l; g.connect(p); p.connect(d); } else g.connect(d); s.start(t, Math.random()); s.stop(t + .5); }
+  if (n === 'trovao') { chi(t, 120, 3.4, 1 * v, d, 'lowpass', .5); chi(t + .12, 300, 1.2, .5 * v, d, 'lowpass', .6); for (let i = 0; i < 4; i++) chi(t + .3 + Math.random() * 1.8, 70 + Math.random() * 70, .9, .7 * v, d, 'lowpass', .8); if (v > .6) chi(t, 1400, .22, .5 * v, d, 'bandpass', .5); }
   if (n === 'lataria') { tom(t, 1500 + Math.random() * 900, 700, .09, .2 * v, 'triangle', d); chi(t, 2400, .05, .5 * v, d, 'bandpass', 2); }
   if (n === 'pneu') { chi(t, 500, .12, 1 * v, d, 'lowpass'); tom(t, 160, 50, .1, .7 * v, 'sine', d); chi(t + .05, 3400, .6, .22 * v, d, 'highpass'); }
   if (n === 'corpo') { chi(t, 260, .16, 1 * v, d, 'lowpass'); tom(t, 95, 40, .16, .8 * v, 'sine', d); chi(t + .02, 900, .06, .25 * v, d); }

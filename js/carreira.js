@@ -5,7 +5,7 @@ import { RIVAIS } from './corrida.js';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 export const reais = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 // pista, dificuldade, ritmo dos rivais, prêmio do primeiro, chuva
-export const ETAPAS = [[4, 0, .76, 1500], [3, 0, .79, 1900], [6, 0, .82, 2400], [1, 1, .85, 3000], [0, 1, .88, 3600], [7, 1, .9, 4400], [3, 1, .93, 5000, 1], [5, 1, .96, 6200], [2, 2, .99, 7400], [6, 2, 1.02, 8600, 1], [1, 2, 1.05, 10000], [7, 2, 1.08, 14000, 1]].map(([pista, nivel, hab, premio, chuva]) => ({ pista, nivel, hab, premio, chuva: !!chuva }));
+export const ETAPAS = [[4, 0, .76, 1500], [3, 0, .79, 1900], [6, 0, .82, 2400], [1, 1, .85, 3000], [0, 1, .88, 3600], [7, 1, .9, 4400, 0, 1], [3, 1, .93, 5000, 1, 4], [5, 1, .96, 6200, 0, 2], [2, 2, .99, 7400], [6, 2, 1.02, 8600, 1], [1, 2, 1.05, 10000, 0, 4], [7, 2, 1.08, 14000, 1, 4], [8, 2, 1.1, 18000]].map(([pista, nivel, hab, premio, chuva, hora]) => ({ pista, nivel, hab, premio, chuva: !!chuva, hora: hora | 0 }));
 export const PARTE = [1, .6, .4, .22, .14, .1];
 export const PECAS_OF = [
   ['motor', 'Motor', 'Arranca mais e corre mais', 1400], ['pneu', 'Pneus', 'Seguram mais na curva', 1100], ['freio', 'Freios', 'Param antes e travam menos', 900],

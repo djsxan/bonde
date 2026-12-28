@@ -3,6 +3,7 @@
 // 2) lataria: amassa perto do ponto da pancada, conforme a mudança de velocidade; a cabine é mais rígida
 // 3) capotagem: acima de certo limite o carro vira corpo rígido, com atrito em cada canto, até parar
 import { T } from './geo.js';
+import { trincar, vidroNovo } from './estrago.js';
 import { P, G, local } from './pista.js';
 const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, K2 = 1.57, CM = .58, DIM = [1, 1, 1, CM], IX = new V();
 // massas em toneladas
@@ -34,11 +35,11 @@ export const BATIDA = {
     this.nAm = (this.nAm || 0) + 1; this.ultAm = [this.nAm, ...[dv, rx, rf, nr, nf, y].map(v => Math.round(v * 100) / 100)]; if (!perto) return;
     // direção para dentro e ponto na casca, no referencial do modelo (frente = -z)
     const n = teto ? a1.set(0, -1, 0) : a1.set(nr, 0, -nf).normalize(), c = a2.set(cl(rx, -D.W, D.W), y, cl(-rf, D.zf, D.zr)); if (teto) c.y = this.altM || 1.4; else if (Math.abs(n.z) > Math.abs(n.x)) c.z = n.z > 0 ? D.zf - .06 : D.zr + .06; else c.x = n.x > 0 ? -D.W : D.W;
-    const zp = D.cab.zp - .2, zt = D.cab.zt; this.corpo.traverse(o => { if (o.isMesh && !o.userData.fixo) amassaMalha(o, n, c, d, teto, zp, zt); }); if (dv > 7 && this.vidro.visible) { if (dv > 13) { this.vidro.visible = false; this.fx.estilhaco?.(this); } else quebraVidro(this, teto ? 'F' : Math.abs(nf) > Math.abs(nr) ? (nf < 0 ? 'F' : 'T') : nr < 0 ? 'D' : 'E'); }
+    const zp = D.cab.zp - .2, zt = D.cab.zt; this.corpo.traverse(o => { if (o.isMesh && !o.userData.fixo) amassaMalha(o, n, c, d, teto, zp, zt); }); if (dv > 5 && this.vidro.visible) { const on = teto || Math.abs(nf) > Math.abs(nr) && nf < 0 ? 'F' : Math.abs(nf) > Math.abs(nr) ? 'T' : nr < 0 ? 'D' : 'E'; if (dv > 20) { this.vidro.visible = false; this.fx.estilhaco?.(this); } else if (on === 'F') { trincar(this, dv, rx); this.fx.trincou?.(this, dv); if (dv > 15 && Math.random() < .5) quebraVidro(this, 'F'); } else { if (dv > 7) quebraVidro(this, on); if (dv > 11) trincar(this, dv * .7, rx); } }
     if (!teto && Math.abs(nf) > .6) this.eixos.forEach((e, i) => { if ((i < 2) === (nf < 0) && Math.sign(e.position.x) * rx > -.5) { e.position.z = cl(e.position.z + (nf < 0 ? 1 : -1) * d * .22, this.ez[i] - .16, this.ez[i] + .16); e.rotation.z = cl(e.rotation.z + d * .3 * Math.sign(e.position.x), -.2, .2); } });
     if (nf < -.5 && d > .2) this.lf.visible = false;
   },
-  desamassar() { this.motor = 0; this.puxa = 0; if (!this.corpo) return; this.corpo.traverse(o => { if (o.original) { o.geometry.dispose(); o.geometry = o.original; o.original = null; } }); if (this.vidro) { this.vidro.visible = true; this.jan = {}; } if (this.lf) this.lf.visible = true; this.eixos?.forEach((e, i) => { e.position.z = this.ez[i]; e.rotation.z = 0; }); },
+  desamassar() { this.motor = 0; this.puxa = 0; if (!this.corpo) return; this.corpo.traverse(o => { if (o.original) { o.geometry.dispose(); o.geometry = o.original; o.original = null; } }); if (this.vidro) { this.vidro.visible = true; this.jan = {}; vidroNovo(this); } this.fx?.arrumou?.(this); if (this.lf) this.lf.visible = true; this.eixos?.forEach((e, i) => { e.position.z = this.ez[i]; e.rotation.z = 0; }); },
   // ---------- corpo rígido ----------
   desgovernar(dv, nr, nf, vy = 0) {
     const w = new V(0, -this.guin, 0), f = a1.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)), d = a2.set(Math.cos(this.yaw), 0, Math.sin(this.yaw)), k = cl(dv - 6, 0, 16);
@@ -57,7 +58,7 @@ export const BATIDA = {
       for (const [x, y, z, roda] of PT) { r.set(x * sx, roda ? -CM : y * sy, z * sz).applyQuaternion(this.q); const X = cm.x + r.x - gx, Zz = cm.z + r.z - gz, Yy = cm.y + r.y - y0, alt = X * N.x + Yy * N.y + Zz * N.z; if (!l.vao && alt < 0 && alt > -3) { chao = 1; bate(r, N, -alt, roda ? 1.28 : .52, .12, roda); }
         const la = l.lat + r.x * c + r.z * s + (cm.x - gx) * c + (cm.z - gz) * s; if (Math.abs(la) > lim && Yy < 2.6 * Math.max(1, sy)) { const g = Math.sign(la); nw.set(-c * g, 0, -s * g); bate(r, nw, Math.min(.4, Math.abs(la) - lim), .35, .35, 0); } } }
     this.p.copy(cm).addScaledVector(a1.set(0, 1, 0).applyQuaternion(this.q), -CM); this.vf = Math.hypot(v.x, v.z); this.chao = !!chao; const up = a1.set(0, 1, 0).applyQuaternion(this.q).y; if (up < .15) this.capotou = 1;
-    if (bat > 3.6 && S.toque <= 0) { S.toque = .12; const tt = Math.abs(bn.y) > .75; this.imuneB = 0; this.amassar(bat, bp.x, -bp.z, tt ? 0 : bn.x, tt ? 0 : -bn.z, bp.y + CM); this.fx.batida?.(this, bat, bp.x, -bp.z); if (bat > 6) { this.inv = 0; this.dano(bat * .6, bp.x, bp.z); } }
+    if (bat > 3.6 && S.toque <= 0) { S.toque = .12; const tt = Math.abs(bn.y) > .75; this.batN = tt ? 'teto' : 'muro'; this.imuneB = 0; this.amassar(bat, bp.x, -bp.z, tt ? 0 : bn.x, tt ? 0 : -bn.z, bp.y + CM); this.fx.batida?.(this, bat, bp.x, -bp.z); if (bat > 6) { this.inv = 0; this.dano(bat * .6, bp.x, bp.z); } }
     const W = w.length(), f = a1.set(0, 0, -1).applyQuaternion(this.q), volta = () => { if (this.fixo) { this.solto3 = null; this.parou = 1; v.set(0, 0, 0); return; } this.yaw = Math.atan2(f.x, -f.z); this.guin = cl(-w.y, -1.2, 1.2); this.solto3 = null; this.chao = true; this.i = l.i; this.mar = this.vf > 27 ? 4 : this.vf > 18 ? 3 : this.vf > 10 ? 2 : 1; this.imuneB = .6; };
     if (up > .86 && S.t > .45 && Math.hypot(w.x, w.z) < 1.1 && chao && cm.y - y0 < CM + .25 && !(this.destruido > 0)) { if (W < 2.6 || S.t > 2.2) return volta(); }
     S.par = this.vf < 2.2 && W < 1.2 ? S.par + dt : 0; if (S.par > .7 || S.t > 7) { if (this.fixo || this.destruido > 0) { S.par = 0; S.t = .6; w.set(0, 0, 0); v.set(0, 0, 0); if (this.fixo) { this.solto3 = null; this.parou = 1; } return; } const v0 = up > .8; volta(); if (!v0) { this.desvirado = 1; this.fx.desvirou?.(this); const lat = cl(l.lat, -l.w / 2 + 2.4, l.w / 2 - 2.4); if (l.r < 0) this.largar(Math.min(l.i, P.n - 6), lat, 6); else this.largar(l.i, 0, 6); this.imuneB = 1.5; } }

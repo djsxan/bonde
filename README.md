@@ -2,7 +2,7 @@
 
 Corrida de rua em 3D pelo Rio de Janeiro, no navegador. Funciona no celular e no computador.
 
-- 8 percursos: Morro, Orla, Linha Amarela, Centro, Lapa, Barra, Rocinha e Floresta da Tijuca, com ruas reais e dezenas de caminhos alternativos
+- 9 percursos: Morro, Orla, Linha Amarela, Centro, Lapa, Barra, Rocinha, Floresta da Tijuca e Santa Teresa, com ruas reais e dezenas de caminhos alternativos
 - Carreira: 12 corridas, prêmio, conserto, oficina, garagem e rivais que lembram das batidas
 - Quatro câmeras, uma delas de dentro do carro, e replay no fim da corrida
 - Com amigos: cada um no seu carro, por si ou em equipe
@@ -40,6 +40,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/orla.js` | Copacabana, Ipanema e Leblon reais, em dados compactos |
 | `js/gavea.js` | São Conrado, Rocinha e Gávea reais, em dados compactos |
 | `js/floresta.js`, `js/mirante.js` | Horto, Vista Chinesa, Mesa do Imperador e Alto da Boa Vista |
+| `js/teresa.js`, `js/santa.js` | Santa Teresa do Silvestre à Lapa, bondes e paradas |
+| `js/clima.js` | horário e chuva |
+| `js/estrago.js`, `js/pancadas.js` | vidro trincado, faísca, peça pendurada e o som de cada batida |
 | `js/carreira.js` | dinheiro, peças, garagem e memória dos rivais |
 | `js/cabine.js` | painel, volante e retrovisor vistos de dentro |
 | `js/replay.js` | gravação da corrida e câmeras de beira de pista |
