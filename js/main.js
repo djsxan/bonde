@@ -3,10 +3,11 @@ import { simples } from './real.js';
 import { T, SOLN } from './geo.js';
 import { P, ZONAS, PASSO, PISTAS, carregar, adiante, pisoEm } from './pista.js';
 import { criarCenario, ambiente } from './cenario.js';
-import { MODELOS, FAROL } from './carro.js';
+import { MODELOS, FAROL, JEITO } from './carro.js';
 import { criarLente } from './luz.js';
 import { Corrida, TIMES, RIVAIS } from './corrida.js';
 import { Carreira, ETAPAS, PECAS_OF, PRECOS, CORES, PINTAR, reais } from './carreira.js';
+import { Volante } from './volante.js';
 import { clima, HORAS, TEMPOS } from './clima.js';
 import { Cabine } from './cabine.js';
 import { Replay, CAMS } from './replay.js';
@@ -15,6 +16,7 @@ import { Rede } from './rede.js';
 const $ = i => document.getElementById(i), cl = (v, a, b) => v < a ? a : v > b ? b : v, V = T.Vector3;
 const toque = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window, calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const guarda = { ler() { try { return JSON.parse(localStorage.getItem('bonde')) || {}; } catch { return {}; } }, por(o) { try { localStorage.setItem('bonde', JSON.stringify({ ...this.ler(), ...o })); } catch { } } };
+{ const s = guarda.ler(); if (!s.morroRua) { delete s.melhor0d; try { localStorage.setItem('bonde', JSON.stringify({ ...s, morroRua: 1 })); } catch { } } } // a pista do Morro mudou de ruas: o tempo antigo não vale mais
 let salvo = guarda.ler(), sel = cl(salvo.carro | 0, 0, MODELOS.length - 1), pista = cl(salvo.pista | 0, 0, PISTAS.length - 1), ajuda = salvo.aj2 ?? 1, modoT = salvo.modoT | 0; const achados = new Set(salvo.achados || []); let nivel = cl(salvo.nivel ?? 0, 0, 2), pausa = false;
 document.body.classList.toggle('toque', toque);
 await Promise.race([Promise.all([document.fonts.load('40px Bungee'), document.fonts.load('40px Anton')]), new Promise(r => setTimeout(r, 2500))]).catch(() => { });
@@ -125,11 +127,11 @@ const ls = { se: 0, sd: 0 }; for (const id of ['se', 'sd']) { const b = $(id), f
 $('bc2').onclick = trocaCam;
 for (const k of ['oleo']) $('b' + k).addEventListener('pointerdown', e => { corrida.briga.usar(corrida.eu, k); e.preventDefault(); e.stopPropagation(); });
 document.addEventListener('contextmenu', e => e.preventDefault()); document.addEventListener('touchmove', e => { if (document.body.dataset.tela === 'jogo') e.preventDefault(); }, { passive: false });
-let gpAnt = {}, dirS = 0;
+let gpAnt = {}, dirS = 0; const volante = new Volante(guarda); volante.montar($('vol')); let treT = 0; const tremer = gp => { const v = corrida.tremor; if (v > .25 && performance.now() > treT) { treT = performance.now() + 180; gp.vibrationActuator?.playEffect?.('dual-rumble', { duration: 170, strongMagnitude: cl(v, 0, 1), weakMagnitude: cl(v * .6, 0, 1) }).catch(() => { }); } };
 function ler(dt) {
-  const c = corrida.eu, I = c.in; let d = (tec.d ? 1 : 0) - (tec.e ? 1 : 0), an = 0, ac = tec.a ? 1 : tq.ac, fr = tec.f ? 1 : 0, dr = tec.x, ni = tec.n; const gp = (navigator.getGamepads?.() || []).find(Boolean);
-  if (gp) { const b = k => gp.buttons[k]?.pressed, x = gp.axes[0]; if (Math.abs(x) > .12) { d = x; an = 1; } ac = Math.max(ac, gp.buttons[7]?.value || 0); fr = Math.max(fr, gp.buttons[6]?.value || 0); dr ||= b(0); ni ||= b(1); if (b(5) && !gpAnt.o) corrida.briga.usar(c, 'oleo'); if (b(3) && !gpAnt.c) trocaCam(); if (b(9) && !gpAnt.p) pausar(true); gpAnt = { m: b(4), o: b(5), c: b(3), p: b(9) }; }
-  if (tq.dir) { d = tq.dir; an = 1; } dirS += (d - dirS) * (1 - Math.exp(-(an ? (modoT ? 10 : 24) : 9) * dt)); if (Math.abs(dirS) < .01) dirS = 0;
+  const c = corrida.eu, I = c.in; let d = (tec.d ? 1 : 0) - (tec.e ? 1 : 0), an = 0, ac = tec.a ? 1 : tq.ac, fr = tec.f ? 1 : 0, dr = tec.x, ni = tec.n; const wh = volante.ler(); if (wh) { d = wh.d; an = 2; ac = Math.max(ac, wh.ac); fr = Math.max(fr, wh.fr); dr ||= wh.mao; ni ||= wh.nitro; if (wh.cam) trocaCam(); if (wh.pausa) pausar(true); }
+  const gp = !wh && (navigator.getGamepads?.() || []).find(Boolean); if (gp) { tremer(gp); const b = k => gp.buttons[k]?.pressed, x = gp.axes[0]; if (Math.abs(x) > .12) { d = x; an = 1; } ac = Math.max(ac, gp.buttons[7]?.value || 0); fr = Math.max(fr, gp.buttons[6]?.value || 0); dr ||= b(0); ni ||= b(1); if (b(5) && !gpAnt.o) corrida.briga.usar(c, 'oleo'); if (b(3) && !gpAnt.c) trocaCam(); if (b(9) && !gpAnt.p) pausar(true); gpAnt = { m: b(4), o: b(5), c: b(3), p: b(9) }; }
+  if (tq.dir) { d = tq.dir; an = 1; } dirS += (d - dirS) * (1 - Math.exp(-(an ? an === 2 ? 40 : (modoT ? 10 : 24) : 9) * dt)); if (Math.abs(dirS) < .01) dirS = 0;
   I.dir = dirS; I.quer = d; const su = (a, b, s) => a + (b - a) * (1 - Math.exp(-s * dt)); I.ac = ac < .02 ? 0 : su(I.ac, ac, 14); fr = Math.max(fr, tq.freio); I.fr = fr < .02 ? 0 : su(I.fr, fr, 12); I.drift = dr || tq.drift ? 1 : 0; I.nitro = ni || tq.nitro ? 1 : 0;
 }
 // ---------- câmera ----------
@@ -160,7 +162,7 @@ function camera(dt, t) {
 const pc = {}; document.querySelectorAll('#diag [data-p]').forEach(e => pc[e.dataset.p] = e); let hudT = 0, itA = '';
 function painel(dt) {
   avT -= dt; coT -= dt; znT -= dt; if (avT < 0) $('aviso').classList.remove('on'); if (coT < 0) $('conta').classList.remove('on'); if (znT < 0) $('zona').classList.remove('on'); hudT -= dt; if (hudT > 0) return; hudT = .066;
-  const c = corrida.eu; if (corrida.estado === 'fim') placar(); $('pos').textContent = c.pos || 1; $('rel').textContent = tempo(corrida.t); $('vel').textContent = Math.round(Math.max(0, c.vf || 0) * 3.6); $('mar').textContent = (c.vf || 0) < -.5 ? 'R' : c.mar; $('gir').firstElementChild.style.width = `${cl(c.rpm, 0, 1) * 100}%`; if (c.trocou) { c.trocou = 0; if (!som.eletrico(c.m.id)) som.efeito('marcha'); } $('nb').style.width = `${c.nitro * 100}%`; const pr = cl(c.l.s / P.fim, 0, 1); $('eu').style.left = `${pr * 100}%`; corrida.carros.forEach((r, i) => { const e = $('rv' + i); if (e) e.style.left = `${cl(r.l.s / P.fim, 0, 1) * 100}%`; });
+  const c = corrida.eu; if (corrida.estado === 'fim') placar(); $('pos').textContent = c.pos || 1; $('rel').textContent = tempo(corrida.t); $('vel').textContent = Math.round(Math.max(0, c.vf || 0) * 3.6); $('mar').textContent = (c.vf || 0) < -.5 ? 'R' : c.mar; $('gir').firstElementChild.style.width = `${cl(c.rpm, 0, 1) * 100}%`; if (c.trocou) { c.trocou = 0; if (!som.eletrico(c.m.id)) som.efeito('marcha', JEITO[c.m.id]?.troca || .25); } $('nb').style.width = `${c.nitro * 100}%`; const pr = cl(c.l.s / P.fim, 0, 1); $('eu').style.left = `${pr * 100}%`; corrida.carros.forEach((r, i) => { const e = $('rv' + i); if (e) e.style.left = `${cl(r.l.s / P.fim, 0, 1) * 100}%`; });
   { const k = cl((c.casco ?? 100) / 100, 0, 1), e = $('casco'); e.firstElementChild.style.width = k * 100 + '%'; e.classList.toggle('ruim', k < .35); }
   mini(); { const B = corrida.briga, a = !!B.atras(c), ch = [c.oleos, a].join(); if (ch !== itA) { itA = ch; $('noleo').textContent = c.oleos; for (const [k, tem, ja] of [['oleo', c.oleos > 0, a]]) { $('b' + k).classList.toggle('vaz', !tem); $('b' + k).classList.toggle('ja', tem && ja); } } }
   for (const k in pc) { const r = c.vida[k], m = k[0] === 'r' ? 46 : 20; pc[k].setAttribute('class', r <= 0 ? 'foi' : c.furo && k === 'r' + c.furo.r ? 'furo' : r < m * .55 ? 'mal' : ''); }
@@ -188,5 +190,5 @@ function laco(ag) {
 for (let i = 0; i < 5; i++) { const e = document.createElement('i'); e.id = 'rv' + i; $('prog').prepend(e); }
 simples(qual === 0); abrir(pista); opcoes(); mapa(); dif(nivel); escolher(sel); pintaCeu(); tela('menu'); $('carga').remove();
 { const s = new URLSearchParams(location.search).get('sala'); if (s && podeRede) { $('sin').value = s.slice(0, 5).toUpperCase(); verSala(); } }
-if (window.__teste) window.J = { pinta, ceu, clima, get qual() { return qual; }, qualidade(q) { qualidade(q); holofote.visible = q >= 2; }, get corrida() { return corrida; }, get cenario() { return cenario; }, abrir, opcoes, set ajuda(v) { ajuda = v; opcoes(); }, set camModo(v) { camModo = v; }, passo, quadro, rend, cena, cam, P, tela, correr, ui, rep, verReplay, fechaReplay, get cab() { return cab; }, car, garagem, largarEtapa, set pausa(v) { pausa = v; } }; else requestAnimationFrame(laco);
+if (window.__teste) window.J = { pinta, ler, ceu, clima, get qual() { return qual; }, qualidade(q) { qualidade(q); holofote.visible = q >= 2; }, get corrida() { return corrida; }, get cenario() { return cenario; }, abrir, opcoes, set ajuda(v) { ajuda = v; opcoes(); }, set camModo(v) { camModo = v; }, passo, quadro, rend, cena, cam, P, tela, correr, ui, rep, verReplay, fechaReplay, get cab() { return cab; }, car, garagem, largarEtapa, set pausa(v) { pausa = v; } }; else requestAnimationFrame(laco);
 window.claude?.hot?.snapshot?.(() => ({ carro: sel, nivel, pista }));

@@ -13,7 +13,7 @@ const dirL = o => o.lat < 0 ? 1 : -1, H = i => P.w[i] / 2 - P.rua[i];
 // faixas de quem vai em cada mão, na posição lateral
 function faixas(i, contra, moto) { const h = H(i); if (!(P.rua[i] > 0) && h > 7.4) { const f = [-.7, -.25, .22, .66].map(x => x * h); return contra ? f.slice(0, 2) : f.slice(2); } if (h < 6.9) { const c = h * .54; return [contra ? -c : c]; } const s = contra ? -1 : 1; return [s * h * .25, s * h * .68]; }
 export function mover(C, dt) {
-  const e = C.eu.l.s, T2 = C.traf, mostra = P.ct === 'barra' || P.ct === 'teresa' ? 13 : 14.8;
+  const e = C.eu.l.s, T2 = C.traf, mostra = P.ct === 'barra' || P.ct === 'teresa' || P.ct === 'penha' ? 13 : 14.8;
   for (const o of T2) {
     if (o.cr) { C.escorrega(o, dt); if (o.cr) { for (const k of o.fr || []) k.visible = false; continue; } o.fx0 = null; }
     const i0 = cl(o.s | 0, 0, P.n - 1), mao2 = o.contra && P.rua[i0] > 0, dir = mao2 ? -1 : 1, base = Math.abs(o.v);
@@ -21,6 +21,8 @@ export function mover(C, dt) {
     let v0 = mao2 ? Math.min(base, 12) : base; for (const j of [2, 5]) { const k = Math.abs(P.k[cl(i0 + j * dir, 0, P.n - 1)] || 0); if (k > .004) v0 = Math.min(v0, Math.sqrt(3.6 / k)); } if (C.cen.chuva) v0 *= .82; if (o.assusta > C.t) v0 *= .55;
     let v = o.v2 !== undefined && o.v2 !== 0 && o.v2 !== null ? Math.abs(o.v2) : o.vel ?? v0; o.v2 = 0;
     const L = o.trem ? [(o.contra ? -1 : 1) * .3125 * H(i0)] : faixas(i0, o.contra, o.moto); if (o.fx0 == null || o.fx0 >= L.length) { o.fx0 = o.fx0 == null ? (o.moto ? L.length - 1 : (o.s * 7 | 0) % L.length) : L.length - 1; o.la = null; }
+    // o bonde encosta em cada parada, espera gente subir e descer e segue
+    if (o.trem && P.pontosBonde) { if (o.para > 0) { o.para -= dt; v0 = .01; } else for (const p of P.pontosBonde) { const d = (p[0] - o.s) * PASSO * dir; if (d > -1 && d < 46 && o.foi !== p) { v0 = Math.min(v0, Math.sqrt(1.7 * Math.max(0, d)) + .35); if (d < .9) { o.foi = p; o.para = 7; C.vida?.parada(o, p); } } } }
     // quem está na frente dentro da minha largura
     const meu = o.bus || o.bau ? 1.35 : o.moto ? .45 : .95, olha = (lat, tras) => { let gap = 90, vl = 99, atras = 99, quem = null; const ver = (d, l2, larg, vv, c) => { if (Math.abs(l2 - lat) > meu + larg + .25) return; if (d > 0 && d < gap) { gap = d; vl = vv; quem = c; } else if (d <= 0 && -d < atras) atras = -d - Math.max(0, vv - v) * 1.6; };
       for (const x of T2) if (x !== o && Math.abs(x.s - o.s) < 24 && x.lat < 50 && !x.off) { const d = (x.s - o.s) * PASSO * dir, m = (o.meio || 2) + (x.meio || 2); ver(d > 0 ? Math.max(.1, d - m) : Math.min(0, d + m), x.lat, x.bus || x.bau ? 1.35 : x.moto ? .45 : .95, x.cr ? 0 : (x.va ?? x.v) * dir, x); }

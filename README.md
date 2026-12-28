@@ -40,6 +40,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/orla.js` | Copacabana, Ipanema e Leblon reais, em dados compactos |
 | `js/gavea.js` | São Conrado, Rocinha e Gávea reais, em dados compactos |
 | `js/floresta.js`, `js/mirante.js` | Horto, Vista Chinesa, Mesa do Imperador e Alto da Boa Vista |
+| `js/penha.js`, `js/alemao.js` | Morro: Complexo do Alemão, Serra da Misericórdia, Vila Cruzeiro e Penha, com ruas, relevo e casas reais |
+| `js/vida.js` | vida na rua: bares, camelôs, guarda-chuvas, vira-latas, pipas e passageiros do bonde |
+| `js/volante.js` | volante e pedais no computador, com configuração guiada |
 | `js/teresa.js`, `js/santa.js` | Santa Teresa do Silvestre à Lapa, bondes e paradas |
 | `js/clima.js` | horário e chuva |
 | `js/estrago.js`, `js/pancadas.js` | vidro trincado, faísca, peça pendurada e o som de cada batida |
@@ -66,6 +69,6 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 
 O traçado em `js/ruas.js` e o mapa do menu derivam do OpenStreetMap, © colaboradores do OpenStreetMap, sob a licença ODbL (https://www.openstreetmap.org/copyright). Relevo: missão SRTM, NASA.
 
-Prédios com altura, eixos de rua do Centro e relevo dos morros em `js/rio.js`, `js/orla.js`, `js/gavea.js`, `js/barra.js` e `js/amarela.js` derivam de dados abertos do Data.Rio, Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro.
+Prédios com altura, eixos de rua e relevo dos morros em `js/rio.js`, `js/penha.js`, `js/teresa.js`, `js/orla.js`, `js/gavea.js`, `js/barra.js` e `js/amarela.js` derivam de dados abertos do Data.Rio, Instituto Pereira Passos, Prefeitura da Cidade do Rio de Janeiro.
 
 As fotos de `tex/` derivam de texturas do [Poly Haven](https://polyhaven.com), licença CC0: asphalt_02, cobblestone_01, worn_mossy_plasterwall, dirty_concrete, rock_face_03, forrest_ground_01 e red_laterite_soil_stones.

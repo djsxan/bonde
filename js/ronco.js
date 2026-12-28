@@ -1,6 +1,7 @@
 // RONCO: motor montado explosão por explosão (4 tempos), passado pelo escapamento, em várias faixas de giro.
 // Rivais e trânsito têm som próprio, com distância, lado e efeito Doppler. O ambiente muda com o lugar.
 import { P, Z } from './pista.js';
+import { JEITO } from './carro.js';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, TAU = Math.PI * 2, FAIXAS = [850, 1500, 2350, 3400, 4700, 6300];
 // cil = cilindros, tubo = comprimento do escape (ms), ronco = grave, rasga = agudo, falha = irregularidade, bate = tique de válvula/diesel
 export const MOTORES = {
@@ -35,7 +36,7 @@ class Voz { // um motor tocando
   fim() { const t = this.A.currentTime; this.g.gain.setTargetAtTime(0, t, .05); setTimeout(() => { for (const [s] of this.l) try { s.stop(); } catch { } (this.pan || this.g).disconnect(); }, 400); }
 }
 // ---------- ambiente ----------
-const LUG = z => z === Z.TUNEL ? 'tunel' : [Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO, Z.ALTO, Z.SILV].includes(z) ? 'mata' : [Z.COPA, Z.IPANEMA, Z.LEBLON, Z.NIEMEYER, Z.CONRADO, Z.JOA, Z.BARRA, Z.RECREIO, Z.PONTE, Z.PORTO, Z.MAUA].includes(z) ? 'mar' : [Z.ROCINHA, Z.PRAZERES, Z.RAMOS].includes(z) ? 'morro' : [Z.VERMELHA, Z.BRASIL, Z.AMARELA, Z.JACARE].includes(z) ? 'via' : 'cidade';
+const LUG = z => z === Z.TUNEL ? 'tunel' : [Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO, Z.ALTO, Z.SILV, Z.SERRA].includes(z) ? 'mata' : [Z.COPA, Z.IPANEMA, Z.LEBLON, Z.NIEMEYER, Z.CONRADO, Z.JOA, Z.BARRA, Z.RECREIO, Z.PONTE, Z.PORTO, Z.MAUA].includes(z) ? 'mar' : [Z.ROCINHA, Z.PRAZERES, Z.RAMOS, Z.GROTA, Z.CRUZEIRO].includes(z) ? 'morro' : [Z.VERMELHA, Z.BRASIL, Z.AMARELA, Z.JACARE].includes(z) ? 'via' : 'cidade';
 export class Ronco {
   constructor(A, saida, ruido) {
     this.A = A; this.ru = ruido; this.sai = A.createGain(); this.sai.connect(saida); this.mot = A.createGain(); this.mot.gain.value = .5; this.mot.connect(this.sai); this.amb = A.createGain(); this.amb.gain.value = .9; this.amb.connect(this.sai); this.outros = []; this.px = 0; this.ac = 0; this.rpm = 900;
@@ -50,14 +51,14 @@ export class Ronco {
   // chamado a cada quadro com a corrida inteira
   passo(C, dt, cam, on) {
     const A = this.A, t = A.currentTime, c = C.eu, v = Math.abs(c.vf || 0), set = (g, x, h = .12) => g.gain.setTargetAtTime(Math.max(0, x), t, h); if (this.id !== c.m.id) { this.voz?.fim(); this.voz = new Voz(A, c.m.id, this.mot); this.id = c.m.id; }
-    const m = this.voz.m, morto = c.destruido > 0 || c.caiu, ac = on && !morto ? c.in.ac : 0, tr = c.troca > 0; this.ac += ((tr ? .1 : ac) - this.ac) * Math.min(1, 14 * dt); const alvo = !on ? 850 * m.lim / 6300 : m.ev ? v * 160 : cl(c.rpm * m.lim * (.94 + (c.derrapa > 6 && ac ? .1 : 0)), 820 * m.lim / 6300, m.lim * 1.03) * (1 + this.ac * .01); this.rpm += (alvo - this.rpm) * Math.min(1, (alvo < this.rpm ? 11 : 9) * dt);
+    const m = this.voz.m, morto = c.destruido > 0 || c.caiu, ac = on && !morto ? c.in.ac : 0, tr = c.troca > 0; this.ac += ((tr ? .1 : ac) - this.ac) * Math.min(1, 14 * dt); const alvo = !on ? 850 * m.lim / 6300 : m.ev ? v * 160 : cl(c.rpm * m.lim * (.94 + (c.derrapa > 6 && ac ? .1 : 0)), 820 * m.lim / 6300, m.lim * 1.03) * (1 + this.ac * .01); this.rpm += (alvo - this.rpm) * Math.min(1, (alvo < this.rpm ? 11 : 9) * m.lim / 6200 * dt);
     this.voz.toca(this.rpm * (1 - (c.motor || 0) * .03 + (c.motor > .4 ? Math.random() * .05 : 0)), this.ac, morto ? 0 : on ? m.ev ? .1 + Math.min(.3, v * .008) + this.ac * .16 : .34 + this.ac * .5 : .16, 1, 0, 1);
     if (m.turbo && on) { if (!this.tb) { const o = A.createOscillator(), g = A.createGain(); o.type = 'sine'; g.gain.value = 0; o.connect(g); g.connect(this.mot); o.start(); this.tb = { o, g }; } this.press = (this.press || 0) + ((this.ac * c.rpm) - (this.press || 0)) * Math.min(1, 3 * dt); this.tb.o.frequency.setTargetAtTime(2600 + this.press * 5200, t, .06); set(this.tb.g, this.press * .015 * m.turbo, .06); if (this.press > .5 && ac < .2 && !this.esp) { this.esp = .8; this.sopro(4200, .28, .24 * m.turbo, 0, 'highpass'); this.press *= .3; } this.esp = Math.max(0, (this.esp || 0) - dt); } else if (this.tb) set(this.tb.g, 0);
     // estalo no escape ao tirar o pé com giro alto
-    if (on && !m.ev && ac < .15 && this.antAc > .6 && c.rpm > .62) this.pip = 2 + Math.random() * 4 | 0; this.antAc = ac; if (this.pip > 0 && Math.random() < dt * 13) { this.pip--; this.sopro(260 + Math.random() * 300, .07, .5, 0, 'bandpass', 1.4); this.bip(150, 55, .07, .3, 'triangle'); }
+    if (on && !m.ev && ac < .15 && this.antAc > .6 && c.rpm > .62) this.pip = Math.random() < (JEITO[c.m.id]?.estalo || 0) + .1 ? 1 + Math.random() * 5 * (JEITO[c.m.id]?.estalo || .2) | 0 : 0; this.antAc = ac; if (this.pip > 0 && Math.random() < dt * 13) { this.pip--; this.sopro(260 + Math.random() * 300, .07, .5, 0, 'bandpass', 1.4); this.bip(150, 55, .07, .3, 'triangle'); }
     const l = c.l, z = P.zona[l.i ?? 0], lug = LUG(z), ti = P.tipo[l.i ?? 0], L = this.L, k = (a, b = 0) => lug === a ? 1 : b;
     set(this.revG, lug === 'tunel' ? .75 : [Z.RIOBRANCO, Z.CASTELO, Z.CHILE].includes(z) ? .16 : lug === 'cidade' || lug === 'morro' ? .09 : 0, .3); const q = lug === 'tunel' ? .1 : 1;
-    set(L.cidade.g, (k('cidade') * .3 + k('via') * .34 + k('morro') * .16 + k('mar') * .1) * q, .5); set(L.voz.g, (k('cidade') * .05 + k('morro') * .08) * q, .6); set(L.mar.g, k('mar') * .34, .6); set(L.mar2.g, k('mar') * .055, .6); set(L.folha.g, k('mata') * .07, .6); set(L.cig.g, k('mata') * .05, .8);
+    set(L.cidade.g, (k('cidade') * .3 + k('via') * .34 + k('morro') * .16 + k('mar') * .1) * q, .5); set(L.voz.g, (k('cidade') * .05 + k('morro') * .08) * q + (C.vida?.bar || 0) * .2, .4); set(L.mar.g, k('mar') * .34, .6); set(L.mar2.g, k('mar') * .055, .6); set(L.folha.g, k('mata') * .07, .6); set(L.cig.g, k('mata') * .05, .8);
     set(L.vento.g, Math.min(.34, v * v / 7600) * (lug === 'tunel' ? .5 : 1) + (C.eu.chao ? 0 : .12)); set(L.vento2.g, Math.min(.075, v * v / 34000)); L.vento.k.frequency.setTargetAtTime(330 + v * 9, t, .2);
     const ped = ['pedra', 'beco'].includes(ti) || z === Z.SANTA || z === Z.SILV, ter = ['terra', 'areia'].includes(ti), chao = c.chao && on ? 1 : 0; set(L.rola.g, chao * Math.min(.3, v * .0055) * (ter ? 1.7 : 1)); set(L.rola2.g, chao * Math.min(.1, v * .0018) * (ter ? 2.2 : 1)); L.rola2.k.frequency.setTargetAtTime(ter ? 2400 : 700 + v * 14, t, .2); this.junta = (this.junta || 0) + v * dt; if (chao && this.junta > (ped ? 1.5 : lug === 'via' || z === Z.PONTE ? 12 : 40)) { this.junta = 0; if (v > 4) { this.sopro(ped ? 170 + Math.random() * 90 : 120, .06, ped ? .16 : .26, 0, 'lowpass', 1); if (!ped) this.sopro(120, .06, .2, 0, 'lowpass', 1, 2.6 / v); } }
     set(L.chuva.g, (C.cen.chove || 0) * .12, .8); set(L.chuva2.g, (C.cen.chove || 0) * .1, .8);
