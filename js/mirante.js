@@ -1,0 +1,20 @@
+// MIRANTES DA FLORESTA: a Vista Chinesa (pavilhão de cimento que imita bambu, de 1903) e a Mesa do Imperador, nos lugares reais
+import { T, Geo } from './geo.js';
+import { P, ponto } from './pista.js';
+// ficam do lado de fora da curva, onde a encosta cai e a vista abre
+export function clareiras(TR) { return P.miras = [TR.vista, TR.mesa].map((i, k) => { let c = 0; for (let j = i - 16; j <= i + 16; j++) c += P.k[j] || 0; const w = P.w[i] / 2, L = c > 0 ? -1 : 1, q = ponto(i, L * (w + (k ? 11 : 15))); return { i, L, x: q.x, z: q.z, y: P.y[i], r: k ? 11 : 20, a: P.a[i] }; }); }
+export function mirante(G, somb) {
+  const [vc, me] = P.miras, C = '#c9b27c', C2 = '#a98f58', V = T.Vector3;
+  { const g = new Geo(), R = 5.6, n = 6, p = (k, r) => [Math.cos(k * Math.PI / 3) * r, Math.sin(k * Math.PI / 3) * r];
+    g.cil([0, -16, 0], [0, .1, 0], 15, 13.5, 20, '#8d8678').cil([0, .1, 0], [0, .5, 0], R + 1.6, R + 1.4, 6, '#a59c8c').cil([0, .5, 0], [0, .8, 0], R + 1, R + .9, 6, '#b8ae9c');
+    // balaustrada do terraço
+    for (let k = 0; k < 40; k++) { const a = k / 40 * 6.283, x = Math.cos(a) * 13, z = Math.sin(a) * 13; g.cil([x, 0, z], [x, .85, z], .09, .07, 5, '#c4bcab'); } for (let k = 0; k < 24; k++) { const a = k / 24 * 6.283, b = (k + 1) / 24 * 6.283; g.cil([Math.cos(a) * 13, .92, Math.sin(a) * 13], [Math.cos(b) * 13, .92, Math.sin(b) * 13], .13, .13, 5, '#cfc7b6'); }
+    for (let k = 0; k < n; k++) { const [x, z] = p(k, R - .5), [x2, z2] = p(k + 1, R - .5); for (const o of [-.22, .22]) { const a = k * Math.PI / 3, ox = -Math.sin(a) * o, oz = Math.cos(a) * o; g.cil([x + ox, .8, z + oz], [x + ox, 5.4, z + oz], .15, .14, 8, C); for (let y = 1.5; y < 5.3; y += .75) g.cil([x + ox, y, z + oz], [x + ox, y + .06, z + oz], .19, .19, 8, C2); }
+      for (const y of [4.3, 4.9, 5.35]) g.cil([x, y, z], [x2, y, z2], .1, .1, 6, C); for (let m = 1; m < 7; m++) { const t = m / 7; g.cil([x + (x2 - x) * t, 4.3, z + (z2 - z) * t], [x + (x2 - x) * (t + .06), 5.35, z + (z2 - z) * (t + .06)], .05, .05, 5, C2); } if (k % 3) for (const y of [1.2, 1.7]) g.cil([x, y, z], [x2, y, z2], .07, .07, 6, C); }
+    // dois telhados de abas arrebitadas
+    const telha = (y, r0, r1, h) => { for (let k = 0; k < n; k++) for (let s = 0; s < 4; s++) { const f = (t, u) => { const [a, b] = p(k, 1), [c, d] = p(k + 1, 1), x = a + (c - a) * u, z = b + (d - b) * u, r = r0 + (r1 - r0) * t, ponta = Math.pow(Math.abs(u - .5) * 2, 3) * .75 * (1 - t) * (1 - t); return new V(x * r, y + h * Math.pow(t, .7) + ponta, z * r); }, t0 = s / 4, t1 = (s + 1) / 4; for (let q = 0; q < 6; q++) g.quad(f(t0, (q + 1) / 6), f(t0, q / 6), f(t1, q / 6), f(t1, (q + 1) / 6), (q + s) % 2 ? '#a8895a' : '#b8985f'); } for (let k = 0; k < n; k++) { const [a, b] = p(k, 1); g.cil([a * r0, y + .75, b * r0], [a * r1, y + h, b * r1], .13, .11, 6, C2); } };
+    telha(5.3, 7.6, 2.7, 1.9); for (let k = 0; k < n; k++) { const [x, z] = p(k, 2.4), [x2, z2] = p(k + 1, 2.4); g.cil([x, 7, z], [x, 8.5, z], .12, .12, 6, C); for (const y of [7.4, 8, 8.45]) g.cil([x, y, z], [x2, y, z2], .06, .06, 5, C2); } telha(8.4, 4.1, .3, 2.2); g.cil([0, 10.5, 0], [0, 11.5, 0], .22, .05, 7, C2);
+    const m = somb(g.malha()); m.position.set(vc.x, vc.y, vc.z); m.rotation.y = -vc.a; m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.y = 0; m.userData.ch = 'vista'; G.add(m); }
+  { const g = new Geo(); g.box(0, -5, 0, 15, 10.2, 15, '#7d766a').box(0, .55, 0, 3, .16, 1.3, '#a9a294').box(-.9, .3, 0, .4, .5, 1, '#8d8678').box(.9, .3, 0, .4, .5, 1, '#8d8678'); for (const z of [-1.4, 1.4]) g.box(0, .3, z, 3, .12, .45, '#a09888').box(-1, .18, z, .3, .24, .35, '#857d6e').box(1, .18, z, .3, .24, .35, '#857d6e'); for (const s of [-1, 1]) { g.box(s * 7.2, .55, 0, .4, .9, 14.8, '#9a9284').box(0, .55, s * 7.2, 14.8, .9, .4, '#9a9284'); }
+    const m = somb(g.malha()); m.position.set(me.x, me.y - .1, me.z); m.rotation.y = -me.a; m.updateMatrix(); m.geometry.applyMatrix4(m.matrix); m.position.set(0, 0, 0); m.rotation.y = 0; m.userData.ch = 'mesa'; G.add(m); }
+}

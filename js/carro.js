@@ -15,7 +15,7 @@ const NOMESP = ['capo', 'paraF', 'paraT', 'portaE', 'portaD', 'teto', 'mala', 'e
 export const PECAS = { capo: [0, -1, .5], paraF: [0, -1.15, 0], paraT: [0, 1.15, 0], portaE: [-1, 0, .3], portaD: [1, 0, .3], teto: [0, .1, 1.2], mala: [0, 1, .5], extra: [0, .8, 1], r0: [-.8, -.8, -.2], r1: [.8, -.8, -.2], r2: [-.8, .8, -.2], r3: [.8, .8, -.2] };
 const RODA = [[-.72, -1.3], [.72, -1.3], [-.72, 1.3], [.72, 1.3]];
 const modeloGeo = {};
-const gerar = m => modeloGeo[m.id] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), luz: { f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
+const gerar = m => modeloGeo[m.id + m.cor] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), luz: { f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
 import { MATC, MATG } from './geo.js';
 import { BATIDA, choque, massa } from './batida.js';
 import { montarCarro, matDec, CARROS } from './lataria.js';
@@ -67,7 +67,7 @@ export class Carro {
       let porta = null; if (l.r < 0) for (const r of P.ramos) if (l.i > r.de - 13 && l.i < r.de + 9 && l.lat * r.lado > l.w / 2 - 7.5 && I.dir * r.lado > .3 && !this.ia) porta = r;
       let vf = v.dot(F), vl = v.dot(L); const vel = Math.hypot(vf, vl); if (Math.abs(vl) > 10 && Math.abs(vl) > Math.abs(vf) * 1.3 && !this.der) { this.desgovernar(6, 0, 0); return this.tombar(dt); }
       const fu = this.furo, dir = cl(I.dir + this.puxa + faltam * .035 * Math.sin(this.i * .3) + (fu ? (fu.r % 2 ? .17 : -.17) : 0), -1, 1);
-      const AJ = [0, FIS.aj, 1][this.ajuda | 0] || 0, turbo = I.nitro && this.nitro > 0 && I.ac > 0; if (turbo) this.nitro = Math.max(0, this.nitro - dt * .3); this.turbo = turbo || this.boost > 0;
+      const AJ = [0, FIS.aj, 1][this.ajuda | 0] || 0, turbo = I.nitro && this.nitro > 0 && I.ac > 0; if (turbo) this.nitro = Math.max(0, this.nitro - dt * .3 * (m.nit || 1)); this.turbo = turbo || this.boost > 0;
       const vm = (m.vmax * leveza + (turbo ? 9 : 0)) * (1 - faltam * .075) * (fu ? .74 : 1) * (this.elastico || 1) * (1 - this.motor * .24);
       // câmbio automático de 5 marchas: força cai marcha a marcha, com um respiro na troca
       const mx = MARCHA[this.mar]; this.troca -= dt; if (vf > mx * .97 && this.mar < 5) { this.mar++; this.troca = .26; this.trocou = 1; } else if (this.mar > 1 && vf < MARCHA[this.mar - 1] * .72) { this.mar--; this.troca = .08; } this.rpm = cl(Math.abs(vf) / MARCHA[this.mar], .12, 1.05);
@@ -79,10 +79,10 @@ export class Carro {
       const pF = this.pesoF = cl(pF0 - this.axm / G * m.cg, .28, .86), lado = Math.min(1, Math.abs(this.guin * vf) / MU), mu2 = aG * (1 - .07 * lado * m.mole), uF = mu2 * pF, uT = mu2 * (1 - pF) * 1.06;
       // FREIO: a pressão sobe enquanto o pé fica no pedal. Passou do que o pneu segura, a roda trava, escorrega e não vira mais
       const solto = this.ia || this.ajuda === 2 || AJ === 1, teto = solto ? .9 * piso : 1.22, ra = this.ajuda === 0 && !this.ia ? 9 : this.pe < .8 * piso ? 6 : .32; this.pe = fr > .03 && vf > .5 ? Math.min(teto, fr * 1.22, (this.pe || 0) + ra * dt) : 0;
-      const bF = this.pe * MU * .78, bT = this.pe * MU * .22; this.travF = !solto && vf > 3 && (this.travF ? bF > uF * .86 : bF > uF * .99); this.travT = vf > 3 && (!!I.drift || !solto && (this.travT ? bT > uT * .86 : bT > uT * .99));
+      const kf = m.fre || 1, bF = this.pe * MU * .78, bT = this.pe * MU * .22; this.travF = !solto && vf > 3 && (this.travF ? bF > uF * .86 * kf : bF > uF * .99 * kf); this.travT = vf > 3 && (!!I.drift || !solto && (this.travT ? bT > uT * .86 : bT > uT * .99));
       // MOTOR: só empurra o que o eixo de tração aguenta. Passou disso, patina
       let emp = ac ? pot * ac * (vf < vm ? Math.max(.05, 1 - Math.pow(Math.max(0, vf) / vm, 2.9)) : -.25) : -Math.sign(vf) * Math.min(Math.abs(vf) / dt, .5 + (m.ev ? 1.6 : 1.5 * this.rpm * FORCA[this.mar]) + Math.abs(vf) * .035); const uM = m.tr ? uT : uF; this.patina = emp > uM * .96 && !this.der ? 1 : 0; if (this.patina) emp = uM * (this.ajuda === 2 || this.ia ? .94 : .84);
-      const re = fr && vf <= .5 && vf > -7 ? 4.5 * fr : 0, fF = this.travF ? .78 * uF : Math.min(bF, uF * .97), fT = this.travT ? .74 * uT : Math.min(bT, uT * .97), v00 = vf; let fre = vf > 0 ? fF + fT : 0; if (this.der) fre = vf > 0 ? bF + bT + (I.drift ? 4.5 : 0) : 0;
+      const re = fr && vf <= .5 && vf > -7 ? 4.5 * fr : 0, fF = this.travF ? .78 * uF : Math.min(bF * kf, uF * .97 * kf), fT = this.travT ? .74 * uT : Math.min(bT * kf, uT * .97 * kf), v00 = vf; let fre = vf > 0 ? fF + fT : 0; if (this.der) fre = vf > 0 ? bF + bT + (I.drift ? 4.5 : 0) : 0;
       vf += (emp - re) * dt; if (fre) vf = Math.max(0, vf - fre * dt);
       if (this.boost > 0 && vf < this.boostV) vf = Math.min(this.boostV, vf + 9 * dt);
       const ax = cl((vf - v00) / dt, -22, 14); this.axm += (ax - this.axm) * (1 - Math.exp(-dt / .13));

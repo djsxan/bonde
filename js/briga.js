@@ -56,10 +56,10 @@ export class Briga {
         if (!c.rem) { c.oleo = 1.05; c.guin += (Math.sign(c.in.dir) || (Math.random() < .5 ? -1 : 1)) * rnd(.5, .9); if (c === eu) { C.ui.aviso('Óleo na pista!'); C.tremor = Math.max(C.tremor, .12); } } this.pegou(o, c, 'escorregou no seu óleo');
     }
   }
-  pegou(o, c, t) { const C = this.c; if (o.dono === C.eu && c !== C.eu && !(this.falou > C.t)) { this.falou = C.t + 1.5; C.ui.aviso(`${c.nomeReal || c.nome} ${t}`); C.eu.nitro = Math.min(1, C.eu.nitro + .12); } }
+  pegou(o, c, t) { const C = this.c; if (o.dono === C.eu && c !== C.eu) C.lembra(c); if (o.dono === C.eu && c !== C.eu && !(this.falou > C.t)) { this.falou = C.t + 1.5; C.ui.aviso(`${c.nomeReal || c.nome} ${t}`); C.eu.nitro = Math.min(1, C.eu.nitro + .12); } }
   // rivais: usam quando faz sentido, com calma, e sem perseguir sempre o mesmo
   pensar(c, dt) {
-    if ((c.bt -= dt) > 0) return; c.bt = .35; const C = this.c, n = C.nivel; if (C.t < 10 || C.t - this.ult < [7, 4.5, 2.5][n] || Math.random() > [.12, .24, .42][n]) return; const livre = o => o && !(o.poupa > C.t) && !(C.equipe && o.time === c.time); let o, k = '';
+    if ((c.bt -= dt) > 0) return; c.bt = .35; const C = this.c, n = C.nivel; if (C.t < 10 || C.t - this.ult < [7, 4.5, 2.5][n] || Math.random() > [.12, .24, .42][n] + (c.raiva || 0) * .25) return; const livre = o => o && !(o.poupa > C.t) && !(C.equipe && o.time === c.time); let o, k = '';
     if (c.oleos > 0 && livre(o = this.atras(c, 3, 12, 2.6))) k = 'oleo';
     if (k && this.usar(c, k)) { this.ult = C.t; o.poupa = C.t + [16, 11, 7][n]; c.bt = rnd(5, 10); }
   }

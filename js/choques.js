@@ -28,6 +28,7 @@ function bate(C, A, B, { nx, nz, pen, x, z }) {
   const ra = !A.k && A.o.rem, rb = !B.k && B.o.rem, livre = q => q.solto && !(!q.k && q.o.rem), la = livre(A), lb = livre(B), u = la && lb ? B.m / (A.m + B.m) : la ? 1 : 0, e = Math.min(pen, .9) * .85; if (la) move(A, -nx * e * u, -nz * e * u); if (lb) move(B, nx * e * (1 - u), nz * e * (1 - u));
   const vr = (A.vx - B.vx) * nx + (A.vz - B.vz) * nz; if (vr < .5) return;
   const loc = q => { const ex = x - q.x, ez = z - q.z; return [cl(ex * q.c + ez * q.s, -q.w, q.w), cl(ex * q.s - ez * q.c, -q.l, q.l)]; }, [xa, fa] = loc(A), [xb, fb] = loc(B), br = (q, X, F) => (F * (nx * q.c + nz * q.s) - X * (nx * q.s - nz * q.c)) / (q.l / 2.05), [da, db] = choque(vr, A.m, br(A, xa, fa), B.m, br(B, xb, fb), .15);
+  if (C.op && vr > 4 && !A.k && !B.k && (A.o === C.eu || B.o === C.eu)) { const a = A.vx * nx + A.vz * nz, b = -(B.vx * nx + B.vz * nz); if (A.o === C.eu ? a > b : b > a) C.lembra(A.o === C.eu ? B.o : A.o); }
   leva(C, A, -nx, -nz, da, xa, fa, x, z, B, ra); leva(C, B, nx, nz, db, xb, fb, x, z, A, rb);
   if (vr > 3 && f.set(x, A.y, z).distanceToSquared(C.eu.p) < 6400) { if (A.k && B.k) efeito('bate', vr / 16); for (let i = 0; i < Math.min(14, 2 + vr); i++) C.pt.solta(x, A.y + rnd(.4, 1), z, (A.vx + B.vx) * .3 + rnd(-5, 5), rnd(1, 5), (A.vz + B.vz) * .3 + rnd(-5, 5), .4, .15, .04, 1, .75, .3, 1, 12); }
 }

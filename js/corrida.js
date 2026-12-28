@@ -13,7 +13,7 @@ import { efeito } from './som.js';
 import { Briga } from './briga.js';
 import { Avaria } from './avaria.js';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, V = T.Vector3, lerp = (a, b, t) => a + (b - a) * t, rnd = (a, b) => a + Math.random() * (b - a);
-const RIVAIS = [['Dona Fumaça', 1], ['Zé Caldeira', 3], ['Maré Alta', 2], ['Tia do Grave', 5], ['Seu Bandeira', 4]];
+export const RIVAIS = [['Dona Fumaça', 1], ['Zé Caldeira', 3], ['Maré Alta', 2], ['Tia do Grave', 5], ['Seu Bandeira', 4]];
 // corrida em equipe: dois times, e cada posição de chegada vale pontos
 export const TIMES = [{ nome: 'Time Sol', cor: '#ffc21c' }, { nome: 'Time Mar', cor: '#4fc3e8' }], PONTOS = [10, 8, 6, 4, 3, 2];
 class Particulas {
@@ -98,15 +98,15 @@ export class Corrida {
   }
   livrar() { this.limpar(); this.povo?.livrar(); this.cenaT.remove(this.raiz); }
   limpar() { this.marcas.limpar(); this.povo?.limpar(); this.briga.limpar(); for (const o of this.traf || []) { o.cr = null; if (o.torto) { o.torto = 0; o.m.traverse(k => inteira(k)); } } for (const c of this.carros) { c.desamassar(); this.cena.remove(c.g); this.cena.remove(c.sombra); } for (const s of this.solto) this.cena.remove(s.g); this.solto.length = 0; this.carros = []; this.cen.apagao = this.cen.chuva = 0; for (const t of this.tralha) { if (t.cr) { t.cr = null; inteira(t.m); } t.fora = 0; t.m.position.copy(t.o); if (t.rot) t.m.quaternion.copy(t.rot); t.m.visible = true; } }
-  vitrine(k) { this.limpar(); this.estado = 'menu'; const c = new Carro(this.cena, MODELOS[k], '', this.efx); c.largar(P.num ? 30 : 22, 0); this.briga.vestir(c); this.avaria.vestir(c); this.carros = [c]; this.eu = c; }
-  comecar(k, nivel) {
-    this.rede = null; this.equipe = 0; this.limpar(); this.tralha = this.tralha.filter(t => !t.tmp); this.sortear(); this.nivel = nivel; this.t = 0; this.cont = 3.6; this.voo = 0; this.zona = -1; this.estado = 'conta'; this.res = null; this.ord = [];
-    this.eu = new Carro(this.cena, MODELOS[k], 'Você', this.efx); const l = RIVAIS.map(([n, m]) => new Carro(this.cena, MODELOS[m], n, this.efx)); l.push(this.eu); this.carros = l;
-    l.forEach((c, i) => { c.largar(10.6 - (i >> 1) * 2.1, i % 2 ? 2.6 : -2.6); c.ia = c !== this.eu; c.ajuda = c.ia ? 0 : this.ajuda ?? 1; c.quer = 0; c.faixa = rnd(-3, 3); c.tf = 0; c.preso = 0; c.usa = 0; c.hab = [.8, .93, 1.04][nivel] - i * .012; this.briga.vestir(c); this.avaria.vestir(c); }); this.classificar();
+  vitrine(k, m) { this.limpar(); this.op = null; this.estado = 'menu'; const c = new Carro(this.cena, m || MODELOS[k], '', this.efx); c.largar(P.num ? 30 : 22, 0); this.briga.vestir(c); this.avaria.vestir(c); this.carros = [c]; this.eu = c; }
+  comecar(k, nivel, op = null) {
+    this.rede = null; this.op = op; this.equipe = 0; this.limpar(); this.tralha = this.tralha.filter(t => !t.tmp); this.sortear(); if (op) this.chuvaEm = op.chuva ? -1 : 1e9; this.nivel = nivel; this.t = 0; this.cont = 3.6; this.voo = 0; this.zona = -1; this.estado = 'conta'; this.res = null; this.ord = [];
+    this.eu = new Carro(this.cena, op?.modelo || MODELOS[k], 'Você', this.efx); const l = RIVAIS.map(([n, m]) => new Carro(this.cena, MODELOS[m], n, this.efx)); l.push(this.eu); this.carros = l;
+    l.forEach((c, i) => { c.largar(10.6 - (i >> 1) * 2.1, i % 2 ? 2.6 : -2.6); c.ia = c !== this.eu; c.ajuda = c.ia ? 0 : this.ajuda ?? 1; c.quer = 0; c.faixa = rnd(-3, 3); c.tf = 0; c.preso = 0; c.usa = 0; c.hab = (op ? op.hab : [.8, .93, 1.04][nivel]) - i * .012; const lem = op?.riv[c.nome]; if (lem) { c.raiva = lem.raiva; c.hab += lem.hab; } this.briga.vestir(c); this.avaria.vestir(c); }); this.classificar();
   }
   // corrida em rede: a mesma semente deixa os acontecimentos iguais para todos
   comecarRede(rede, m) {
-    this.rede = null; this.limpar(); this.tralha = this.tralha.filter(t => !t.tmp); const de = Math.random; try { Math.random = sorteio(m.semente); this.usados = []; this.sortear(); } finally { Math.random = de; } this.rede = rede; this.equipe = m.equipe ? 1 : 0; this.envT = 0; this.nivel = m.nivel; this.t = 0; this.cont = 3.6; this.voo = 0; this.zona = -1; this.estado = 'espera'; this.res = null; this.ord = [];
+    this.rede = null; this.op = null; this.limpar(); this.tralha = this.tralha.filter(t => !t.tmp); const de = Math.random; try { Math.random = sorteio(m.semente); this.usados = []; this.sortear(); } finally { Math.random = de; } this.rede = rede; this.equipe = m.equipe ? 1 : 0; this.envT = 0; this.nivel = m.nivel; this.t = 0; this.cont = 3.6; this.voo = 0; this.zona = -1; this.estado = 'espera'; this.res = null; this.ord = [];
     this.carros = m.l.map((j, i) => { const ia = j.ia !== undefined, [n, md] = ia ? RIVAIS[j.ia % 5] : [j.nome, cl(j.carro | 0, 0, MODELOS.length - 1)], c = new Carro(this.cena, MODELOS[md], j.id === rede.id ? 'Você' : n, this.efx); c.rid = j.id; c.nomeReal = n; c.bot = ia; if (j.id === rede.id) this.eu = c; const g = m.l.length - 1 - i; c.largar(10.6 - (g >> 1) * 2.1, g % 2 ? 2.6 : -2.6); c.rem = j.id !== rede.id && !(ia && rede.host); c.ia = ia && rede.host; c.ajuda = j.id === rede.id ? this.ajuda ?? 1 : 0; c.faixa = rnd(-3, 3); c.tf = c.preso = c.usa = c.quer = 0; c.hab = [.8, .93, 1.04][this.nivel] - i * .012; this.briga.vestir(c); this.avaria.vestir(c); c.time = m.equipe ? j.time | 0 : undefined; if (c !== this.eu && (!ia || m.equipe)) this.etiqueta(c, n, m.equipe ? TIMES[c.time].cor : '#fff'); return c; }); this.classificar();
   }
   vai() { if (this.estado === 'espera') this.estado = 'conta'; }
@@ -128,7 +128,7 @@ export class Corrida {
     if (this.estado === 'menu') { this.eu.in.ac = 0; this.eu.passo(dt); return; }
     if (this.estado === 'espera') return;
     if (this.rede) this.enviar(dt);
-    if (this.estado === 'conta') { const a = Math.ceil(this.cont); this.cont -= dt; const b = Math.ceil(this.cont); if (b < a) { if (b > 0) { this.ui.conta(b); efeito('conta'); } else { this.ui.conta('VAI!'); efeito('vai'); this.estado = 'corre'; } } if (this.estado === 'conta') return; }
+    if (this.estado === 'conta') { const a = Math.ceil(this.cont); this.cont -= dt; const b = Math.ceil(this.cont); if (b < a) { if (b > 0) { this.ui.conta(b); efeito('conta'); } else { this.ui.conta('VAI!'); efeito('vai'); this.estado = 'corre'; const q = this.op && this.carros.filter(c => c.raiva > .45).sort((a, b) => b.raiva - a.raiva)[0]; if (q) this.ui.aviso(`${q.nome} não esqueceu de você`); } } if (this.estado === 'conta') return; }
     this.t += dt; const eu = this.eu;
     for (const c of this.carros) {
       if (c.rem) { c.seguir(dt); this.rastro(c); continue; }
@@ -141,11 +141,13 @@ export class Corrida {
       c.preso = Math.abs(c.vf || 0) < 3 && c.chao && !c.solto3 ? c.preso + dt : 0; if (c.ia && !c.fim && c.preso > 2.2) { c.largar(c.l.e + 1, 0, 12); c.preso = 0; }
       this.rastro(c); this.contato(c, dt);
     }
-    for (let a = 0; a < this.carros.length; a++) for (let b = a + 1; b < this.carros.length; b++) { const A = this.carros[a], B = this.carros[b]; if (A.caiu || B.caiu) continue; const r = colidir(A, B); if (r > 3 && (A === eu || B === eu)) { efeito('bate', r / 13); this.tremor = Math.max(this.tremor, r / 30); const m = A.p.clone().lerp(B.p, .5); for (let i = 0; i < 6; i++) this.pt.solta(m.x, m.y + .8, m.z, eu.v.x * .7 + rnd(-6, 6), rnd(1, 5), eu.v.z * .7 + rnd(-6, 6), .4, .18, .04, 1, .75, .3, 1, 12); } }
+    for (let a = 0; a < this.carros.length; a++) for (let b = a + 1; b < this.carros.length; b++) { const A = this.carros[a], B = this.carros[b]; if (A.caiu || B.caiu) continue; const vx = A.v.x, vz = A.v.z, ux = B.v.x, uz = B.v.z, r = colidir(A, B); if (r > 4 && (A === eu || B === eu)) { const dx = B.p.x - A.p.x, dz = B.p.z - A.p.z, a = vx * dx + vz * dz, b = -(ux * dx + uz * dz); if (A === eu ? a > b : b > a) this.lembra(A === eu ? B : A); } if (r > 3 && (A === eu || B === eu)) { efeito('bate', r / 13); this.tremor = Math.max(this.tremor, r / 30); const m = A.p.clone().lerp(B.p, .5); for (let i = 0; i < 6; i++) this.pt.solta(m.x, m.y + .8, m.z, eu.v.x * .7 + rnd(-6, 6), rnd(1, 5), eu.v.z * .7 + rnd(-6, 6), .4, .18, .04, 1, .75, .3, 1, 12); } }
     if (eu.travF && !eu.avTrava) { eu.avTrava = 1; this.nTrava = (this.nTrava || 0) + 1; if (this.nTrava < 4) this.ui.aviso('Roda travou: alivie o freio'); } else if (!eu.travF && eu.in.fr < .1) eu.avTrava = 0;
     this.moverTraf(dt); trombadas(this); this.povo?.passo(dt); this.briga.passo(dt); this.avaria.passo(dt); this.soltos(dt); this.classificar();
     if (this.estado === 'corre') { const z = P.zona[eu.l.i]; if (z !== this.zona && !eu.l.vao && eu.l.r < 0) { this.zona = z; this.ui.zona(z); } }
   }
+  // carreira: o rival guarda a pancada quando foi você que chegou nele
+  lembra(c) { const o = this.op; if (!o || !c.ia || c.lemb > this.t) return; c.lemb = this.t + 2.5; o.bate[c.nome] = (o.bate[c.nome] || 0) + 1; c.raiva = Math.min(1, (c.raiva || 0) + .1); }
   rastro(c) {
       const eu = this.eu;
       const s = Math.sin(c.yaw), k = Math.cos(c.yaw), px = c.p.x - s * 2.1, pz = c.p.z + k * 2.1;
@@ -181,7 +183,7 @@ export class Corrida {
   // eventos que disparam quando você chega perto
   cenas(dt) {
     const e = this.eu, s = e.l.s, r = e.l.r < 0; if (this.estado === 'menu') return;
-    this.cen.chuva = s > this.chuvaEm && s < this.chuvaEm + 620 ? 1 : 0; for (const c of this.carros) c.molhado = this.cen.chuva; 
+    this.cen.chuva = s > this.chuvaEm && (s < this.chuvaEm + 620 || this.op?.chuva) ? 1 : 0; for (const c of this.carros) c.molhado = this.cen.chuva; 
     for (const a of this.arm) { const d = a.s - s, T0 = a.t; if (a.t === undefined) { const g = { capivaras: 34, fogos: 14 }[a.tipo]; if (!g || d > g || d < -3 || !r || this.estado !== 'corre') continue; a.t = 0; if (a.tipo === 'fogos') efeito('rojao'); } a.t += dt; const t = a.t, q = a.q, P3 = (x, y, z) => [q.x + a.c * x - a.sn * z * 0 + Math.sin(q.a) * -z, P.y[a.s] + y, q.z + a.sn * x + Math.cos(q.a) * z];
       if (a.tipo === 'capivaras') for (const p of a.ps) { const u = t - p.at; if (u < 0) continue; const x = -a.L * (a.w + 5 - u * 9.5); p.m.visible = u < 4 && Math.abs(x) < a.w + 9; p.m.position.set(x, Math.abs(Math.sin(u * 9)) * .3 + .05, p.z); }
       if (a.tipo === 'fogos' && t < 6 && Math.random() < dt * 5) { const p = ponto(Math.min(P.n - 3, s + rnd(8, 34)), rnd(-26, 26), rnd(18, 34)), w = [[1, .3, .4], [1, .8, .3], [.3, .9, .8], [.8, .5, 1]][Math.random() * 4 | 0]; for (let k = 0; k < 34; k++) { const u = Math.random() * 6.28, v = Math.acos(rnd(-1, 1)), z = rnd(9, 13); this.pt.solta(p.x, p.y, p.z, Math.cos(u) * Math.sin(v) * z, Math.cos(v) * z, Math.sin(u) * Math.sin(v) * z, rnd(.8, 1.4), .7, .15, ...w, 1, 5); } efeito('boom', .3); } }

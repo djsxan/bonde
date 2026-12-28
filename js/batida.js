@@ -24,7 +24,7 @@ export const BATIDA = {
   pancada(dv, rx, rf, nr, nf, y = .55) {
     if (this.imuneB > 0 && dv < 6) return; if (dv > 2.4) { this.amassar(dv, rx, rf, nr, nf, y); this.fx.batida?.(this, dv, rx, rf); }
     if (rf > .8 && dv > 5) { this.motor = Math.min(1, this.motor + (dv - 4) * .022); this.puxa = cl(this.puxa + rx * dv * .0028, -.09, .09); }
-    if (dv > 6 && this.casco !== undefined && !(this.imuneT > 0)) this.casco -= (dv - 5) * 1.5;
+    if (dv > 6 && this.casco !== undefined && !(this.imuneT > 0)) this.casco -= (dv - 5) * 1.5 / (this.m.ref || 1);
     if (dv > 3) { this.inv = 0; this.dano(dv * (dv > 9 ? 1.25 : .9), rx, -rf); }
     if (!this.solto3 && !this.l.vao && !this.caiu && (dv > 13 || (dv > 8.5 && Math.abs(nr) > .6))) this.desgovernar(dv, nr, nf);
   },
@@ -34,7 +34,7 @@ export const BATIDA = {
     this.nAm = (this.nAm || 0) + 1; this.ultAm = [this.nAm, ...[dv, rx, rf, nr, nf, y].map(v => Math.round(v * 100) / 100)]; if (!perto) return;
     // direção para dentro e ponto na casca, no referencial do modelo (frente = -z)
     const n = teto ? a1.set(0, -1, 0) : a1.set(nr, 0, -nf).normalize(), c = a2.set(cl(rx, -D.W, D.W), y, cl(-rf, D.zf, D.zr)); if (teto) c.y = this.altM || 1.4; else if (Math.abs(n.z) > Math.abs(n.x)) c.z = n.z > 0 ? D.zf - .06 : D.zr + .06; else c.x = n.x > 0 ? -D.W : D.W;
-    const zp = D.cab.zp - .2, zt = D.cab.zt; this.corpo.traverse(o => { if (o.isMesh) amassaMalha(o, n, c, d, teto, zp, zt); }); if (dv > 7 && this.vidro.visible) { if (dv > 13) { this.vidro.visible = false; this.fx.estilhaco?.(this); } else quebraVidro(this, teto ? 'F' : Math.abs(nf) > Math.abs(nr) ? (nf < 0 ? 'F' : 'T') : nr < 0 ? 'D' : 'E'); }
+    const zp = D.cab.zp - .2, zt = D.cab.zt; this.corpo.traverse(o => { if (o.isMesh && !o.userData.fixo) amassaMalha(o, n, c, d, teto, zp, zt); }); if (dv > 7 && this.vidro.visible) { if (dv > 13) { this.vidro.visible = false; this.fx.estilhaco?.(this); } else quebraVidro(this, teto ? 'F' : Math.abs(nf) > Math.abs(nr) ? (nf < 0 ? 'F' : 'T') : nr < 0 ? 'D' : 'E'); }
     if (!teto && Math.abs(nf) > .6) this.eixos.forEach((e, i) => { if ((i < 2) === (nf < 0) && Math.sign(e.position.x) * rx > -.5) { e.position.z = cl(e.position.z + (nf < 0 ? 1 : -1) * d * .22, this.ez[i] - .16, this.ez[i] + .16); e.rotation.z = cl(e.rotation.z + d * .3 * Math.sign(e.position.x), -.2, .2); } });
     if (nf < -.5 && d > .2) this.lf.visible = false;
   },
@@ -68,7 +68,7 @@ export function amassaMalha(o, n, c, d, teto = false, zp = -.6, zt = .9) {
   const R = .6 + d * 1.5, L = .3 + d * 1.5; if (!o.geometry?.attributes.position) return; if (!o.original) { o.original = o.geometry; o.geometry = o.original.clone(); } const p = o.geometry.attributes.position, m = o.geometry.attributes.normal, A = p.array, B = m?.array; let mexeu = false;
       for (let i = 0; i < A.length; i += 9) { let k3 = 0; for (let k = 0; k < 9; k += 3) { const x = A[i + k], Y = A[i + k + 1], z = A[i + k + 2], dx = x - c.x, dy = (Y - c.y) * .72, dz = z - c.z, s = dx * n.x + dy * n.y + dz * n.z; if (s > L * 3) continue; const u = Math.hypot(dx - s * n.x, dy - s * n.y, dz - s * n.z); if (u > R) continue;
           // célula de sobrevivência: portas e teto cedem bem menos que capô e porta-malas
-          const cab = !teto && z > zp && z < zt ? .45 : teto ? .55 : 1, w = Math.pow(1 - (u / R) ** 2, 1.4), f = Math.exp(-Math.max(0, s) / L), h = d * w * f * cab; if (h < .003) continue; const r = Math.sin(x * 4.6 + Y * 9.4 + z * 5.3), q = Math.sin(x * 6.7 - Y * 5.1 + z * 4.2); A[i + k] += n.x * h * (1 + r * .16) + q * h * .1 * Math.abs(n.z); A[i + k + 1] += n.y * h + (q * .16 + .07 * Math.abs(n.z)) * h; A[i + k + 2] += n.z * h * (1 + r * .16) + q * h * .1 * Math.abs(n.x); k3 = 1; }
+          const cab = !teto && z > zp && z < zt ? .45 : teto ? .55 : 1, w = Math.pow(1 - (u / R) ** 2, 1.4), f = Math.exp(-Math.max(0, s) / L), h = d * w * f * cab; if (h < .003) continue; const r = Math.sin(x * 4.6 + Y * 9.4 + z * 5.3), q = Math.sin(x * 6.7 - Y * 5.1 + z * 4.2); A[i + k] += n.x * h * (1 + r * .16) + q * h * .1 * Math.abs(n.z); A[i + k + 1] += n.y * h + (q * .16 + .07 * Math.abs(n.z)) * h; A[i + k + 2] += n.z * h * (1 + r * .16) + q * h * .1 * Math.abs(n.x); k3 = 1; /* a gaiola da cabine segura: coluna e teto não invadem o lugar do motorista */ if (z > zp - .45 && z < zt + .1 && Y > .8) { const O = o.original.attributes.position.array; for (const [j, m] of [[0, .1], [1, .13], [2, .1]]) { const a = O[i + k + j]; A[i + k + j] = A[i + k + j] < a - m ? a - m : A[i + k + j] > a + m ? a + m : A[i + k + j]; } } }
         if (k3) { mexeu = true; if (B) { const ux = A[i + 3] - A[i], uy = A[i + 4] - A[i + 1], uz = A[i + 5] - A[i + 2], vx = A[i + 6] - A[i], vy = A[i + 7] - A[i + 1], vz = A[i + 8] - A[i + 2]; let X = uy * vz - uz * vy, Yy = uz * vx - ux * vz, Zz = ux * vy - uy * vx; const l = Math.hypot(X, Yy, Zz) || 1, sg = X * B[i] + Yy * B[i + 1] + Zz * B[i + 2] < 0 ? -1 / l : 1 / l; X *= sg; Yy *= sg; Zz *= sg; for (let k = 0; k < 9; k += 3) { B[i + k] = B[i + k] * .35 + X * .65; B[i + k + 1] = B[i + k + 1] * .35 + Yy * .65; B[i + k + 2] = B[i + k + 2] * .35 + Zz * .65; } } } }
       if (mexeu) { p.needsUpdate = true; if (m) m.needsUpdate = true; } }
 export const inteira = o => { if (o.original) { o.geometry.dispose(); o.geometry = o.original; o.original = null; } };

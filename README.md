@@ -2,7 +2,9 @@
 
 Corrida de rua em 3D pelo Rio de Janeiro, no navegador. Funciona no celular e no computador.
 
-- 7 percursos: Morro, Orla, Linha Amarela, Centro, Lapa, Barra e Rocinha, com ruas reais e dezenas de caminhos alternativos
+- 8 percursos: Morro, Orla, Linha Amarela, Centro, Lapa, Barra, Rocinha e Floresta da Tijuca, com ruas reais e dezenas de caminhos alternativos
+- Carreira: 12 corridas, prêmio, conserto, oficina, garagem e rivais que lembram das batidas
+- Quatro câmeras, uma delas de dentro do carro, e replay no fim da corrida
 - Com amigos: cada um no seu carro, por si ou em equipe
 - Peso, freio que trava e aderência diferente em cada piso e na chuva
 - 7 carros, peças que caem, drift, nitro, trânsito e briga entre os carros: empurrar, fechar a porta, soltar óleo
@@ -21,8 +23,7 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 - Os aparelhos conversam direto entre si (WebRTC, biblioteca PeerJS). O servidor público do PeerJS só apresenta um ao outro.
 - Numa conexão direta, os jogadores da mesma sala podem ver o endereço IP uns dos outros. Jogue com quem você conhece.
 - Algumas redes de celular e de empresa bloqueiam conexão direta. Resolver isso exige um servidor de retransmissão (TURN), que ainda não existe aqui.
-- O trânsito é próprio de cada aparelho. Carros, óleo e carga na pista são iguais para todos.
-- Duas pessoas podem dividir o mesmo carro: na sala, toque em "Ir com ele".
+- O trânsito é próprio de cada aparelho. Carros e óleo na pista são iguais para todos.
 - Se o anfitrião sair, a sala acaba.
 
 ## Arquivos
@@ -38,6 +39,10 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/rio.js` | prédios, ruas e morros reais, em dados compactos |
 | `js/orla.js` | Copacabana, Ipanema e Leblon reais, em dados compactos |
 | `js/gavea.js` | São Conrado, Rocinha e Gávea reais, em dados compactos |
+| `js/floresta.js`, `js/mirante.js` | Horto, Vista Chinesa, Mesa do Imperador e Alto da Boa Vista |
+| `js/carreira.js` | dinheiro, peças, garagem e memória dos rivais |
+| `js/cabine.js` | painel, volante e retrovisor vistos de dentro |
+| `js/replay.js` | gravação da corrida e câmeras de beira de pista |
 | `js/horizonte.js` | os morros do Rio no fundo, na posição certa |
 | `js/choques.js` | colisão entre todos os veículos, inclusive acidentados |
 | `js/povo.js` | pedestres que desviam, correm e são atropelados |
