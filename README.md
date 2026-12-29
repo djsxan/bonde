@@ -66,6 +66,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/avbrasil.js` | placas, passarelas, pontos e marcos da Avenida Brasil |
 | `js/eventos.js` | blitz, obra, bloco e dia de jogo fechando faixa ou rua |
 | `js/pecas.js` | peças da oficina que aparecem no carro |
+| `js/tijuca.js` | dados reais da Volta do Maracanã: ruas, relevo e prédios da Prefeitura |
+| `js/maracana.js` | o estádio, o Maracanãzinho, a estação, os trens e o canal |
+| `js/bairros.js` | som de cada bairro e eco nos prédios e no túnel, calculados na hora |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

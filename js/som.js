@@ -10,7 +10,7 @@ export function ligar(ctx) {
   const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ruido = b;
   // eco curto de quadra
   seco = A.createGain(); const dl = A.createDelay(1), fb = A.createGain(), fe = A.createBiquadFilter(); dl.delayTime.value = 60 / BPM * .75; fb.gain.value = .32; fe.type = 'highpass'; fe.frequency.value = 500; seco.connect(filtro); seco.connect(dl); dl.connect(fe); fe.connect(fb); fb.connect(dl); fb.connect(filtro);
-  const lo = (fr, Q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = Q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(mestre); s.start(); return { f, g }; }; der = lo(1500, 3); ronco = new Ronco(A, mestre, b); panc = new Pancadas(A, mestre, b); t0 = prox = A.currentTime + .08; radio.comeca();
+  const lo = (fr, Q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = Q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(mestre); s.start(); return { f, g }; }; der = lo(1500, 3); ronco = new Ronco(A, mestre, b); panc = new Pancadas(A, mestre, b); panc.sai.connect(ronco.rev); for (const e of ronco.bai.eco) panc.sai.connect(e.e); t0 = prox = A.currentTime + .08; radio.comeca();
 }
 export function calar(v) { mudo = v; if (mestre) mestre.gain.value = v ? 0 : .8; if (radio.el && !radio.sai) radio.el.volume = v ? 0 : radio.vol; }
 export const pausar = v => { if (A) v ? A.suspend() : A.resume(); radio.pausa(v); };

@@ -2,13 +2,13 @@
 import { T, Geo } from './geo.js';
 import { P, Z, ZONAS, ponto } from './pista.js';
 const V = T.Vector3;
-export function lotes({ G, add, livre, naTrav, alt, temP, somb, leve, R, zonas }) {
+export function lotes({ G, add, livre, naTrav, alt, temP, somb, leve, R, zonas, pula }) {
   const rr = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0], VD = ['#ffffff', '#e4ecc8', '#cfe0c4'], gs = {}, geo = i => gs[i / 40 | 0] ||= new Geo();
   const pt = (i, l, y) => { const q = ponto(i, l); return new V(q.x, y, q.z); };
   const fundo = (i, s) => { const w = P.w[i] / 2; let d = 0; for (let k = 2; k < 46; k += 2.5) { const q = ponto(i, s * (w + k)); if (!livre(q.x, q.z, 1.2) || temP(q.x, q.z, .8) || naTrav(q.x, q.z, 1.5)) break; d = k; } return d; };
   let pn = 0, qn = 0, on = 0;
   for (const s of [-1, 1]) for (let i = 14; i < P.fim - 14;) {
-    const z = P.zona[i]; if (!zonas.includes(z) || ZONAS[z].mar && s < 0) { i++; continue; }
+    const z = P.zona[i]; if (!zonas.includes(z) || pula?.(i, s) || ZONAS[z].mar && s < 0) { i++; continue; }
     const n = 7 + (R() * 7 | 0); let dep = 99, hi = -1e9, lo = 1e9, m = 0; for (let j = i; j <= i + n && j < P.fim; j += 1) { const d = fundo(j, s); if (P.zona[j] !== z) break; if (d < 5 && m > 2) break; dep = Math.min(dep, d); m = j - i; for (const l of [3, 9, 16]) if (l < d) { const q = ponto(j, s * (P.w[j] / 2 + l)), a = alt(q.x, q.z); hi = Math.max(hi, a); lo = Math.min(lo, a); } if (dep < 3) break; }
     if (dep < 3 || m < 3) { i += Math.max(1, m); continue; }
     const a = i, b = i + m, meio = (a + b) / 2, yr = P.y[a + (m >> 1)] + .12, Y = Math.max(yr, hi + .1); i = b + 1; if (hi - lo > 1.6 || Math.abs(Y - yr) > 1.1) continue; const g = geo(a), W = j => P.w[Math.min(P.n - 1, Math.round(j))] / 2, ry = -P.a[a + (m >> 1)], comp = m * 4;

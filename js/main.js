@@ -27,7 +27,7 @@ await new Promise(r => setTimeout(r, 30));
 const rend = new T.WebGLRenderer({ canvas: $('tela'), antialias: !toque, powerPreference: 'high-performance' }), cena = new T.Scene(), cam = new T.PerspectiveCamera(65, 1, .25, 3200); rend.toneMapping = T.ACESFilmicToneMapping; rend.toneMappingExposure = 1.18; rend.shadowMap.enabled = true; rend.shadowMap.type = T.PCFSoftShadowMap;
 let esc = Math.min(devicePixelRatio || 1, toque ? 1.5 : 1.75); const dpr = devicePixelRatio || 1; let escMax = esc;
 const medir = () => { const w = innerWidth, h = innerHeight; rend.setPixelRatio(esc); rend.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (corrida) corrida.pt.mat.uniforms.esc.value = h * esc * .8; };
-const tempo = s => `${s / 60 | 0}:${(s % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`;
+const tempo = x => { const s = Math.round(x * 10) / 10; return `${(s + .001) / 60 | 0}:${(s % 60).toFixed(1).padStart(4, '0').replace('.', ',')}`; };
 let novos = 0, avT = 0, coT = 0, znT = 0;
 const ui = {
   aviso(t) { $('aviso').textContent = t; $('aviso').classList.add('on'); avT = 1.7; },
