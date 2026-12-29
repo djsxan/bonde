@@ -151,7 +151,7 @@ PISTAS[6].atalhos = GD.ramos.map((r, i) => ({ ...r, larg: i < 2 ? 8 : 9, zona: i
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function carregar(k, extra) {
-  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.kj = []; P.mole = null; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca', 'niteroi'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = null; P.desvios = []; P.evs = []; P.trem = P.estadio = null; P.sinais = []; P.pontos = []; P.casa = new Set();
+  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.kj = []; P.mole = null; P.lotado = null; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca', 'niteroi'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = null; P.desvios = []; P.evs = []; P.trem = P.estadio = null; P.sinais = []; P.pontos = []; P.casa = new Set();
   let a = T.rumo * Math.PI / 180, x = 0, z = 0, dys = [], run = [], r = 0; P.ini = [];
   for (const [L, curva, dy, w, zona, livre, tipo] of T.trechos) {
     const real = RUAS[L], n = real ? real.da.length : Math.round(L / PASSO), pe = []; let soma = 0; P.ini.push(P.n);

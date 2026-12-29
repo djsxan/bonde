@@ -1,5 +1,6 @@
 // CENÁRIO: céu, relevo, vias, vegetação, cidade e letreiros
 import { ruaViva } from './bairro.js';
+import { largos } from './largo.js';
 import { plateia, chegada } from './festa.js';
 import { moto } from './frota.js';
 import { motoParada } from './capricho.js';
@@ -371,6 +372,7 @@ export function criarCenario(cena, leve, envs) {
   if (CEN?.parede) { P.mole = [new Uint8Array(P.t), new Uint8Array(P.t)]; for (let i = 1; i < P.t - 1; i++) { if (!(P.rua[i] > 0) || P.vao[i] || fimRamo(i) || P.livre[i] > 2) continue; const w = P.w[i] / 2, z = P.zona[i]; if (P.ramo[i] < 0 && (i >= P.cfim || morroZ(z))) continue; for (const L of [-1, 1]) { if (P.ramo[i] < 0 && L < 0 && ZN(i).mar && P.orla) continue; const d = CEN.parede(i, L); if (d && d - w < 1.7) continue; P.mole[L < 0 ? 0 : 1][i] = 1; if (aberto(i, L)) continue;
     const q0 = ponto(i, L * (w + 1.15)); let rua = 0; for (let a = -1; a < 2 && !rua; a++) for (let b = -1; b < 2; b++) for (const j of hash.get(((q0.x >> 5) + a) + ',' + ((q0.z >> 5) + b)) || []) if (P.ramo[j] !== P.ramo[i] && Math.hypot(P.x[j] - q0.x, P.z[j] - q0.z) < P.w[j] / 2 + 1.4) { rua = 1; break; } if (rua) continue;
     if (naTrav(q0.x, q0.z, 1)) add('gradil', i, q0.x, q0.y + .1, q0.z, 1.04, 1, 1, -P.a[i] - L * Math.PI / 2); else for (const s of leve ? [0] : [0, .5]) { const q = ponto(i + s, L * (w + 1.15)); add('frade', i, q.x, q.y + .1, q.z, 1, 1, 1); } } } } else P.mole = null;
+  if (CEN?.parede && ['centro', 'lapa', 'orla', 'tijuca', 'niteroi'].includes(P.ct)) largos({ add, bl, somb, livre, naTrav, leve, C: CEN, alt });
   plateia({ add, livre, naTrav, leve }); if (CEN?.parede && ['centro', 'lapa', 'orla', 'tijuca', 'niteroi', 'barra'].includes(P.ct)) ruaViva({ add, bl, somb, naTrav, leve, parede: CEN.parede, lumes });
   let soltas = []; if (P.ct === 'niteroi') praiaIcarai({ add, alt, leve }); if (P.ct === 'barra' || P.ct === 'gavea') oestePovo({ add, livre, alt, leve }); if (P.ct === 'centro' || P.ct === 'lapa') { centroPovo({ add, naTrav, leve }); soltas = comercio({ bl, somb, naTrav, leve, add }); esquinas({ bl, somb, livre, naTrav }); } if (P.ct === 'orla') { praiaPovo({ add, naTrav, leve }); soltas = praia({ bl, somb, naTrav, leve, add, livre, alt, anim, lumes, duros }); esquinas({ bl, somb, livre, naTrav }); }
   /* nenhum trecho de cidade fica sem poste */ for (let b = 0; b < nb; b++) { if ((lampadas[b] || []).length > 2) continue; for (let i = b * BLOCO + 4; i < Math.min(P.n - 6, (b + 1) * BLOCO); i += 9) { const z = P.zona[i]; if ((MATA[z] || 0) > .5 || z === Z.TUNEL || P.vao[i]) continue; const s = (i / 9 | 0) % 2 || P.orla && ZN(i).mar ? 1 : -1, o = ponto(i, s * (P.w[i] / 2 + (RUA(i) ? -.5 : .8))); if (naTrav(o.x, o.z, 1) || !RUA(i) && !livre(o.x, o.z, .3)) continue; add('poste2', i, o.x, P.y[i], o.z, 1, .95, 1, -P.a[i]); } }

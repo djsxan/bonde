@@ -76,6 +76,7 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/narra.js` | narração em texto da corrida |
 | `js/bairro.js` | as ruas paralelas de perto: toldo, boteco, hortifrúti, moto e gente |
 | `js/vivo.js` | reflexo da rua de verdade na lataria e no vidro, na qualidade máxima |
+| `js/largo.js` | Canteiros, cafés, bancas, pracinhas e estacionamentos entre a calçada e o prédio |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |
