@@ -1,11 +1,11 @@
 // FROTA: o que roda nas ruas além dos corredores. Ônibus, caminhões e motos, desenhos e pinturas nossos.
 import { T, Geo } from './geo.js';
 import { malha, torno, montarRoda, Dec } from './lataria.js';
-import { tubo, poe, tronco, braco } from './gente.js';
+import { tubo, poe, tronco, braco, cabeca } from './gente.js';
 const V = T.Vector3, preto = '#171615', vidro = '#11181b', cromo = '#c9c6bd';
 // casco com cantos arredondados: P = perfil [x, y, quanto a frente avança], Z = cortes no comprimento
-function casco(g, { P, Z, fd, fn, inc = () => 0, td, tn, lado, frente, tras, fundo = () => 0, Q = [0, .3, .6, .8, .92, .98, 1] }) {
-  const pega = () => g, G = Z.map(z => P.map(([x, y]) => new V(x, Math.max(y, fundo(z)), z)));
+function casco(g, { gv = g, P, Z, fd, fn, inc = () => 0, td, tn, lado, frente, tras, fundo = () => 0, Q = [0, .3, .6, .8, .92, .98, 1] }) {
+  const pega = q => q ? gv : g, G = Z.map(z => P.map(([x, y]) => new V(x, Math.max(y, fundo(z)), z)));
   malha(pega, G, p => new V(p.x + .001, (p.y - 1.6) * .5, 0), (j, k, c, s) => lado(c.y, c.z, s, k));
   for (const [zi, dir, d, n, f] of [[Z[0], -1, fd, fn, frente], [Z.at(-1), 1, td, tn, tras]]) if (f) malha(pega, P.map(([x, y, k]) => Q.map(q => new V(x * q, y, zi + dir * (d * k - (dir < 0 ? inc(y) : 0)) * Math.pow(Math.max(0, 1 - Math.pow(q, n)), 1 / n)))), p => new V(p.x * .4 + .0001, 0, dir), (j, k, c, s) => f((Q[k] + Q[k + 1]) / 2, c.y, s, j));
 }
@@ -15,16 +15,16 @@ function rodas(g, eixos, x, R, dupla) { for (const s of [-1, 1]) eixos.forEach((
 const farol = (g, x, y, z, r) => torno(g, [[-.03, r * 1.1, cromo, 1], [-.04, r, cromo, 1], [.02, r * .5, '#e6e4de', 1], [.025, 0, '#fff0cc', .9, .9]], 12, [x, y, z], 1);
 // ---------- ônibus urbano ----------
 export const PINTURAS = [{ base: '#e9e6dc', faixa: '#1f5f8c', fio: '#e0a42a', dest: 'onibus', num: 'n0' }, { base: '#e6e2d4', faixa: '#2f7a4c', fio: '#c8432a', dest: 'onibus2', num: 'n1' }, { base: '#d9a51f', faixa: '#8f2a22', fio: '#efe9d8', dest: 'onibus3', num: 'n2' }];
-export function montarOnibus(c) {
-  const g = new Geo(), d = new Dec(), E = [-3.35, 3.15], A = .62, R = .5, W = 1.25, z0 = -5.1, z1 = 5.3, port = [[-5.0, -4.12], [-.55, .6]], lu = .85;
+export function montarOnibus(c, dentro) {
+  const g = new Geo(), gv = dentro ? new Geo() : g, vd = dentro ? 1 : 0, d = new Dec(), E = [-3.35, 3.15], A = .62, R = .5, W = 1.25, z0 = -5.1, z1 = 5.3, port = [[-5.0, -4.12], [-.55, .6]], lu = .85;
   const jan = [[-3.98, -2.76], [-2.66, -1.44], [-1.34, -.12], [-.02, 1.2], [1.3, 2.52], [2.62, 3.84], [3.94, 5.0]], janE = [[-4.95, -4.1], ...jan], P = [[1.2, .34, .92], [1.245, .5, 1], [W, .62, 1], [W, .86, 1], [W, .98, 1], [W, 1.08, 1], [W, 1.2, 1], [W, 1.42, 1], [1.245, 1.5, 1], [1.235, 2.12, 1], [1.234, 2.16, 1], [1.225, 2.5, .98], [1.22, 2.58, .97], [1.2, 2.78, .93], [1.13, 2.93, .82], [.95, 3.02, .55], [.6, 3.06, .2], [0, 3.08, 0]];
   const pt = (y, z) => z > 3.5 && y < 2.75 ? c.faixa : y > 1.08 && y < 1.2 ? c.fio : y < 1.08 ? c.faixa : c.base, ex = [...jan, ...janE, ...port].flat(), F = arco(E, A, R, .34);
-  casco(g, { P, Z: cortes(z0, z1, 1.3, E, A, ex.concat(3.5)), fd: .4, fn: 3.6, inc: y => Math.max(0, y - 1.1) * .13, td: .2, tn: 6, fundo: F, lado: (y, z, s) => {
-    if (s > 0) for (const [a, b] of port) if (z > a && z < b) return y < .5 ? [0, preto, .2] : y > 2.55 ? [0, pt(y, z), lu] : [0, vidro, 1.5];
-    for (const [a, b] of s > 0 ? jan : janE) if (z > a && z < b && y > 1.5 && y < 2.5 && !(s > 0 && z > port[1][0] && z < port[1][1])) return y > 2.11 && y < 2.17 ? [0, '#3a3c3d', .5] : [0, vidro, 1.5];
+  casco(g, { gv, P, Z: cortes(z0, z1, 1.3, E, A, ex.concat(3.5)), fd: .4, fn: 3.6, inc: y => Math.max(0, y - 1.1) * .13, td: .2, tn: 6, fundo: F, lado: (y, z, s) => {
+    if (s > 0) for (const [a, b] of port) if (z > a && z < b) return y < .5 ? [0, preto, .2] : y > 2.55 ? [0, pt(y, z), lu] : [vd, vidro, 1.5];
+    for (const [a, b] of s > 0 ? jan : janE) if (z > a && z < b && y > 1.5 && y < 2.5 && !(s > 0 && z > port[1][0] && z < port[1][1])) return y > 2.11 && y < 2.17 ? [0, '#3a3c3d', .5] : [vd, vidro, 1.5];
     if (y > 1.45 && y < 2.55 && z < 3.5) return [0, '#1b1d1e', .5]; return y > 2.99 ? [0, '#cfccc2', .5] : [0, pt(y, z), lu]; },
-    frente: (q, y) => y < .62 ? [0, '#2a2927', .3] : y > 1.15 && y < 2.5 && q < .95 ? [0, vidro, 1.5] : y > 2.5 && y < 2.93 && q < .93 ? [0, '#0f1011', 1] : y > .62 && y < .98 && q > .55 && q < .95 ? [0, '#2f3234', .95] : [0, y < 1.1 ? c.faixa : y > 2.95 ? '#cfccc2' : c.base, lu],
-    tras: (q, y) => y < .62 ? [0, '#2a2927', .3] : y > 1.45 && y < 2.5 && q < .8 ? [0, vidro, 1.5] : y > .62 && y < 1.1 && q < .6 ? [0, '#26282a', .3] : [0, y > 2.95 ? '#cfccc2' : c.faixa, lu] });
+    frente: (q, y) => y < .62 ? [0, '#2a2927', .3] : y > 1.15 && y < 2.5 && q < .95 ? [vd, vidro, 1.5] : y > 2.5 && y < 2.93 && q < .93 ? [0, '#0f1011', 1] : y > .62 && y < .98 && q > .55 && q < .95 ? [0, '#2f3234', .95] : [0, y < 1.1 ? c.faixa : y > 2.95 ? '#cfccc2' : c.base, lu],
+    tras: (q, y) => y < .62 ? [0, '#2a2927', .3] : y > 1.45 && y < 2.5 && q < .8 ? [vd, vidro, 1.5] : y > .62 && y < 1.1 && q < .6 ? [0, '#26282a', .3] : [0, y > 2.95 ? '#cfccc2' : c.faixa, lu] });
   // portas: folhas, borrachas e degraus
   g.lu = .3; for (const [a, b] of port) { const m = (a + b) / 2; for (const z of [a + .02, m, b - .02]) g.box(W + .002, 1.52, z, .03, 2.06, .045, '#2b2d2e'); g.box(W + .002, .52, m, .04, .05, b - a, '#2b2d2e').box(W + .002, 1.3, m, .02, .04, b - a, '#2b2d2e'); g.box(W - .3, .36, m, .5, .04, b - a - .1, '#4a4a46'); }
   // caixas de roda, frisos, para-lama
@@ -42,7 +42,13 @@ export function montarOnibus(c) {
   g.lu = .5; g.box(0, 3.16, .4, 1.7, .24, 2.7, '#dcd9cf', { tx: .88, tz: .92 }).box(0, 3.1, -2.6, .8, .08, .8, '#b9b6ac').box(0, 3.1, 3.4, .8, .08, .8, '#b9b6ac'); g.lu = 0; for (const z of [-.3, 1.1]) g.cil([0, 3.27, z], [0, 3.29, z], .34, .34, 14, '#2a2b2b');
   d.bota(c.dest, [0, 2.71, zf(0) + .135], [-1, 0, 0], [0, 1, .1], 1.7, .32).bota('p' + (c.num[1] | 0), [0, .5, z0 - .43], [-1, 0, 0], [0, 1, 0], .42, .138).bota('p' + (3 + (c.num[1] | 0)), [0, .5, z1 + .245], [1, 0, 0], [0, 1, 0], .42, .138).bota(c.num, [.0, 1.3, z1 + .205], [1, 0, 0], [0, 1, 0], .8, .2).bota('b27', [-(W + .004), 1.32, -4.5], [0, 0, 1], [0, 1, 0], .5, .16);
   for (const s of [-1, 1]) d.bota(c.num, [s * (W + .006), 1.31, 2.3], [0, 0, -s], [0, 1, 0], .8, .2).bota('via', [s * (W + .006), .86, 1.55], [0, 0, -s], [0, 1, 0], 1.7, .3);
-  return { g: g.fim(), d: d.fim() };
+  if (dentro) { // salão: piso, bancos, barras amarelas, motorista e passageiros
+    g.lu = .2; g.box(0, .98, .1, 2.36, .06, 10.2, '#4b4d4e').box(0, 2.62, .1, 2.2, .03, 10, '#b9b8b0').box(.0, 1.5, 5.0, 2.3, 1.0, .1, '#6b6d6c'); for (const s of [-1, 1]) g.box(s * 1.17, 1.22, .1, .03, .5, 10, '#8b8c88');
+    const PE = ['#4a2a1c', '#7a4c34', '#a06f4e', '#c69672'], RO = ['#b8452f', '#d8d2c2', '#2f5a7a', '#c9a13a', '#3f6b52', '#24272b', '#a86a86'], gente = (x, y, z, k) => { let a = g.p.length; tronco(g, { camisa: RO[k * 3 % 7], pele: PE[k * 5 % 4], n: 6 }); poe(g, a, { x, y, z }); a = g.p.length; cabeca(g, { pele: PE[k * 5 % 4], cabelo: '#15100d', corte: k % 3 === 1 ? 'longo' : k % 3 ? 'black' : 'curto', fem: k % 3 === 1 ? 1 : 0, n: 5 }); poe(g, a, { x, y: y + .49, z }); };
+    let k = c.num.charCodeAt(1); for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const z = -3.2 + i * .92; if (s > 0 && z > -.9 && z < 1) continue; g.lu = .3; g.box(s * .76, 1.4, z, .84, .08, .42, '#2f5f8a').box(s * .76, 1.72, z + .22, .84, .62, .06, '#2f5f8a', { rx: -.1 }); k++; if (k * 7 % 5 < 3) gente(s * (k % 2 ? .98 : .55), 1.44, z + .06, k); }
+    g.lu = .6; for (let z = -3.4; z < 4.6; z += 1.6) for (const s of [-1, 1]) g.cil([s * .32, 1.0, z], [s * .32, 2.6, z], .018, .018, 5, '#d8b13a', 0, false); g.cil([-.32, 2.4, -3.6], [-.32, 2.4, 4.6], .016, .016, 5, '#d8b13a', 0, false).cil([.32, 2.4, -3.6], [.32, 2.4, 4.6], .016, .016, 5, '#d8b13a', 0, false); for (let j = 0; j < 3; j++) { const z = -.6 + j * .75; g.lu = .1; for (const q of [-1, 1]) g.box(q * .08, 1.4, z, .13, .82, .15, '#26314a'); gente(0, 1.8, z, k + 2 + j * 2); }
+    g.lu = .2; g.box(-.62, 1.42, -4.35, .5, .1, .46, '#1d1f21').box(-.62, 1.8, -4.1, .5, .7, .08, '#1d1f21'); gente(-.62, 1.46, -4.3, 1 + k); g.box(-.4, 1.35, -5.05, 1.6, .5, .3, '#222425').cil([-.62, 1.66, -4.86], [-.62, 1.7, -4.78], .23, .23, 14, '#141516'); }
+  return { g: g.fim(), d: d.fim(), v: dentro ? gv.fim() : undefined };
 }
 // ---------- caminhão leve: baú ou coletor de lixo ----------
 export function montarCaminhao({ tipo = 'bau', cab = '#2f5574', caixa = '#dcd7ca', txt = 'mudanca' } = {}) {

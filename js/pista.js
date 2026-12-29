@@ -151,7 +151,7 @@ PISTAS[6].atalhos = GD.ramos.map((r, i) => ({ ...r, larg: i < 2 ? 8 : 9, zona: i
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function carregar(k, extra) {
-  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.kj = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca', 'niteroi'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = null; P.desvios = []; P.evs = []; P.trem = P.estadio = null; P.sinais = []; P.pontos = []; P.casa = new Set();
+  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.kj = []; P.mole = null; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca', 'niteroi'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = null; P.desvios = []; P.evs = []; P.trem = P.estadio = null; P.sinais = []; P.pontos = []; P.casa = new Set();
   let a = T.rumo * Math.PI / 180, x = 0, z = 0, dys = [], run = [], r = 0; P.ini = [];
   for (const [L, curva, dy, w, zona, livre, tipo] of T.trechos) {
     const real = RUAS[L], n = real ? real.da.length : Math.round(L / PASSO), pe = []; let soma = 0; P.ini.push(P.n);
@@ -225,3 +225,11 @@ export const naRota = s => { const D = desvioEm(s); return D ? D.r.b0 + (s - D.r
 // quantos metros de rua cabem em um passo de s
 export const estica = s => { const D = desvioEm(s); return D ? (D.r.b1 - D.r.b0 - 1) / (D.r.ate - D.r.de - 4) : 1; };
 export const _ramo = ramo;
+// ESQUINA: o ponto está dentro da rua r, perto de uma das pontas? Conta também o pedaço entre o fim dela e a outra rua, e o canto da calçada
+export function naBoca(px, pz, r) {
+  for (const fim of [0, 1]) { const c = fim ? r.b1 - 1 : r.b0, s = fim ? -1 : 1; if (Math.abs(P.x[c] - px) > 80 || Math.abs(P.z[c] - pz) > 80) continue; let m = 1e9, k = c; for (let j = 0; j < 16; j++) { const i = c + s * j; if (i < r.b0 || i >= r.b1) break; const d = (P.x[i] - px) ** 2 + (P.z[i] - pz) ** 2; if (d < m) { m = d; k = i; } }
+    const a = P.a[k], dx = px - P.x[k], dz = pz - P.z[k], f = (dx * Math.sin(a) - dz * Math.cos(a)) * (fim ? 1 : -1), l = dx * Math.cos(a) + dz * Math.sin(a), n = Math.abs(k - c), W = P.w[k] / 2 + canto(k, l, n); if (Math.abs(l) < W && (k === c ? f < 15 : 1)) return true; }
+  return false;
+}
+// quanto a esquina abre além da calçada: bastante bem na dobra, nada dali a uns 30 metros
+export const canto = (i, lat, n) => (P.mole?.[lat < 0 ? 0 : 1][i] ? 4 : .7) * cl(1 - n / 8, 0, 1);

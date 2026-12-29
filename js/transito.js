@@ -6,8 +6,8 @@ const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 let gl = null, mF, mS;
 export function luzes(o) { // lanternas de freio e setas: quadradinhos que brilham
   gl ||= new T.PlaneGeometry(1, 1); mF ||= new T.MeshBasicMaterial({ color: new T.Color(5, .22, .1), side: T.DoubleSide }); mS ||= new T.MeshBasicMaterial({ color: new T.Color(5, 1.7, .15), side: T.DoubleSide });
-  const b = o.m.children[0].geometry; b.computeBoundingBox(); const { min, max } = b.boundingBox, L = max.z + .02, F = min.z - .02, W = o.moto ? 0 : Math.min(1.15, max.x - .22), y = o.bus ? 1.1 : o.bau ? .95 : o.moto ? .82 : .78, q = (mt, x, z, s) => { const k = new T.Mesh(gl, mt); k.position.set(x, y, z); k.scale.set(s, s * .55, 1); k.visible = false; o.m.add(k); return k; };
-  o.fr = (W ? [-W, W] : [0]).map(x => q(mF, x, L, .3)); o.st = W ? [-1, 1].map(s => [q(mS, s * W, L + .01, .2), q(mS, s * W, F, .2)]) : null; o.meio = (max.z - min.z) / 2;
+  const b = o.m.children[0].geometry; b.computeBoundingBox(); const { min, max } = b.boundingBox, L = max.z + .02, F = min.z - .02, W = o.moto ? 0 : o.m.children[0].userData.luz ? .68 : Math.min(1.15, max.x - .22), y = o.bus ? 1.1 : o.bau ? .95 : o.moto ? .82 : .78, q = (mt, x, z, s) => { const k = new T.Mesh(gl, mt); k.position.set(x, y, z); k.scale.set(s, s * .55, 1); k.visible = false; o.m.add(k); return k; };
+  const lu = o.m.children[0].userData.luz; if (lu) { const k = new T.Mesh(lu[0], mF); k.visible = false; k.renderOrder = 6; o.m.add(k); o.fr = [k]; } else o.fr = (W ? [-W, W] : [0]).map(x => q(mF, x, L, o.moto ? .15 : .28)); o.st = W ? [-1, 1].map(s => [q(mS, s * W, L + .01, .2), q(mS, s * W, F, .2)]) : null; o.meio = (max.z - min.z) / 2;
 }
 const dirL = o => o.lat < 0 ? 1 : -1, H = i => P.w[i] / 2 - P.rua[i];
 // faixas de quem vai em cada mão, na posição lateral
