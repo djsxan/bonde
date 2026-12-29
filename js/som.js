@@ -18,7 +18,8 @@ const env = (n, t, v, d) => { n.gain.setValueAtTime(v, t); n.gain.exponentialRam
 function tom(t, f0, f1, d, v, tipo = 'sine', dst = filtro) { const o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + d * .7); env(g, t, v, d); o.connect(g); g.connect(dst); o.start(t); o.stop(t + d + .02); }
 function chi(t, f, d, v, dst = filtro, tipo = 'bandpass', Q = 1) { const s = A.createBufferSource(), k = A.createBiquadFilter(), g = A.createGain(); s.buffer = ruido; k.type = tipo; k.frequency.value = f; k.Q.value = Q; env(g, t, v, d); s.connect(k); k.connect(g); g.connect(dst); s.start(t, Math.random()); s.stop(t + d + .02); }
 // tipo: lata, muro, onibus, moto, teto, plast, caco, trinca
-export function pancada(tipo, v = 1, lado = 0) { if (!A || A.state !== 'running' || !panc || v < .05) return; panc.toca(tipo, Math.min(1.1, v), lado); if (v > .55 && ['muro', 'onibus', 'lata', 'teto'].includes(tipo)) tom(A.currentTime, tipo === 'onibus' ? 62 : 88, 28, .3, .5 * v, 'sine', mestre); }
+let calado = 0; export const surdo = v => { calado = v; };
+export function pancada(tipo, v = 1, lado = 0) { if (calado || !A || A.state !== 'running' || !panc || v < .05) return; panc.toca(tipo, Math.min(1.1, v), lado); if (v > .55 && ['muro', 'onibus', 'lata', 'teto'].includes(tipo)) tom(A.currentTime, tipo === 'onibus' ? 62 : 88, 28, .3, .5 * v, 'sine', mestre); }
 export function motor(C, dt, cam, on, dentro = false) { if (!A || A.state !== 'running') return; ronco.passo(C, dt, cam, on); panc.passo(C.eu, dentro, on); radio.mistura(C.eu, false, on); const t = A.currentTime, d = C.eu.derrapa || 0; der.g.gain.setTargetAtTime(on ? Math.min(.2, d * .015) : 0, t, .05); der.f.frequency.setTargetAtTime(900 + Math.min(900, d * 60) + Math.random() * 160, t, .05); }
 // ---------- rádio: faixas autorizadas do jogo e arquivos do próprio aparelho (nunca saem dele) ----------
 // quando houver autorização por escrito do artista: { artista, faixa, url }
@@ -41,6 +42,7 @@ export const radio = { l: [], i: 0, el: null, on: true, vol: .55, aviso: null,
   prox() { if (!this.l.length) return this.aviso?.('Rádio vazia. Escolha as músicas em Ajuda e opções'); efeito('radio'); this.i = (this.i + 1) % this.l.length; this.on = true; this.toca(); }, liga() { if (!this.l.length) return this.prox(); this.on = !this.on; efeito('radio'); if (this.on) this.toca(); else { this.el?.pause(); const b = this.buf; this.buf = null; b?.stop(); } if (!this.on) this.aviso?.('Rádio desligada'); }, pausa(v) { if (!this.el || !this.l.length || this.dec) return; v ? this.el.pause() : this.on && this.el.play().catch(() => { }); } };
 const cl2 = v => Math.max(-1, Math.min(1, v));
 export function efeito(n, v = 1, lado = 0) {
+  if (calado) return;
   if (!A || A.state !== 'running') return; const t = A.currentTime, d = mestre; v = Math.min(1, v);
   if (n === 'bate') { chi(t, 700, .28, .8 * v, d); tom(t, 140, 40, .22, .7 * v, 'sine', d); tom(t, 820 + Math.random() * 500, 500, .16, .12 * v, 'square', d); }
   
@@ -51,6 +53,7 @@ export function efeito(n, v = 1, lado = 0) {
   // batida forte: o mundo fica abafado por um instante e volta
   if (n === 'zumbe' && abafa) { const f = abafa.frequency; f.cancelScheduledValues(t); f.setValueAtTime(520 + (1 - v) * 1600, t + .05); f.exponentialRampToValueAtTime(20000, t + .9 + v * .9); }
   if (n === 'poca') { chi(t, 900, .34, .75 * v, d, 'lowpass', .6); chi(t + .02, 2600, .26, .4 * v, d, 'bandpass', .7); chi(t, 160, .16, .6 * v, d, 'lowpass'); }
+  if (n === 'porta') { chi(t, 3600, .5, .16 * v, d, 'highpass', .6); chi(t + .1, 900, .3, .1 * v, d, 'bandpass', 2); }
   if (n === 'pisa') { for (let i = 0; i < 4; i++) chi(t + i * .018 + Math.random() * .02, 1700 + Math.random() * 3000, .03, .16 * v, d, 'bandpass', 4); }
   // batucada do bloco: surdo, caixa e tamborim
   if (n === 'surdo') { tom(t, 92, 54, .34, .75 * v, 'sine', d); chi(t, 240, .05, .25 * v, d, 'lowpass'); }

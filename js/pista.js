@@ -8,12 +8,13 @@ import { TRACO_TERESA, MAPA_TERESA } from './teresa.js';
 import { TRACO_AMARELA, MAPA_AMARELA } from './amarela.js';
 import { TRACO_BRASIL, MAPA_BRASIL } from './brasil.js';
 import { TRACO_TIJUCA, MAPA_TIJUCA } from './tijuca.js';
+import { TRACO_NITEROI, MAPA_NITEROI } from './niteroi.js';
 import { TRACO_BARRA, MAPA_BARRA } from './barra.js';
 import { TRACO_GAVEA, MAPA_GAVEA } from './gavea.js';
-TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA; TRACO.amarela = TRACO_AMARELA; TRACO.floresta = TRACO_FLORESTA; TRACO.teresa = TRACO_TERESA; TRACO.penha = TRACO_PENHA; TRACO.brasil = TRACO_BRASIL; TRACO.tijuca = TRACO_TIJUCA;
+TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA; TRACO.amarela = TRACO_AMARELA; TRACO.floresta = TRACO_FLORESTA; TRACO.teresa = TRACO_TERESA; TRACO.penha = TRACO_PENHA; TRACO.brasil = TRACO_BRASIL; TRACO.tijuca = TRACO_TIJUCA; TRACO.niteroi = TRACO_NITEROI;
 export const PASSO = 4; // metros entre amostras
 export const G = 17;
-export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40, MARE: 41, ENCANTADO: 42, HORTO: 43, ALTO: 44, SILV: 45, GROTA: 46, CRUZEIRO: 47, SERRA: 48, PENHA: 49, INHAUMA: 50, TIJUCA: 51, MARACANA: 52 };
+export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40, MARE: 41, ENCANTADO: 42, HORTO: 43, ALTO: 44, SILV: 45, GROTA: 46, CRUZEIRO: 47, SERRA: 48, PENHA: 49, INHAUMA: 50, TIJUCA: 51, MARACANA: 52, NITCENTRO: 53, GRAGOATA: 54, BOAVIAGEM: 55, ICARAI: 56 };
 export const morroZ = z => z === 7 || z === 46 || z === 47;
 // rua = largura da calçada de cada lado (dá para subir nela); sem muro, quem limita são as fachadas
 // piso, muro [cor, cor, altura], t = inclinação do terreno [esquerda, direita], c = cor do chão [esquerda, direita]
@@ -71,6 +72,10 @@ export const ZONAS = [
   { nome: 'Inhaúma', frase: 'Rua reta de subúrbio: muro baixo, portão de ferro e criança jogando bola.', piso: 'rua', muro: ['#b9a88f', '#a89880', .5], t: [.005, .005], c: ['#6d6a5a', '#6f675a'], rua: 2 },
   { nome: 'Tijuca', frase: 'Quem mora aqui não diz que é da Zona Norte. Diz que é tijucano.', piso: 'avenida', muro: ['#c9c3b4', '#beb8a9', .3], t: [.005, .005], c: ['#7a746a', '#7a746a'], rua: 3 },
   { nome: 'Maracanã', frase: 'Domingo de jogo, a cidade inteira cabe nesta volta.', piso: 'avenida', muro: ['#c9c3b4', '#beb8a9', .3], t: [.005, .005], c: ['#6f7450', '#6f7450'], rua: 2.6 },
+  { nome: 'Centro de Niterói', frase: 'Barca, camelô e terminal. Metade do Rio trabalha do outro lado da baía.', piso: 'avenida', muro: ['#c9c3b4', '#beb8a9', .3], t: [.005, .005], c: ['#7a746a', '#7a746a'], rua: 3 },
+  { nome: 'São Domingos e Gragoatá', frase: 'Sobrado, universidade e um forte olhando a baía.', piso: 'rua', muro: ['#c9c3b4', '#beb8a9', .3], t: [.005, .005], c: ['#6d6a62', '#6d6a62'], rua: 2.4 },
+  { nome: 'Boa Viagem', frase: 'A melhor vista do Rio fica em Niterói.', piso: 'avenida', muro: ['#c9c3b4', '#beb8a9', .5], t: [.005, .005], c: ['#4d6334', '#6d6a5a'], rua: 2.4 },
+  { nome: 'Icaraí', frase: 'Calçadão cheio, prédio colado e o Rio inteiro no horizonte.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [.005, .005], c: ['#6d6a62', '#d9c294'], rua: 3.5 },
 ];
 const LP = TRACO.lapa.da, parte = (n, a, b) => { RUAS['lapa_' + n] = { da: LP.slice(a, b), dy: [] }; return ['lapa_' + n, 0, 0]; }; RUAS.largo = { da: TRACO.largo.da, dy: TRACO.largo.da.map((_, i, a) => i > a.length - 88 ? 24 * Math.min(1, (i - a.length + 88) / 14) : 0) };
 // Orla em tamanho real: plana até o fim do Leblon, depois a Niemeyer sobe pelo costão
@@ -83,6 +88,7 @@ const FD = TRACO_FLORESTA, parteF = (n, a, b, ...r) => { RUAS['flo_' + n] = { da
 const SD = TRACO_TERESA, parteT = (n, a, b, ...r) => { RUAS['ter_' + n] = { da: SD.da.slice(a, b), dy: SD.dy.slice(a, b) }; return ['ter_' + n, 0, 0, ...r]; };
 const MD = TRACO_PENHA, parteM = (n, a, b, ...r) => { b = Math.min(b, MD.da.length); RUAS['pen_' + n] = { da: MD.da.slice(a, b), dy: MD.dy.slice(a, b) }; return ['pen_' + n, 0, 0, ...r]; };
 const JD = TRACO_TIJUCA, JK = JD.marco, parteJ = (n, a, b, ...r) => { b = Math.min(b, JD.da.length); RUAS['tij_' + n] = { da: JD.da.slice(a, b), dy: JD.dy.slice(a, b) }; return ['tij_' + n, 0, 0, ...r]; };
+const ND = TRACO_NITEROI, NK = ND.marco, parteN = (n, a, b, ...r) => { b = Math.min(b, ND.da.length); RUAS['nit_' + n] = { da: ND.da.slice(a, b), dy: ND.dy.slice(a, b) }; return ['nit_' + n, 0, 0, ...r]; };
 const reais = n => TRACO[n].ramos.map(r => ({ ...r, abre: 1, larg: 9.5, piso: 'rua', porta: 'aberta' }));
 // trecho = [comprimento, curva em graus (+ direita), desnível, largura, zona, altura livre embaixo, tipo]
 // ou [nome em ruas.js, , , largura, zona, altura livre]: rua real, com o desenho e a subida de verdade
@@ -118,6 +124,8 @@ export const PISTAS = [
     trechos: parteA([[0, 15], [XD.ju[0], 41], [XD.ju[3], 16], [XD.da.length - 46, 16]], XD, 'bra_', 7.4), atalhos: [] },
   { id: 'tijuca', nome: 'Volta do Maracanã', titulo: ['Volta do', 'Maracanã'], sub: 'São Francisco Xavier, Conde de Bonfim, Saens Peña, Uruguai, Avenida Maracanã, Estádio', rumo: JD.rumo * 180 / Math.PI, y: JD.y, mar: 0, hora: [.25, .92], cidade: 'tijuca', mapa: MAPA_TIJUCA,
     trechos: [parteJ('sfx', 0, JK.largo, 16.5, 51, 0, ''), parteJ('conde', JK.largo, JK.uruguai - 12, 19, 51, 0, ''), parteJ('uru', JK.uruguai - 12, JK.canal, 16, 51, 0, ''), parteJ('mara', JK.canal, JK.rabelo, 17.5, 51, 0, ''), parteJ('rabelo', JK.rabelo, JK.pele, 16.5, 52, 0, ''), parteJ('pele', JK.pele, JK.volta - 14, 20, 52, 0, ''), parteJ('volta', JK.volta - 14, JD.da.length - 34, 17, 52, 0, ''), parteJ('fim', JD.da.length - 34, JD.da.length, 18, 52, 0, 'fim')], atalhos: [] },
+  { id: 'niteroi', nome: 'Travessia de Niterói', titulo: ['Travessia', 'de Niterói'], sub: 'Ponte, Feliciano Sodré, Praça Arariboia, Gragoatá, Boa Viagem, Ingá, Icaraí', rumo: ND.rumo * 180 / Math.PI, y: ND.y, mar: 0, hora: [.06, .66], cidade: 'niteroi', dup: ND.alto + 6, mapa: MAPA_NITEROI,
+    trechos: [parteN('ponte', 0, NK.praca, 18.5, 23, 0, ''), parteN('alca', NK.praca, NK.sodre - 10, 14.5, 23, 0, ''), parteN('sodre', NK.sodre - 10, NK.riob, 19, 53, 0, ''), parteN('riob', NK.riob, NK.sdom, 20, 53, 0, ''), parteN('sdom', NK.sdom, NK.grag + 95, 15.5, 54, 0, ''), parteN('bv', NK.grag + 95, NK.icarai - 14, 16, 55, 0, ''), parteN('ica', NK.icarai - 14, ND.da.length - 34, 20, 56, 0, ''), parteN('fim', ND.da.length - 34, ND.da.length, 20, 56, 0, 'fim')], atalhos: [] },
 ];
 // de/ate em amostras da pista principal
 PISTAS[0].atalhos = MD.ramos.map((r, i) => ({ ...r, zona: [Z.GROTA, Z.GROTA, Z.INHAUMA, Z.INHAUMA, Z.CRUZEIRO, Z.PENHA][i], porta: 'aberta' }));
@@ -130,6 +138,7 @@ PISTAS[1].atalhos = [...TRACO_ORLA.ramos.map((r, i) => ({ ...r, abre: 1, larg: 9
 PISTAS[2].atalhos = AD.ramos.map((r, i) => ({ ...r, porta: ['terra', 'laje'].includes(r.piso) ? 'mata' : 'aberta' }));
 PISTAS[9].atalhos = XD.ramos.map(r => ({ ...r, porta: ['terra', 'laje'].includes(r.piso) ? 'mata' : 'aberta' }));
 PISTAS[10].atalhos = JD.ramos.map(r => ({ ...r, abre: 1, larg: 10, zona: Z.TIJUCA, piso: 'rua', porta: 'aberta' }));
+PISTAS[11].atalhos = ND.ramos.map((r, i) => ({ ...r, abre: 1, larg: [10, 9, 10][i], zona: [Z.NITCENTRO, Z.GRAGOATA, Z.ICARAI][i], piso: 'rua', porta: 'aberta' }));
 PISTAS[3].atalhos = [...reais('centro'),
   { de: 970, ate: 1046, lado: -1, abre: 1.05, onda: 12, nome: 'Obra do Metrô', piso: 'laje', porta: 'tabua', sobe: 3, livre: 5, salto: 12 },
   { de: 1105, ate: 1173, lado: -1, abre: 1.05, onda: 12, larg: 10, nome: 'Pista do Aterro', piso: 'asfalto', porta: 'aberta' },
@@ -142,7 +151,7 @@ PISTAS[6].atalhos = GD.ramos.map((r, i) => ({ ...r, larg: i < 2 ? 8 : 9, zona: i
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function carregar(k, extra) {
-  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = P.desvio = null; P.evs = []; P.trem = P.estadio = null; P.casa = new Set();
+  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca', 'niteroi'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = P.desvio = null; P.evs = []; P.trem = P.estadio = null; P.sinais = []; P.pontos = []; P.casa = new Set();
   let a = T.rumo * Math.PI / 180, x = 0, z = 0, dys = [], run = [], r = 0; P.ini = [];
   for (const [L, curva, dy, w, zona, livre, tipo] of T.trechos) {
     const real = RUAS[L], n = real ? real.da.length : Math.round(L / PASSO), pe = []; let soma = 0; P.ini.push(P.n);
@@ -152,7 +161,7 @@ export function carregar(k, extra) {
   }
   const n = P.n, suav = (v, m, reps) => { for (let q = 0; q < reps; q++) { const o = v.slice(); for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let j = Math.max(0, i - m); j <= Math.min(n - 1, i + m); j++) if (run[j] === run[i]) { s += o[j]; c++; } v[i] = s / c; } } };
   P.ct = T.cidade || ''; P.cfim = 0; P.i0 = 0; if (T.centro) { P.i0 = P.zona.indexOf(Z.PORTO); P.org = { x: P.x[P.i0] - CENTRO.x, z: P.z[P.i0] - CENTRO.z }; P.cfim = P.n; } else if (P.ct) { P.org = { x: P.x[0] - TRACO[P.ct].x, z: P.z[0] - TRACO[P.ct].z }; P.cfim = P.ct === 'orla' ? OF : P.n; }
-  suav(dys, 8, 3); suav(P.w, 5, 1); if (T.pedagio) for (let i = T.pedagio - 60; i < T.pedagio + 60; i++) { /* a praça do pedágio abre e fecha aos poucos */ const u = cl((60 - Math.abs(i - T.pedagio)) / 42, 0, 1); P.w[i] += 12 * u * u * (3 - 2 * u); } suav(P.livre, 5, 1); let y = T.y; for (let i = 0; i < n; i++) { P.y.push(y); y += dys[i]; }
+  suav(dys, 8, 3); suav(P.w, 5, 1); if (T.pedagio) for (let i = T.pedagio - 60; i < T.pedagio + 60; i++) { /* a praça do pedágio abre e fecha aos poucos */ const u = cl((60 - Math.abs(i - T.pedagio)) / 42, 0, 1); P.w[i] += 12 * u * u * (3 - 2 * u); } suav(P.livre, 5, 1); let y = T.y; for (let i = 0; i < n; i++) { P.y.push(y); y += dys[i]; } const EL = TRACO[P.ct]?.alto; if (EL) for (let i = 0; i < EL + 30; i++) { /* na ponte, a altura livre é a do tabuleiro até o fundo da baía */ const u = cl((EL + 8 - i) / 46, 0, 1), v = P.y[i] - 3.1 + 8.6 * cl((EL - 52 - i) / 14, 0, 1); P.livre[i] = Math.max(0, v * Math.min(1, u * 1.6)); if (P.livre[i] > 2.5) P.rua[i] = 0; }
   P.b = P.k.map((k, i) => P.rua[i] ? cl(k * 2, -.05, .05) : cl(k * 11, -.15, .15)); P.esq = []; T.trechos.forEach((t, j) => { if (t[6] === 'esq') P.esq.push({ i: P.ini[j], f: (P.ini[j + 1] || n) - 1, d: Math.sign(t[1]) }); }); for (let q = 0; q < 2; q++) { const o = P.rua.slice(); for (let i = 1; i < n - 1; i++) if (o[i] && !(o[i - 1] && o[i + 1])) P.rua[i] = 0; } suav(P.b, 4, 2); if (P.ct) for (let i = P.i0; i < P.cfim; i++) P.b[i] *= .25; P.t = n;
   inclinar(0, n);
   for (const at of extra || T.atalhos) ramo(at);

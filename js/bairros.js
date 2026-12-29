@@ -25,7 +25,7 @@ const B = {
   estadio: { gente: .5, rua: .26, ac: { apito: 1, corneta: 4, grito: 3, buzina: 2, freio: 1 } },
   tunel: { gente: 0, rua: .3, ac: { buzina: 2 } },
 };
-const DE = Object.fromEntries([['centro', 'RIOBRANCO MARCO CASTELO CINE CHILE SAARA SAL'], ['boemia', 'LAPA ARCOS LAVRADIO'], ['orla', 'COPA IPANEMA LEBLON COPAIN IPAIN SCONRADO CONRADO BEIRAMAR'], ['costa', 'NIEMEYER JOA PONTE JOATINGA'], ['barra', 'BARRA RECREIO BARRINHA'], ['mata', 'FLORESTA CASCATA VISTA CONDO ALTO SILV SERRA HORTO'], ['ladeira', 'SANTA GAVEA'], ['morro', 'ROCINHA PRAZERES GROTA CRUZEIRO'], ['subur', 'RAMOS PENHA INHAUMA ENCANTADO'], ['via', 'VERMELHA BRASIL AMARELA JACARE MARE'], ['porto', 'PORTO MAUA'], ['tijuca', 'TIJUCA'], ['estadio', 'MARACANA'], ['tunel', 'TUNEL']].flatMap(([b, l]) => l.split(' ').map(z => [Z[z], b])));
+const DE = Object.fromEntries([['centro', 'RIOBRANCO MARCO CASTELO CINE CHILE SAARA SAL NITCENTRO'], ['boemia', 'LAPA ARCOS LAVRADIO'], ['orla', 'COPA IPANEMA LEBLON COPAIN IPAIN SCONRADO CONRADO BEIRAMAR ICARAI'], ['costa', 'NIEMEYER JOA PONTE JOATINGA BOAVIAGEM'], ['barra', 'BARRA RECREIO BARRINHA'], ['mata', 'FLORESTA CASCATA VISTA CONDO ALTO SILV SERRA HORTO'], ['ladeira', 'SANTA GAVEA'], ['morro', 'ROCINHA PRAZERES GROTA CRUZEIRO'], ['subur', 'RAMOS PENHA INHAUMA ENCANTADO'], ['via', 'VERMELHA BRASIL AMARELA JACARE MARE'], ['porto', 'PORTO MAUA'], ['tijuca', 'TIJUCA GRAGOATA'], ['estadio', 'MARACANA'], ['tunel', 'TUNEL']].flatMap(([b, l]) => l.split(' ').map(z => [Z[z], b])));
 export const bairroDe = z => DE[z] || 'subur';
 // ---------- vozes ----------
 // uma boca: pulso da garganta passando por três ressonâncias. Muitas bocas juntas viram conversa de calçada ou coro

@@ -6,7 +6,7 @@ const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 export const reais = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 // pista, dificuldade, ritmo dos rivais, prêmio do primeiro, chuva, hora, modo. Etapa nova entra sempre no fim, para não mexer em carreira salva
 export const ETAPAS = [[4, 0, .76, 1500], [3, 0, .79, 1900], [6, 0, .82, 2400], [1, 1, .85, 3000], [0, 1, .88, 3600], [7, 1, .9, 4400, 0, 1], [3, 1, .93, 5000, 1, 4], [5, 1, .96, 6200, 0, 2], [2, 2, .99, 7400], [6, 2, 1.02, 8600, 1], [1, 2, 1.05, 10000, 0, 4], [7, 2, 1.08, 14000, 1, 4], [8, 2, 1.1, 18000],
-  [9, 2, 1.03, 19000], [4, 2, 1.05, 15000, 0, 4, 'elimina'], [8, 2, 1.07, 16000, 0, 0, 'duelo'], [2, 2, 1.04, 21000, 1, 4], [0, 2, 1.07, 18000, 0, 0, 'elimina'], [1, 2, 1.07, 19000, 0, 1, 'duelo'], [5, 2, 1.07, 23000, 1], [3, 2, 1.08, 21000, 0, 4, 'elimina'], [7, 2, 1.1, 22000, 1, 0, 'duelo'], [6, 2, 1.1, 26000, 0, 4], [10, 2, 1.08, 28000, 0, 0], [9, 2, 1.06, 60000, 0, 4, 'final']].map(([pista, nivel, hab, premio, chuva, hora, modo]) => ({ modo: modo || 'corrida', pista, nivel, hab, premio, chuva: !!chuva, hora: hora | 0 }));
+  [9, 2, 1.03, 19000], [4, 2, 1.05, 15000, 0, 4, 'elimina'], [8, 2, 1.07, 16000, 0, 0, 'duelo'], [2, 2, 1.04, 21000, 1, 4], [0, 2, 1.07, 18000, 0, 0, 'elimina'], [1, 2, 1.07, 19000, 0, 1, 'duelo'], [5, 2, 1.07, 23000, 1], [3, 2, 1.08, 21000, 0, 4, 'elimina'], [7, 2, 1.1, 22000, 1, 0, 'duelo'], [6, 2, 1.1, 26000, 0, 4], [10, 2, 1.08, 28000, 0, 0], [11, 2, 1.07, 32000, 0, 0], [9, 2, 1.06, 60000, 0, 4, 'final']].map(([pista, nivel, hab, premio, chuva, hora, modo]) => ({ modo: modo || 'corrida', pista, nivel, hab, premio, chuva: !!chuva, hora: hora | 0 }));
 export const TIPO = { corrida: '', elimina: 'Eliminação. ', duelo: 'Duelo, só a vitória vale. ', final: 'Final, só a vitória vale. ' }, precisa = i => ['duelo', 'final'].includes(ETAPAS[i].modo) ? 1 : 3;
 // capítulos da lista de corridas
 export const CAPS = [[0, 'Primeiras corridas'], [4, 'A cidade inteira'], [8, 'Gente grande'], [13, 'Linha Vermelha em diante'], [20, 'Reta final']];
@@ -19,10 +19,10 @@ export const VISTO = { motor: ['grelha no capô', 'tomada de ar', 'tomada de ar 
 const FATOR = [1, 2.2, 4.4];
 export const PRECOS = { marmita: 0, vovo: 9500, laje: 11000, fujao: 12500, amarelinho: 16000, gato: 24000, rabiola: 28000 };
 export const CORES = [['Vinho', '#9c2119'], ['Branco', '#dcd9d0'], ['Preto', '#17181b'], ['Prata', '#9a9fa3'], ['Azul', '#1d4482'], ['Verde', '#1f5a3c'], ['Amarelo', '#dba512'], ['Laranja', '#c9581a']], PINTAR = 450;
-const NOVO = () => ({ din: 900, carro: 'marmita', tem: { marmita: { up: {} } }, feitas: {}, riv: {}, n: 0, v25: 1, volta: 1, vit: 0, pod: 0, ganho: 0 });
+const NOVO = () => ({ din: 900, carro: 'marmita', tem: { marmita: { up: {} } }, feitas: {}, riv: {}, n: 0, v25: 1, v26: 1, volta: 1, vit: 0, pod: 0, ganho: 0 });
 const vazio = () => ({ raiva: 0, bat: 0, g: 0, p: 0, seq: 0, extra: 0 });
 export class Carreira {
-  constructor(guarda) { this.guarda = guarda; const s = guarda.ler().carreira; this.e = s && s.tem && s.tem[s.carro] && MODELOS.some(m => m.id === s.carro) ? s : NOVO(); for (const [n] of RIVAIS) this.e.riv[n] ||= vazio(); if (!this.e.v25) { this.e.v25 = 1; if (this.e.feitas[23]) { this.e.feitas[24] = this.e.feitas[23]; delete this.e.feitas[23]; } } for (const [k, v] of [['volta', 1], ['vit', 0], ['pod', 0], ['ganho', 0]]) this.e[k] ??= v; this.etapa = this.proxima(); }
+  constructor(guarda) { this.guarda = guarda; const s = guarda.ler().carreira; this.e = s && s.tem && s.tem[s.carro] && MODELOS.some(m => m.id === s.carro) ? s : NOVO(); for (const [n] of RIVAIS) this.e.riv[n] ||= vazio(); if (!this.e.v25) { this.e.v25 = 1; if (this.e.feitas[23]) { this.e.feitas[24] = this.e.feitas[23]; delete this.e.feitas[23]; } } if (!this.e.v26) { this.e.v26 = 1; if (this.e.feitas[24]) { this.e.feitas[25] = this.e.feitas[24]; delete this.e.feitas[24]; } } for (const [k, v] of [['volta', 1], ['vit', 0], ['pod', 0], ['ganho', 0]]) this.e[k] ??= v; this.etapa = this.proxima(); }
   salvar() { this.guarda.por({ carreira: this.e }); }
   zerar() { this.e = NOVO(); for (const [n] of RIVAIS) this.e.riv[n] = vazio(); this.etapa = 0; this.salvar(); }
   aberta(i) { return i === 0 || this.passou(i - 1); }

@@ -69,6 +69,11 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/tijuca.js` | dados reais da Volta do Maracanã: ruas, relevo e prédios da Prefeitura |
 | `js/maracana.js` | o estádio, o Maracanãzinho, a estação, os trens e o canal |
 | `js/bairros.js` | som de cada bairro e eco nos prédios e no túnel, calculados na hora |
+| `js/niteroi.js` | dados reais da Travessia de Niterói: ruas, costa, relevo, lotes e prédios (dados abertos da Prefeitura de Niterói) |
+| `js/baia.js` | a Ponte, navios, barca, o museu, Itapuca e Icaraí |
+| `js/sinais.js` | sinal de trânsito que abre e fecha, faixa e gente atravessando |
+| `js/festa.js` | público na largada e na chegada, paredão e o pódio |
+| `js/narra.js` | narração em texto da corrida |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

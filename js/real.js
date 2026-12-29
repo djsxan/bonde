@@ -81,16 +81,16 @@ else if(osso>1.5){float so=osso<2.5?1.:.12,a=am*(.22+max(0.,am-1.)*2.4)*smoothst
 if(osso<.5||osso>1.5){float t=smoothstep(.86,1.2,b.y),a=-sin(ph)*.075*am*t,c=cos(a),s=sin(a);p.xz=vec2(p.x*c-p.z*s,p.x*s+p.z*c);a=-(.03+max(0.,am-1.)*.3)*am*t;p=gira(p,vec3(0.,.95,0.),a);}
 p.y+=(abs(cos(ph))-.7)*.035*am;}
 `, VAI_V = `
-float hp=0.,vo=1.,fa=0.,ld=0.,an=0.,fz=0.;
+float hp=0.,vo=1.,fa=0.,ld=0.,an=0.,fz=0.,fe=0.;
 #ifdef USE_INSTANCING
-hp=fract(dot(instanceMatrix[3].xz,vec2(.137,.071)));an=step(1.015,length(instanceMatrix[0].xyz));ld=length(instanceMatrix[2].xyz)-1.;
+hp=fract(dot(instanceMatrix[3].xz,vec2(.137,.071)));an=step(1.015,length(instanceMatrix[0].xyz));fe=1.-step(.99,length(instanceMatrix[0].xyz));ld=length(instanceMatrix[2].xyz)-1.;
 #endif
 {float ve=1.05+hp*.4,ro=mod(tempo*ve+hp*32.,32.);vo=ro<16.?1.:-1.;fa=(ro<16.?ro:32.-ro)-8.;fz=tempo*ve*4.7+hp*20.;}
 vec3 pc=position,nc=vec3(0.,1.,0.);`, IDA_V = `
-if(an>.5){pc.xz*=vo;nc.xz*=vo;pc.z-=fa;pc.y+=fa*ld;}else{float s=sin(tempo*(.5+hp*.4)+hp*30.),t=smoothstep(.1,1.,position.y);pc.x+=s*.022*t;pc.z+=cos(tempo*.37+hp*40.)*.012*t;pc.y+=sin(tempo*1.6+hp*9.)*.003*smoothstep(1.,1.25,position.y);}`;
+if(an>.5){pc.xz*=vo;nc.xz*=vo;pc.z-=fa;pc.y+=fa*ld;}else{pc.y+=fe*max(0.,sin(tempo*(6.+hp*2.)+hp*50.))*.11*step(.35,fract(tempo*.13+hp*7.));float s=sin(tempo*(.5+hp*.4)+hp*30.),t=smoothstep(.1,1.,position.y);pc.x+=s*.022*t;pc.z+=cos(tempo*.37+hp*40.)*.012*t;pc.y+=sin(tempo*1.6+hp*9.)*.003*smoothstep(1.,1.25,position.y);}`;
 // num material comum a normal é calculada antes da posição; no de sombra ela nem existe
 const vestir = (v, antes, depois) => { const luz = v.includes('#include <defaultnormal_vertex>'); return luz ? v.replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + antes + '\nnc=objectNormal;' + depois + '\nobjectNormal=nc;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed=pc;') : v.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + antes + depois + '\ntransformed=pc;'); };
-export const andar = m => emenda(m, 'anda', s => { s.uniforms.tempo = tempo; s.vertexShader = CORPO_V + vestir(s.vertexShader, VAI_V, '\ncorpo(pc,nc,position,fz,an*.95,0.,hp);' + IDA_V).replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n{float h2=fract(dot(instanceMatrix[3].xz,vec2(.137,.071)));vColor.rgb=color.rgb*tinta(zona,h2,instanceColor);}\n#endif'); });
+export const andar = m => emenda(m, 'anda', s => { s.uniforms.tempo = tempo; s.vertexShader = CORPO_V + vestir(s.vertexShader, VAI_V, '\ncorpo(pc,nc,position,fz,an*.95,fe*(1.25+.75*sin(tempo*(3.+hp*3.)+hp*40.)),hp);' + IDA_V).replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n{float h2=fract(dot(instanceMatrix[3].xz,vec2(.137,.071)));vColor.rgb=color.rgb*tinta(zona,h2,instanceColor);}\n#endif'); });
 // a mesma pessoa solta da calçada: fase e amplitude da passada vêm da simulação; ab abre os braços
 export const andarAtor = base => { const u = { fase: { value: 0 }, amp: { value: 0 }, ab: { value: 0 }, sem: { value: 0 }, cam: { value: new T.Color() }, tempo }, f = s => { Object.assign(s.uniforms, u); s.vertexShader = 'uniform float fase,amp,ab,sem;uniform vec3 cam;\n' + CORPO_V + vestir(s.vertexShader, 'vec3 pc=position,nc=vec3(0.,1.,0.);', '\ncorpo(pc,nc,position,fase,amp,ab,sem);').replace('#include <color_vertex>', '#include <color_vertex>\n#ifdef USE_COLOR\nvColor.rgb=color.rgb*tinta(zona,sem,cam);\n#endif'); }, m = brilhoDe(base), d = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); emenda(m, 'ator', f); emenda(d, 'atorS', f); return [m, u, d]; };
 export const variante = e => { const h = e[12] * .137 + e[14] * .071; return Math.floor((h - Math.floor(h)) * 7.3) % 3; }, semente = e => { const h = e[12] * .137 + e[14] * .071; return h - Math.floor(h); };
