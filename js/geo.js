@@ -17,17 +17,28 @@ vec2 tx=1./shadowMapSize;float gi=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec
 for(int i=0;i<6;i++){float r=sqrt((float(i)+.5)/6.)*4.5,a=float(i)*2.39996+gi;float z=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+vec2(cos(a),sin(a))*r*tx));if(z<shadowCoord.z){bz+=z;bn+=1.;}}
 if(bn>0.){float pe=clamp((shadowCoord.z-bz/bn)*190.,.9,6.5),s=0.;for(int i=0;i<11;i++){float r=sqrt((float(i)+.5)/11.)*pe,a=float(i)*2.39996+gi;s+=texture2DCompare(shadowMap,shadowCoord.xy+vec2(cos(a),sin(a))*r*tx,shadowCoord.z);}shadow=s/11.;}
 ` + c.slice(b); }
+// SOL EM DUAS MEDIDAS: um mapa nítido perto do carro e outro largo para a cidade em volta. A segunda luz não ilumina, só empresta a sombra
+{ const C = T.ShaderChunk, k = 'lights_fragment_begin', a = 'directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] ) : 1.0;'; if (C[k].includes(a)) C[k] = C[k].replace(a, `
+#if NUM_DIR_LIGHT_SHADOWS > 1 && UNROLLED_LOOP_INDEX == 0
+if(directLight.visible&&receiveShadow){vec3 c0=abs(vDirectionalShadowCoord[0].xyz/vDirectionalShadowCoord[0].w-.5);float dn=smoothstep(.49,.43,max(c0.x,c0.y))*step(c0.z,.5),s0=1.,s1=1.;
+if(dn>0.)s0=getShadow(directionalShadowMap[0],directionalLightShadow.shadowMapSize,directionalLightShadow.shadowIntensity,directionalLightShadow.shadowBias,directionalLightShadow.shadowRadius,vDirectionalShadowCoord[0]);
+if(dn<1.){vec3 c1=abs(vDirectionalShadowCoord[1].xyz/vDirectionalShadowCoord[1].w-.5);if(max(c1.x,c1.y)<.5)s1=mix(1.,getShadow(directionalShadowMap[1],directionalLightShadows[1].shadowMapSize,1.,directionalLightShadows[1].shadowBias,1.,vDirectionalShadowCoord[1]),smoothstep(.5,.4,max(c1.x,c1.y)));}
+directLight.color*=mix(s1,s0,dn);}
+#else
+${a}
+#endif`); }
+export const VIVO = (() => { const c = new T.CubeTexture(Array.from({ length: 6 }, () => { const q = document.createElement('canvas'); q.width = q.height = 2; return q; })); c.needsUpdate = true; return { nada: c, cubo: { value: c }, centro: { value: new T.Vector3() }, on: { value: 0 } }; })();
 // REFLEXO DA RUA: a lataria e o vidro veem fachadas, janelas acesas, asfalto e postes passando, na direção certa da rua
 export const REF = { rua: { value: new T.Vector4(0, -1, 14, 14) }, mais: { value: new T.Vector4(0, 0, 0, 0) } }; // direção x,z e altura à esquerda e à direita; centro lateral, noite, mata, postes
 const REFLETE = q => `#include <lights_fragment_maps>
 #if defined(USE_ENVMAP)&&defined(RE_IndirectSpecular)
-{float qt=${q};if(qt>.02){vec3 rw=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix),wp=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;vec2 dr=rRua.xy,la=vec2(-dr.y,dr.x);float rl=dot(rw.xz,la),rd=dot(rw.xz,dr),ld=rl<0.?-1.:1.,t=11./max(abs(rl),.07),al=dot(wp.xz,dr)+rd*t,y=1.+rw.y*t,H=ld>0.?rRua.w:rRua.z,no=rMais.y,qd=floor(al/15.),h1=fract(sin(qd*12.9+ld*4.1)*4375.5),hb=H*(.55+.9*h1),pd=smoothstep(hb+.8,hb-.8,y)*step(.5,H)*smoothstep(150.,60.,t);
+{float qt=(${q})*(1.-vivoL);if(qt>.02){vec3 rw=inverseTransformDirection(reflect(-geometryViewDir,normal),viewMatrix),wp=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;vec2 dr=rRua.xy,la=vec2(-dr.y,dr.x);float rl=dot(rw.xz,la),rd=dot(rw.xz,dr),ld=rl<0.?-1.:1.,t=11./max(abs(rl),.07),al=dot(wp.xz,dr)+rd*t,y=1.+rw.y*t,H=ld>0.?rRua.w:rRua.z,no=rMais.y,qd=floor(al/15.),h1=fract(sin(qd*12.9+ld*4.1)*4375.5),hb=H*(.55+.9*h1),pd=smoothstep(hb+.8,hb-.8,y)*step(.5,H)*smoothstep(150.,60.,t);
 vec2 jc=vec2(al/3.2,y/3.1),jn=abs(fract(jc)-.5);float jl=smoothstep(.34,.26,jn.x)*smoothstep(.36,.28,jn.y)*smoothstep(90.,30.,t),h2=fract(sin(dot(floor(jc),vec2(12.9,78.2)))*4375.5);
 vec3 dia=mix(vec3(.5,.42,.33),vec3(.3,.33,.33),h1)*(1.-.82*no),cp=mix(dia,dia*.28+step(.62,h2)*vec3(1.6,1.02,.5)*no,jl);cp=mix(cp,mix(vec3(.05,.085,.02),vec3(.12,.15,.04),h2)*(1.-.75*no),rMais.z);
 vec3 ch=vec3(.085,.08,.076)*(1.-.7*no);float bx=smoothstep(.03,-.05,rw.y);vec3 rf=mix(cp,ch,bx);radiance=mix(radiance,rf,max(pd,bx)*.92*min(qt,1.));
 if(rw.y>.04&&no>.05&&rMais.w>.5){vec2 hp=wp.xz+rw.xz*(7.4/rw.y);float a2=(fract(dot(hp,dr)/36.+.5)-.5)*36.,l2=abs(dot(hp,la)-rMais.x)-6.;radiance+=vec3(9.,7.4,5.2)*no*exp(-(a2*a2*.5+l2*l2*.22));}}}
 #endif`;
-export const refletir = (m, q) => { const a = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { a?.call(m, s, r); s.uniforms.rRua = REF.rua; s.uniforms.rMais = REF.mais; s.fragmentShader = 'uniform vec4 rRua,rMais;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', REFLETE(q)); }; m.customProgramCacheKey = () => 'ref' + q; return m; };
+export const refletir = (m, q) => { const a = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { a?.call(m, s, r); s.uniforms.rRua = REF.rua; s.uniforms.rMais = REF.mais; s.uniforms.vivoL = VIVO.on; s.uniforms.vivoT = VIVO.cubo; s.uniforms.vivoC = VIVO.centro; s.fragmentShader = 'uniform vec4 rRua,rMais;uniform float vivoL;uniform samplerCube vivoT;uniform vec3 vivoC;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', REFLETE(q)).replace('#include <opaque_fragment>', `if(vivoL>.5){/* verniz: por cima da tinta, a rua aparece nítida */float qv=clamp(${q},0.,1.);if(qv>.02){vec3 V=normalize(vViewPosition),N=normalize(normal);float nv=clamp(abs(dot(N,V)),0.,1.),fr=.075+.88*pow(1.-nv,4.6);vec3 rv=(vec4(reflect(-V,N),0.)*viewMatrix).xyz,wv=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;rv=rv*24.+wv-vivoC;vec3 cv=min(textureLod(vivoT,rv,.4).rgb,vec3(9.));outgoingLight=outgoingLight*(1.-fr*qv*.8)+cv*fr*qv;}}\n#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'ref' + q; return m; };
 export const MAT = brilho(new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }));
 // vidro de verdade: escurece, reflete o céu e deixa ver o piloto
 export const MATG = new T.MeshStandardMaterial({ color: '#0c1416', transparent: true, opacity: .5, roughness: .04, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide }); refletir(MATG, '1.');
