@@ -8,6 +8,7 @@ import { TRACO_TERESA, MAPA_TERESA } from './teresa.js';
 import { TRACO_AMARELA, MAPA_AMARELA } from './amarela.js';
 import { TRACO_BRASIL, MAPA_BRASIL } from './brasil.js';
 import { TRACO_TIJUCA, MAPA_TIJUCA } from './tijuca.js';
+import { porBaixo, porCima, pelaPraia, lajes } from './rotas.js';
 import { TRACO_NITEROI, MAPA_NITEROI } from './niteroi.js';
 import { TRACO_BARRA, MAPA_BARRA } from './barra.js';
 import { TRACO_GAVEA, MAPA_GAVEA } from './gavea.js';
@@ -148,10 +149,23 @@ PISTAS[5].atalhos = BD.ramos.map(r => ({ ...r, larg: 12, zona: r.de < 600 ? Z.JO
 PISTAS[7].atalhos = FD.ramos.map(r => ({ ...r, salto: r.nome.includes('Jaqueira') ? 0 : r.salto, zona: r.de < FD.horto ? Z.HORTO : Z.FLORESTA, porta: r.piso === 'terra' ? 'mata' : 'aberta' }));
 PISTAS[8].atalhos = SD.ramos.map(r => ({ ...r, zona: r.piso === 'beco' ? Z.SILV : Z.SANTA, porta: 'aberta' }));
 PISTAS[6].atalhos = GD.ramos.map((r, i) => ({ ...r, larg: i < 2 ? 8 : 9, zona: i < 2 ? Z.ROCINHA : Z.GAVEA, piso: i < 2 ? 'beco' : 'rua', porta: 'aberta' }));
+PISTAS[1].atalhos = PISTAS[1].atalhos.filter(r => r.nome !== 'Beco da Vista').concat([
+  pelaPraia(268, 392, -1, 'Galeria da Atlântica'), porBaixo(480, 602, 1, 'Metrô de Copacabana', 'metro', { estacao: [530, 552], nomeE: 'COPACABANA' }), porBaixo(1016, 1102, 1, 'Garagem de Ipanema', 'garagem'), pelaPraia(1562, 1676, -1, 'Boca do Canal do Leblon'), lajes(1944, 2036, 1, 'Lajes do Vidigal', [[1969, -1.4], [1982, -.4], [2002, -1.6]], { alto: 6 })]);
+PISTAS[3].atalhos.push(porCima(480, 640, 1, 'Elevado da Perimetral', { vaos: [[562, 0, 4]] }), porBaixo(818, 950, -1, 'Mergulhão da Praça XV', 'garagem', { tunel: 1 }), porBaixo(1051, 1101, -1, 'Garagem do Castelo', 'garagem', { rampa: 12 }), porBaixo(1361, 1438, -1, 'Metrô da Carioca', 'metro', { estacao: [1386, 1402], nomeE: 'CARIOCA' }));
+PISTAS[0].atalhos.push(lajes(196, 284, 1, 'Lajes da Grota', [[222, -.5], [234, -1.2], [246, -.6]]), porBaixo(498, 594, -1, 'Valão de Inhaúma', 'galeria'), lajes(662, 744, -1, 'Lajes de Inhaúma', [[688, -1], [701, -.6]]), porCima(1190, 1282, -1, 'Passarela da Pedreira'), lajes(1706, 1786, -1, 'Lajes da Vila Cruzeiro', [[1731, -.8], [1744, -1.2]]), porBaixo(1800, 1892, 1, 'Galeria da Penha', 'galeria'));
+PISTAS[2].atalhos.push(porCima(1154, 1246, 1, 'Elevado em Obras'), porBaixo(1000, 1120, 1, 'Garagem do Shopping', 'garagem'), porBaixo(1385, 1500, 1, 'Galeria do Rio Faria', 'galeria'), porCima(1680, 1772, 1, 'Viaduto Sem Fim'), porBaixo(2240, 2370, 1, 'Túnel de Serviço', 'gruta'));
+PISTAS[4].atalhos.push(porBaixo(122, 222, 1, 'Galeria do Rio Carioca', 'galeria'), porBaixo(336, 430, -1, 'Garagem da Tiradentes', 'garagem'), porCima(786, 890, 1, 'Perimetral na Praça Mauá'), porBaixo(1070, 1200, 1, 'Metrô da Uruguaiana', 'metro', { estacao: [1122, 1144] }));
+PISTAS[5].atalhos.push(porBaixo(96, 196, 1, 'Garagem do Shopping', 'garagem'), porBaixo(706, 800, 1, 'Túnel do Joá', 'gruta'), pelaPraia(1800, 1912, -1, 'Boca do Canal do Pepê'), porCima(1930, 2044, 1, 'Viaduto do Pepê', { vaos: [[1996, 0, 3]] }));
+PISTAS[6].atalhos.push(porBaixo(100, 200, 1, 'Valão de São Conrado', 'galeria'), porCima(230, 345, -1, 'Elevado do Pepino', { vaos: [[296, 0, 3]] }), lajes(580, 648, -1, 'Lajes da Rocinha', [[604, -.8], [615, -1]]), lajes(1076, 1140, 1, 'Lajes do Alto', [[1100, -.8], [1112, -.8]]), porBaixo(1258, 1352, 1, 'Garagem da Gávea', 'garagem'));
+PISTAS[7].atalhos.push(porBaixo(98, 190, 1, 'Adutora do Horto', 'galeria'), porBaixo(1070, 1148, -1, 'Túnel da Vista Chinesa', 'gruta'), porCima(1690, 1790, -1, 'Ponte de Concreto'), porBaixo(1836, 1926, -1, 'Adutora do Alto', 'gruta'));
+PISTAS[8].atalhos.push(porBaixo(138, 230, -1, 'Adutora do Silvestre', 'gruta'), lajes(254, 322, -1, 'Lajes dos Prazeres', [[279, -.8], [290, -.8]]), lajes(1066, 1128, 1, 'Lajes do Curvelo', [[1090, -.8]]));
+PISTAS[9].atalhos.push(porCima(396, 488, 1, 'Elevado do Gasômetro'), porBaixo(824, 944, 1, 'Galeria do Cunha', 'galeria'), porCima(960, 1090, 1, 'Viaduto de Manguinhos', { vaos: [[1032, 0, 3]] }), porBaixo(1200, 1340, 1, 'Garagem de Carga', 'garagem'), lajes(1358, 1444, 1, 'Lajes da Maré', [[1384, -.6], [1397, -.8], [1410, -.8]]));
+PISTAS[10].atalhos.push(porBaixo(144, 238, -1, 'Metrô São Francisco Xavier', 'metro', { estacao: [180, 200] }), porBaixo(576, 668, 1, 'Garagem da Saens Peña', 'garagem'), porBaixo(1052, 1144, 1, 'Piscinão da Varnhagen', 'piscinao'), porCima(1950, 2070, 1, 'Viaduto do Maracanã', { vaos: [[2016, 0, 3]] }));
+PISTAS[11].atalhos.push(porBaixo(736, 850, 1, 'Mergulhão de Niterói', 'garagem', { tunel: 1 }), porBaixo(990, 1100, 1, 'Garagem das Barcas', 'garagem'), porCima(1650, 1752, -1, 'Elevado da Boa Viagem'), porBaixo(1762, 1854, 1, 'Túnel do Ingá', 'gruta'), pelaPraia(2284, 2390, 1, 'Galeria de Icaraí'));
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function carregar(k, extra) {
-  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.kj = []; P.mole = null; P.lotado = null; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca', 'niteroi'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = null; P.desvios = []; P.evs = []; P.trem = P.estadio = null; P.sinais = []; P.pontos = []; P.casa = new Set();
+  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.kj = []; P.mole = null; P.lotado = null; P.dy = []; P.lc = []; P.and = []; P.sub = []; P.fundo = 0; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha', 'tijuca', 'niteroi'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = null; P.desvios = []; P.evs = []; P.trem = P.estadio = null; P.sinais = []; P.pontos = []; P.casa = new Set();
   let a = T.rumo * Math.PI / 180, x = 0, z = 0, dys = [], run = [], r = 0; P.ini = [];
   for (const [L, curva, dy, w, zona, livre, tipo] of T.trechos) {
     const real = RUAS[L], n = real ? real.da.length : Math.round(L / PASSO), pe = []; let soma = 0; P.ini.push(P.n);
@@ -177,7 +191,7 @@ function ramo(at) {
   const H = t => { const u = t * t, v = u * t; return [0, 1, 2].map(i => (2 * v - 3 * u + 1) * A[i] + (v - 2 * u + t) * t0[i] + (3 * u - 2 * v) * B[i] + (v - u) * t1[i]); }, nx = Math.cos(Math.atan2(q1.x - q0.x, q0.z - q1.z)), nz = Math.sin(Math.atan2(q1.x - q0.x, q0.z - q1.z)),
     // onda: o caminho serpenteia; sobe: passa por cima (laje, barranco)
     K = t => { const p = H(t), g = Math.sin(Math.PI * t) ** 2, o = onda * g * Math.sin(2 * Math.PI * t); return [p[0] + nx * o, p[1] + sobe * g, p[2] + nz * o]; };
-  const pts = [A]; let ant = A, ac = 0; for (let i = 1; i <= 4000; i++) { const p = K(i / 4000), e = Math.hypot(p[0] - ant[0], p[2] - ant[2]); ac += e; ant = p; if (ac >= PASSO) { pts.push(p); ac -= PASSO; } }
+  if (at.via) return ramoVia(at); const pts = [A]; let ant = A, ac = 0; for (let i = 1; i <= 4000; i++) { const p = K(i / 4000), e = Math.hypot(p[0] - ant[0], p[2] - ant[2]); ac += e; ant = p; if (ac >= PASSO) { pts.push(p); ac -= PASSO; } }
   if (at.pts) { pts.length = 0; const n = at.pts.length; at.pts.forEach(([x, z, y], i) => pts.push([x + P.org.x, y !== undefined ? y : P.y[de] + (P.y[ate] - P.y[de]) * i / (n - 1), z + P.org.z]));
     // a rua de verdade às vezes para uns metros antes da outra: a ponta vai até a beira, para ninguém pular de uma para a outra
     for (const [c, ini] of [[de + 2, 1], [ate - 2, 0]]) { const e = ini ? pts[0] : pts.at(-1); let m = 1e9, j = c; for (let k = Math.max(0, c - 10); k < Math.min(P.n, c + 10); k++) { const d = Math.hypot(P.x[k] - e[0], P.z[k] - e[2]); if (d < m) { m = d; j = k; } } let falta = m - P.w[j] / 2 - .5; if (falta < 2) continue; const n = Math.ceil(falta / PASSO), q = ponto(j, lado * (P.w[j] / 2 - .5)); const novos = []; for (let k = 1; k <= n; k++) { const u = k / n; novos.push([e[0] + (q.x - e[0]) * u, e[1] + (q.y - e[1]) * u, e[2] + (q.z - e[2]) * u]); } ini ? pts.unshift(...novos.reverse()) : pts.push(...novos); } }
@@ -191,6 +205,24 @@ function ramo(at) {
   inclinar(b0, b0 + N); P.ramos.push({ ...at, b0, b1: b0 + N, id }); { /* a dobra da esquina também conta como curva */ const K = P.kj ||= []; for (const [I, c, s] of [[b0 + 3, de + 2, 1], [b0 + N - 4, ate - 2, -1]]) { const k = Math.abs(ang(P.a[I] - P.a[c])) / 26; for (let j = -3; j < 3; j++) K[I + j * s] = k; } }
   // onde o muro abre
   const S = lado < 0 ? 0 : 1; for (const [c, I0] of [[de, b0], [ate, b0 + N - 1]]) for (let i = Math.max(0, c - 14); i < Math.min(P.n, c + 16); i++) { const q = ponto(i, lado * P.w[i] / 2); let m = 1e9, mj = 0; for (let j = Math.max(b0, I0 - 18); j < Math.min(b0 + N, I0 + 18); j++) { const e = Math.hypot(P.x[j] - q.x, P.z[j] - q.z); if (e < m) { m = e; mj = j; } } if (m < P.w[mj] / 2 + .6) P.ab[S][i] = id + 1; }
+}
+// CAMINHO EM ANDARES: segue a rua de verdade, com lado e altura próprios. P.dy = altura em relação a ela; P.sub = 1 rampa aberta, 2 coberto
+function ramoVia(at) {
+  const { de, ate, lado, larg = 8.6, vaos = [], pele } = at, V = at.via, corr = s => vaos.filter(v => s >= v[0]).length, N0 = ate - de, E = [], Y = [], K = [];
+  for (let k = 0; k <= N0; k++) { const s = de + k; let j = 0; while (j < V.length - 2 && V[j + 1][0] <= s) j++; const A = V[j], B = V[j + 1], u = cl((s - A[0]) / Math.max(1e-6, B[0] - A[0]), 0, 1), w = P.w[s], ev = e => Array.isArray(e) ? -w - e[1] : e; E.push(ev(A[1]) + (ev(B[1]) - ev(A[1])) * u); Y.push(A[2] + (B[2] - A[2]) * u); K.push(corr(s)); }
+  const suave = (v, m, reps, corta) => { for (let q = 0; q < reps; q++) { const o = v.slice(); for (let i = 1; i < N0; i++) { let s = 0, c = 0; const h = Math.min(m, i, N0 - i); for (let j = i - h; j <= i + h; j++) if (!corta || K[j] === K[i]) { s += o[j]; c++; } v[i] = s / c; } } };
+  suave(E, 3, 3); suave(Y, 2, 2, 1); const my = []; for (let k = 0; k <= N0; k++) { let s = 0; for (let j = -3; j < 4; j++) s += P.y[cl(de + k + j, 0, P.n - 1)]; my.push(s / 7); }
+  // passo igual ao longo do caminho; o vão conta em amostras a partir do ponto do salto
+  const S = [], pos = s => { const k = cl(s - de, 0, N0 - 1e-4), i = k | 0, f = k - i, q = ponto(s, lado * (P.w[de + i] / 2 + (P.w[Math.min(P.n - 1, de + i + 1)] - P.w[de + i]) / 2 * f + E[i] + (E[i + 1] - E[i]) * f)); return [q.x, q.z]; }; let ant = pos(de), ac = PASSO; for (let s = de; s < ate; s += .02) { const p = pos(s); ac += Math.hypot(p[0] - ant[0], p[1] - ant[1]); ant = p; if (ac >= PASSO) { S.push([s, ...p]); ac -= PASSO; } }
+  const b0 = P.t, N = S.length, id = P.ramos.length, zr = []; for (const v of vaos) { const i = S.findIndex(q => q[0] >= v[0]); zr.push([b0 + i, b0 + i + v[1]]); }
+  const H = { galeria: 4.7, gruta: 4.9, metro: 5.5, garagem: 4.6, piscinao: 5.2 }[pele] || 0;
+  S.forEach(([s, x, z], i) => { const I = b0 + i, k = cl(s - de, 0, N0 - 1e-4), a = k | 0, f = k - a, vz = zr.find(q => I >= q[0] && I < q[1]); let y = K[a] === K[a + 1] ? Y[a] + (Y[a + 1] - Y[a]) * f : Y[K[a] < zr.filter(q => I >= q[0]).length ? a + 1 : a]; const ry = my[a] + (my[a + 1] - my[a]) * f, q = S[Math.min(N - 1, i + 1)], o = S[Math.max(0, i - 1)]; P.x[I] = x; P.z[I] = z; P.y[I] = ry + y - .03; P.dy[I] = y; P.a[I] = i < N - 1 ? Math.atan2(q[1] - x, -(q[2] - z)) : Math.atan2(x - o[1], -(z - o[2])); P.lc[I] = lado * (P.w[s | 0] / 2 + E[a]); P.w[I] = larg + 3 * Math.max(0, 1 - Math.min(i, N - 1 - i) / 5); P.zona[I] = P.zona[s | 0]; P.vao[I] = !!vz; P.livre[I] = y > 1 ? y : 0; P.tipo[I] = at.piso; P.rua[I] = 0; P.ramo[I] = id; P.eq[I] = s; P.b[I] = 0; P.and[I] = 1; P.sub[I] = H && y < -(H + .35) ? 2 : y < -.12 ? 1 : 0; });
+  // na areia a galeria já está fora do chão: dali em diante é céu aberto
+  if (at.praia) for (let i = b0; i < b0 + N; i++) if (P.eq[i] > at.praia - 5) P.sub[i] = P.eq[i] > at.praia + 1 ? 0 : 3;
+  const ref = P.a[b0]; for (let i = b0 + 1; i < b0 + N; i++) P.a[i] = P.a[i - 1] + ang(P.a[i] - P.a[i - 1]); for (let i = b0; i < b0 + N; i++) P.k[i] = ((P.a[Math.min(b0 + N - 1, i + 1)] - P.a[Math.max(b0, i - 1)]) / (2 * PASSO)) || 0;
+  P.t = b0 + N; for (const [v0, v1] of zr) { P.vaos.push({ i0: v0, i1: v1, curto: 1 }); for (let j = 0; j <= 4; j++) P.y[v0 - 1 - j] += .7 * ((4 - j) / 4) ** 2; }
+  inclinar(b0, b0 + N); P.ramos.push({ ...at, b0, b1: b0 + N, id });
+  const lf = Array.isArray(V.at(-1)[1]) ? -lado : lado; for (const [c, I0, L] of [[de, b0, lado], [ate, b0 + N - 1, lf]]) for (let i = Math.max(0, c - 14); i < Math.min(P.n, c + 16); i++) { const q = ponto(i, L * P.w[i] / 2); let m = 1e9, mj = 0; for (let j = Math.max(b0, I0 - 18); j < Math.min(b0 + N, I0 + 18); j++) { if (Math.abs(P.dy[j]) > 1.1) continue; const e = Math.hypot(P.x[j] - q.x, P.z[j] - q.z); if (e < m) { m = e; mj = j; } } if (m < P.w[mj] / 2 + .6) P.ab[L < 0 ? 0 : 1][i] = id + 1; }
 }
 export const limites = i => { const r = P.ramo[i] ?? -1; return r < 0 ? [0, P.n] : [P.ramos[r].b0, P.ramos[r].b1]; };
 export function local(px, pz, dica, o, tras = 5, frente = 24) {
@@ -209,7 +241,7 @@ export function ponto(s, lat = 0, alt = 0) {
 }
 // velocidade máxima para fazer as curvas à frente, já contando a distância de freada
 // PISO: quanto cada superfície segura, e quanto sobra dela com chuva
-const SEGURA = { avenida: 1, rodovia: 1.03, asfalto: 1, rua: .97, mata: .9, beco: .9, laje: .92, trilho: .86, pedra: .8, escada: .8, terra: .66, areia: .55 }, CHUVA = { pedra: .62, trilho: .64, escada: .55, laje: .7, terra: .72, areia: 1.05 };
+const SEGURA = { galeria: .86, metro: .94, garagem: 1, viaduto: 1, avenida: 1, rodovia: 1.03, asfalto: 1, rua: .97, mata: .9, beco: .9, laje: .92, trilho: .86, pedra: .8, escada: .8, terra: .66, areia: .55 }, CHUVA = { pedra: .62, trilho: .64, escada: .55, laje: .7, terra: .72, areia: 1.05 };
 export const pisoEm = i => SEGURA[P.tipo[i]] ? P.tipo[i] : ZONAS[P.zona[i]]?.piso || 'rua';
 export const MU = 15.8; // m/s² em asfalto seco: 0,93 da gravidade do jogo
 export const segura = (i, molhado) => { const p = pisoEm(i); return (SEGURA[p] || .95) * (molhado ? CHUVA[p] || .74 : 1); };
@@ -227,8 +259,8 @@ export const estica = s => { const D = desvioEm(s); return D ? (D.r.b1 - D.r.b0 
 export const _ramo = ramo;
 // ESQUINA: o ponto está dentro da rua r, perto de uma das pontas? Conta também o pedaço entre o fim dela e a outra rua, e o canto da calçada
 export function naBoca(px, pz, r) {
-  for (const fim of [0, 1]) { const c = fim ? r.b1 - 1 : r.b0, s = fim ? -1 : 1; if (Math.abs(P.x[c] - px) > 80 || Math.abs(P.z[c] - pz) > 80) continue; let m = 1e9, k = c; for (let j = 0; j < 16; j++) { const i = c + s * j; if (i < r.b0 || i >= r.b1) break; const d = (P.x[i] - px) ** 2 + (P.z[i] - pz) ** 2; if (d < m) { m = d; k = i; } }
-    const a = P.a[k], dx = px - P.x[k], dz = pz - P.z[k], f = (dx * Math.sin(a) - dz * Math.cos(a)) * (fim ? 1 : -1), l = dx * Math.cos(a) + dz * Math.sin(a), n = Math.abs(k - c), W = P.w[k] / 2 + canto(k, l, n); if (Math.abs(l) < W && (k === c ? f < 15 : 1)) return true; }
+  for (const fim of [0, 1]) { const c = fim ? r.b1 - 1 : r.b0, s = fim ? -1 : 1; if (Math.abs(P.x[c] - px) > 80 || Math.abs(P.z[c] - pz) > 80) continue; let m = 1e9, k = c; for (let j = 0; j < 16; j++) { const i = c + s * j; if (i < r.b0 || i >= r.b1) break; if (P.and[i] && Math.abs(P.dy[i]) > 1.1) continue; const d = (P.x[i] - px) ** 2 + (P.z[i] - pz) ** 2; if (d < m) { m = d; k = i; } }
+    if (m > 1e8) continue; const a = P.a[k], dx = px - P.x[k], dz = pz - P.z[k], f = (dx * Math.sin(a) - dz * Math.cos(a)) * (fim ? 1 : -1), l = dx * Math.cos(a) + dz * Math.sin(a), n = Math.abs(k - c), W = P.w[k] / 2 + canto(k, l, n); if (Math.abs(l) < W && (k === c ? f < 15 : 1)) return true; }
   return false;
 }
 // quanto a esquina abre além da calçada: bastante bem na dobra, nada dali a uns 30 metros
