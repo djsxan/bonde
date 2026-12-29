@@ -1,5 +1,6 @@
 // LATARIA: carroceria por superfícies contínuas (lateral, frente, traseira, cabine), dividida em painéis que soltam.
 // Todos os desenhos são nossos: misturam traços de várias épocas e não copiam nenhum modelo de fábrica.
+import { pecasVis, RODAS, PINCAS } from './pecas.js';
 import { T, Geo, tela, sorteio } from './geo.js';
 import { tubo, poe, cabeca, tronco, braco } from './gente.js';
 const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, S = (a, b, t) => { t = cl((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -99,10 +100,10 @@ export function torno(g, perfil, seg, [cx, cy, cz] = [0, 0, 0], eixoZ = 0) {
   for (let k = 0; k < perfil.length - 1; k++) { const [x0, r0] = perfil[k], [x1, r1, cor, lu = .1, gl = 0] = perfil[k + 1], dx = x1 - x0, dr = r1 - r0, l = Math.hypot(dx, dr) || 1; for (let i = 0; i < seg; i++) { const nn = j => { const a = j / seg * Math.PI * 2, u = Math.cos(a) * dx / l, v = Math.sin(a) * dx / l; return eixoZ ? new V(u, v, -dr / l) : new V(-dr / l, u, v); }, A = nn(i), B = nn(i + 1); face(g, [pt(x0, r0, i), pt(x0, r0, i + 1), pt(x1, r1, i + 1), pt(x1, r1, i)], [A, B, B, A], cor, lu, gl); } } return g;
 }
 // ---------- roda: pneu com ombro, aro fundo, disco de freio e o tipo de calota ----------
-export function montarRoda(tipo, R, aro, seg, cor2, simples, w = .098) {
+export function montarRoda(tipo, R, aro, seg, cor2, simples, w = .098, op = {}) {
   const g = new Geo(), A = R * aro, bor = '#171514', branca = tipo === 'cromo';
   torno(g, [[-w, A], [-w * 1.05, R * .84, bor], [-w * .84, R * .965, bor], [-w * .55, R, bor], [w * .55, R, '#1d1b1a', .02], [w * .84, R * .965, bor], [w * 1.05, R * .86, '#1b1918', .12], ...(branca ? [[w * 1.06, R * .72, '#e4dfd0', .3]] : []), [w * .98, A + .012, bor, .12]], seg);
-  const met = tipo === 'liga' ? '#cfcac0' : tipo === 'aco' ? '#77736c' : '#b9b6af', esc = '#1a1817';
+  const met = op.met ? op.met : tipo === 'liga' ? '#cfcac0' : tipo === 'aco' ? '#77736c' : '#b9b6af', esc = '#1a1817';
   torno(g, [[w * .98, A + .012], [w * 1.02, A, met, .9], [w * .86, A * .955, met, .9], [w * .1, A * .93, tipo === 'liga' ? '#8d8a84' : esc, .5]], seg);
   if (!simples) torno(g, [[w * .1, A * .93], [w * .1, .0, '#0f0e0d', .05]], seg); else torno(g, [[w * .3, A * .95], [w * .3, 0, esc, .1]], seg);
   if (tipo === 'liga') { torno(g, [[w * .16, A * .72], [w * .2, A * .72, '#8f8b85', .8], [w * .2, A * .3, '#a29d95', .85]], seg); g.lu = .5; g.box(w * .3, A * .5, 0, .05, A * .26, .13, '#a8322a'); g.lu = .92; const q = simples ? 5 : 10; for (let i = 0; i < q; i++) { const a = i / q * Math.PI * 2, r = A * .52; g.box(w * .74, Math.cos(a) * r, Math.sin(a) * r, .022, A * .94, simples ? .05 : .026, met, { rx: a, tz: 1.35 }); } torno(g, [[w * .9, A * .2], [w * 1.02, A * .16, met, .9], [w * 1.04, 0, '#c9962c', .9]], 14); }
@@ -110,6 +111,7 @@ export function montarRoda(tipo, R, aro, seg, cor2, simples, w = .098) {
   if (tipo === 'calota') { torno(g, [[w * .88, A * .97], [w * .98, A * .86, '#b7b4ad', .8], [w * .9, A * .8, '#35322f', .3], [w * .86, A * .3, '#2a2825', .3], [w * 1.04, A * .27, '#b7b4ad', .8], [w * 1.1, 0, '#c6c3bc', .85]], seg); g.lu = .8; const q = simples ? 6 : 8; for (let i = 0; i < q; i++) { const a = i / q * 6.283, r = A * .56; g.box(w * .95, Math.cos(a) * r, Math.sin(a) * r, .02, A * .62, A * .2, '#bbb8b1', { rx: a, tz: 1.5 }); } }
   if (tipo === 'disco') { torno(g, [[w * .86, A * .97], [w * 1.0, A * .84, '#b9bdc0', .85], [w * .92, A * .62, '#33373b', .6], [w * .98, A * .2, '#3d4247', .6], [w * 1.02, 0, '#8d9398', .9]], seg); g.lu = .85; const q = simples ? 6 : 9; for (let i = 0; i < q; i++) { const a = i / q * 6.283; g.box(w * .98, Math.cos(a) * A * .56, Math.sin(a) * A * .56, .016, A * .5, A * .11, '#aeb3b7', { rx: a + .35, tz: 1.7 }); } }
   if (tipo === 'cromo') torno(g, [[w * .8, A * .96], [w * .9, A * .8, cor2, .85], [w * .82, A * .64, cor2, .85], [w * 1.0, A * .6, '#e8e5dc', 1], [w * 1.2, A * .42, '#e8e5dc', 1], [w * 1.24, A * .2, '#e8e5dc', 1], [w * 1.32, A * .16, '#d8d4ca', 1], [w * 1.36, 0, '#e8e5dc', 1]], seg);
+  if (op.pinca && !simples) { torno(g, [[w * .2, A * .8], [w * .26, A * .8, '#a5a8aa', .9], [w * .26, A * .3, '#8f9395', .9]], seg); g.lu = .8; g.box(w * .4, A * .5, A * .12, .07, A * .42, .15, op.pinca); }
   g.lu = 0; return g;
 }
 // ---------- carro completo ----------
@@ -201,7 +203,8 @@ export function montarCarro(m, simples) {
     if (!simples) { torno(c, [[-.012, .16], [0, .172, '#141211', .3], [.012, .16, '#141211', .3], [0, .148, '#141211', .3], [-.012, .16, '#141211', .3]], 18, [px, vy, vz], 1); c.lu = .1; c.box(px, vy, vz, .29, .04, .015, '#1b1816').box(px, vy - .06, vz, .04, .16, .015, '#1b1816'); for (const s of [-1, 1]) braco(c, [px + s * .19, yo + .4, z + .03], [px + s * .25, yo + .18, z - .13], [px + s * .15, vy + .03, vz + .05], pe, ca, s, .55); } } } }
   if (!simples && !D.van) { const zm = (zi0 + B.z0) / 2, y = .5; c.lu = .5; c.box(0, y, zm, .42, .3, .5, '#4d4a46').box(0, y + .19, zm, .34, .08, .44, '#8c2a20').cil([-.3, y + .16, zm - .1], [-.3, y + .24, zm - .1], .13, .13, 16, '#23211f').cil([-.18, y + .2, zm - .1], [-.05, y + .2, zm - .05], .035, .035, 8, '#1a1817').box(.42, y + .06, zm + .16, .22, .22, .18, '#1d2a3a').box(.42, y + .18, zm + .16, .2, .02, .16, '#d8d2c4').cil([.3, y + .1, zm - .2], [.12, y + .1, zi0 + .06], .025, .025, 7, '#171514').cil([-.42, y + .02, zm + .2], [-.42, y + .16, zm + .2], .06, .06, 10, '#d9d5c6'); c.lu = .2; c.box(0, y - .03, zi0 + .05, W * 1.1, .34, .05, '#2b2927'); }
   enfeite(m, D, { pega, adesivo, adLado, lado, cinta, topo, larX, pos: FR.pos, posT: TR.pos, cromo, preto, sill, simples, cT, yc, zpil });
-  const r = montarRoda(D.roda, RR, D.aro, simples ? 10 : 26, m.cor2, simples), r2 = m.remendo && !simples ? montarRoda('calota', RR, D.aro, 26, m.cor2) : null;
+  if (m.vis) pecasVis(m, D, { pega, larX, cinta, topo, coroa, sill, zi0, zi1, posF: FR.pos, posT: TR.pos, cT, ARCO, EIXO });
+  const RV = m.vis && RODAS[m.vis.pneu || 0], r = montarRoda(RV?.tipo || D.roda, RR, RV?.tipo ? Math.max(D.aro, .7) : D.aro, simples ? 10 : 26, m.cor2, simples, .098 * (RV?.w || 1), { met: RV?.met, pinca: PINCAS[m.vis?.freio || 0] }), r2 = m.remendo && !simples && !RV ? montarRoda('calota', RR, D.aro, 26, m.cor2) : null;
   return { g, r, r2, dec, luz, RR, xr: W - .055 - (D.saiote ? -.02 : .02), D };
 }
 // ---------- o que dá personalidade a cada um ----------

@@ -52,6 +52,10 @@ export function efeito(n, v = 1, lado = 0) {
   if (n === 'zumbe' && abafa) { const f = abafa.frequency; f.cancelScheduledValues(t); f.setValueAtTime(520 + (1 - v) * 1600, t + .05); f.exponentialRampToValueAtTime(20000, t + .9 + v * .9); }
   if (n === 'poca') { chi(t, 900, .34, .75 * v, d, 'lowpass', .6); chi(t + .02, 2600, .26, .4 * v, d, 'bandpass', .7); chi(t, 160, .16, .6 * v, d, 'lowpass'); }
   if (n === 'pisa') { for (let i = 0; i < 4; i++) chi(t + i * .018 + Math.random() * .02, 1700 + Math.random() * 3000, .03, .16 * v, d, 'bandpass', 4); }
+  // batucada do bloco: surdo, caixa e tamborim
+  if (n === 'surdo') { tom(t, 92, 54, .34, .75 * v, 'sine', d); chi(t, 240, .05, .25 * v, d, 'lowpass'); }
+  if (n === 'caixa') { chi(t, 2300, .05, .2 * v, d, 'bandpass', .8); tom(t, 230, 180, .035, .06 * v, 'triangle', d); }
+  if (n === 'tamborim') { tom(t, 1080, 820, .045, .13 * v, 'triangle', d); chi(t, 3600, .02, .12 * v, d, 'bandpass', 3); }
   if (n === 'latido') for (let i = 0; i < 2 + Math.random() * 2; i++) { const q = t + i * (.2 + Math.random() * .08); tom(q, 620 + Math.random() * 80, 300, .11, .3 * v, 'sawtooth', d); chi(q, 1100, .09, .35 * v, d, 'bandpass', 1.4); }
   if (n === 'trovao') { chi(t, 120, 3.4, 1 * v, d, 'lowpass', .5); chi(t + .12, 300, 1.2, .5 * v, d, 'lowpass', .6); for (let i = 0; i < 4; i++) chi(t + .3 + Math.random() * 1.8, 70 + Math.random() * 70, .9, .7 * v, d, 'lowpass', .8); if (v > .6) chi(t, 1400, .22, .5 * v, d, 'bandpass', .5); }
   if (n === 'lataria') { tom(t, 1500 + Math.random() * 900, 700, .09, .2 * v, 'triangle', d); chi(t, 2400, .05, .5 * v, d, 'bandpass', 2); }

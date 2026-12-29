@@ -62,6 +62,10 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/comercio.js` | lojas do Saara, camelôs, feira do Lavradio e gente no Centro |
 | `js/praia.js` | quiosques, postos, ciclovia e feirinha da orla |
 | `js/noite.js` | letreiros, fachos de farol e água das poças |
+| `js/brasil.js` | Linha Vermelha e Avenida Brasil: traçado e prédios reais |
+| `js/avbrasil.js` | placas, passarelas, pontos e marcos da Avenida Brasil |
+| `js/eventos.js` | blitz, obra, bloco e dia de jogo fechando faixa ou rua |
+| `js/pecas.js` | peças da oficina que aparecem no carro |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

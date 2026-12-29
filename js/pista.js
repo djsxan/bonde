@@ -6,9 +6,10 @@ import { TRACO_FLORESTA, MAPA_FLORESTA } from './floresta.js';
 import { TRACO_PENHA, MAPA_PENHA } from './penha.js';
 import { TRACO_TERESA, MAPA_TERESA } from './teresa.js';
 import { TRACO_AMARELA, MAPA_AMARELA } from './amarela.js';
+import { TRACO_BRASIL, MAPA_BRASIL } from './brasil.js';
 import { TRACO_BARRA, MAPA_BARRA } from './barra.js';
 import { TRACO_GAVEA, MAPA_GAVEA } from './gavea.js';
-TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA; TRACO.amarela = TRACO_AMARELA; TRACO.floresta = TRACO_FLORESTA; TRACO.teresa = TRACO_TERESA; TRACO.penha = TRACO_PENHA;
+TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA; TRACO.amarela = TRACO_AMARELA; TRACO.floresta = TRACO_FLORESTA; TRACO.teresa = TRACO_TERESA; TRACO.penha = TRACO_PENHA; TRACO.brasil = TRACO_BRASIL;
 export const PASSO = 4; // metros entre amostras
 export const G = 17;
 export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40, MARE: 41, ENCANTADO: 42, HORTO: 43, ALTO: 44, SILV: 45, GROTA: 46, CRUZEIRO: 47, SERRA: 48, PENHA: 49, INHAUMA: 50 };
@@ -74,7 +75,7 @@ const OD = TRACO_ORLA.da, OF = TRACO_ORLA.fim, parteO = (n, a, b, ...r) => { b =
 const GD = TRACO_GAVEA, parteG = (n, a, b, ...r) => { b = Math.min(b, GD.da.length); RUAS['gav_' + n] = { da: GD.da.slice(a, b), dy: GD.dy.slice(a, b) }; return ['gav_' + n, 0, 0, ...r]; };
 const BD = TRACO_BARRA, parteB = (n, a, b, ...r) => { b = Math.min(b, BD.da.length); RUAS['bar_' + n] = { da: BD.da.slice(a, b), dy: BD.dy.slice(a, b) }; return ['bar_' + n, 0, 0, ...r]; };
 // a via expressa em pedaços: muda de bairro e, nos viadutos, sobe do chão
-const AD = TRACO_AMARELA, parteA = zs => { const N = AD.da.length, c = [...new Set([...zs.map(z => z[0]), ...AD.livre.flat(), N])].sort((a, b) => a - b), o = []; for (let k = 0; k < c.length - 1; k++) { const [a, b] = [c[k], c[k + 1]], z = zs.filter(q => q[0] <= a).at(-1)[1], l = AD.livre.some(v => a >= v[0] && b <= v[1]) ? 6.6 : 0; RUAS['ama_' + k] = { da: AD.da.slice(a, b), dy: AD.dy.slice(a, b) }; o.push(['ama_' + k, 0, 0, 20, z, l, b === N ? 'fim' : '']); } return o; };
+const XD = TRACO_BRASIL, AD = TRACO_AMARELA, parteA = (zs, AD = TRACO_AMARELA, nm = 'ama_', alto = 6.6) => { const N = AD.da.length, c = [...new Set([...zs.map(z => z[0]), ...AD.livre.flat(), N])].sort((a, b) => a - b), o = []; for (let k = 0; k < c.length - 1; k++) { const [a, b] = [c[k], c[k + 1]], z = zs.filter(q => q[0] <= a).at(-1)[1], l = AD.livre.some(v => a >= v[0] && b <= v[1]) ? alto : 0; RUAS[nm + k] = { da: AD.da.slice(a, b), dy: AD.dy.slice(a, b) }; o.push([nm + k, 0, 0, 20, z, l, b === N ? 'fim' : '']); } return o; };
 const FD = TRACO_FLORESTA, parteF = (n, a, b, ...r) => { RUAS['flo_' + n] = { da: FD.da.slice(a, b), dy: FD.dy.slice(a, b) }; return ['flo_' + n, 0, 0, ...r]; };
 const SD = TRACO_TERESA, parteT = (n, a, b, ...r) => { RUAS['ter_' + n] = { da: SD.da.slice(a, b), dy: SD.dy.slice(a, b) }; return ['ter_' + n, 0, 0, ...r]; };
 const MD = TRACO_PENHA, parteM = (n, a, b, ...r) => { b = Math.min(b, MD.da.length); RUAS['pen_' + n] = { da: MD.da.slice(a, b), dy: MD.dy.slice(a, b) }; return ['pen_' + n, 0, 0, ...r]; };
@@ -109,6 +110,8 @@ export const PISTAS = [
     trechos: [parteF('horto', 0, FD.horto, 14.5, 43, 0, ''), parteF('cast', FD.horto, FD.vista - 70, 12.5, 3, 0, ''), parteF('vista', FD.vista - 70, FD.vista + 60, 13, 5, 0, ''), parteF('mesa', FD.vista + 60, FD.juncao, 12.5, 3, 0, ''), parteF('alto', FD.juncao, FD.da.length - 46, 13, 44, 0, ''), parteF('fim', FD.da.length - 46, FD.da.length, 14, 44, 0, 'fim')], atalhos: [] },
   { id: 'teresa', nome: 'Santa Teresa', titulo: ['Santa', 'Teresa'], sub: 'Silvestre, Largo do França, Guimarães, Curvelo, Joaquim Murtinho, Arcos da Lapa', rumo: SD.rumo * 180 / Math.PI, y: SD.y, mar: 0, hora: [.2, .8], cidade: 'teresa', mapa: MAPA_TERESA,
     trechos: [parteT('silv', 0, SD.franca - 90, 13.5, 45, 0, ''), parteT('alex', SD.franca - 90, SD.lapa - 6, 13.5, 1, 0, ''), parteT('lapa', SD.lapa - 6, SD.da.length - 42, 18, 32, 0, ''), parteT('fim', SD.da.length - 42, SD.da.length, 20, 32, 0, 'fim')], atalhos: [] },
+  { id: 'brasil', nome: 'Linha Vermelha', titulo: ['Vermelha', 'e Brasil'], sub: 'São Cristóvão, Caju, Canal do Cunha, Maré, Manguinhos, Avenida Brasil', rumo: XD.rumo * 180 / Math.PI, y: XD.y, mar: 0, hora: [.3, .95], cidade: 'brasil', mapa: MAPA_BRASIL,
+    trechos: parteA([[0, 15], [XD.ju[0], 41], [XD.ju[3], 16], [XD.da.length - 46, 16]], XD, 'bra_', 7.4), atalhos: [] },
 ];
 // de/ate em amostras da pista principal
 PISTAS[0].atalhos = MD.ramos.map((r, i) => ({ ...r, zona: [Z.GROTA, Z.GROTA, Z.INHAUMA, Z.INHAUMA, Z.CRUZEIRO, Z.PENHA][i], porta: 'aberta' }));
@@ -119,6 +122,7 @@ PISTAS[1].atalhos = [...TRACO_ORLA.ramos.map((r, i) => ({ ...r, abre: 1, larg: 9
 ];
 
 PISTAS[2].atalhos = AD.ramos.map((r, i) => ({ ...r, porta: ['terra', 'laje'].includes(r.piso) ? 'mata' : 'aberta' }));
+PISTAS[9].atalhos = XD.ramos.map(r => ({ ...r, porta: ['terra', 'laje'].includes(r.piso) ? 'mata' : 'aberta' }));
 PISTAS[3].atalhos = [...reais('centro'),
   { de: 970, ate: 1046, lado: -1, abre: 1.05, onda: 12, nome: 'Obra do Metrô', piso: 'laje', porta: 'tabua', sobe: 3, livre: 5, salto: 12 },
   { de: 1105, ate: 1173, lado: -1, abre: 1.05, onda: 12, larg: 10, nome: 'Pista do Aterro', piso: 'asfalto', porta: 'aberta' },
@@ -131,7 +135,7 @@ PISTAS[6].atalhos = GD.ramos.map((r, i) => ({ ...r, larg: i < 2 ? 8 : 9, zona: i
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
 export function carregar(k, extra) {
-  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.rel = ['gavea', 'barra', 'amarela', 'floresta', 'teresa', 'penha'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []];
+  const T = PISTAS[k], V = ['x', 'y', 'z', 'a', 'k', 'b', 'sl', 'w', 'zona', 'vao', 'livre', 'tipo', 'ramo', 'eq', 'rua']; for (const v of V) P[v] = []; P.n = 0; P.vaos = []; P.marcos = []; P.ramos = []; P.pista = T; P.num = k; P.orla = !!T.orla; P.via = ['amarela', 'brasil'].includes(T.cidade); P.rel = ['gavea', 'barra', 'amarela', 'brasil', 'floresta', 'teresa', 'penha'].includes(T.cidade); P.plana = k === 3 || k === 4; P.ab = [[], []]; P.lo = P.hi = P.desvio = null; P.evs = [];
   let a = T.rumo * Math.PI / 180, x = 0, z = 0, dys = [], run = [], r = 0; P.ini = [];
   for (const [L, curva, dy, w, zona, livre, tipo] of T.trechos) {
     const real = RUAS[L], n = real ? real.da.length : Math.round(L / PASSO), pe = []; let soma = 0; P.ini.push(P.n);
