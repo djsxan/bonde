@@ -42,7 +42,7 @@ export const radio = { l: [], i: 0, el: null, on: true, vol: .55, aviso: null,
   prox() { if (!this.l.length) return this.aviso?.('Rádio vazia. Escolha as músicas em Ajuda e opções'); efeito('radio'); this.i = (this.i + 1) % this.l.length; this.on = true; this.toca(); }, liga() { if (!this.l.length) return this.prox(); this.on = !this.on; efeito('radio'); if (this.on) this.toca(); else { this.el?.pause(); const b = this.buf; this.buf = null; b?.stop(); } if (!this.on) this.aviso?.('Rádio desligada'); }, pausa(v) { if (!this.el || !this.l.length || this.dec) return; v ? this.el.pause() : this.on && this.el.play().catch(() => { }); } };
 const cl2 = v => Math.max(-1, Math.min(1, v));
 export function efeito(n, v = 1, lado = 0) {
-  if (calado) return;
+  if (calado || n === 'buzina' || n === 'buzina2') return; // sem buzina no jogo: tocava demais e cansava
   if (!A || A.state !== 'running') return; const t = A.currentTime, d = mestre; v = Math.min(1, v);
   if (n === 'bate') { chi(t, 700, .28, .8 * v, d); tom(t, 140, 40, .22, .7 * v, 'sine', d); tom(t, 820 + Math.random() * 500, 500, .16, .12 * v, 'square', d); }
   

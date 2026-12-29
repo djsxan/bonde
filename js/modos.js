@@ -5,7 +5,7 @@ import { Carro, MODELOS } from './carro.js';
 import { efeito } from './som.js';
 const HZ = 10, cl = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 export const MODOS = ['corrida', 'tempo', 'elimina', 'passeio'], NOMES = ['Corrida', 'Contra o relógio', 'Eliminação', 'Passeio livre'];
-export const chave = k => 'bonde-fantasma-' + k;
+export const chave = k => 'bonde-fantasma-r2-' + k;
 // ---------- fantasma: posição em centímetros, só a diferença de um quadro para o outro ----------
 export class Gravador {
   constructor() { this.q = []; this.ac = 0; }

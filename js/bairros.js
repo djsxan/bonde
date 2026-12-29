@@ -10,20 +10,20 @@ export function distMuro(x, z, dx, dz, max = 44) { const s = P.casa; if (!s?.siz
 // ---------- jeito de cada bairro ----------
 // gente: conversa; ac: o que se ouve de vez em quando e com que peso; rua: ônibus e carro ao longe
 const B = {
-  centro: { gente: .5, rua: .34, ac: { buzina: 3, apito: 1, freio: 3, sino: 1, grito: 2, porta: 2 } },
-  boemia: { gente: .6, rua: .2, ac: { buzina: 1, pandeiro: 3, risada: 3, garrafa: 2, cao: 1 } },
-  orla: { gente: .3, rua: .22, ac: { gaivota: 3, buzina: 1, grito: 2, freio: 1, apito: 1, maritaca: 1 } },
+  centro: { gente: .5, rua: .34, ac: { apito: 1, freio: 3, sino: 1, grito: 2, porta: 2 } },
+  boemia: { gente: .6, rua: .2, ac: { pandeiro: 3, risada: 3, garrafa: 2, cao: 1 } },
+  orla: { gente: .3, rua: .22, ac: { gaivota: 3, grito: 2, freio: 1, apito: 1, maritaca: 1 } },
   costa: { gente: 0, rua: .05, ac: { gaivota: 3, rajada: 3 } },
-  barra: { gente: .1, rua: .24, ac: { buzina: 1, gaivota: 1, freio: 2, quero: 2 } },
+  barra: { gente: .1, rua: .24, ac: { gaivota: 1, freio: 2, quero: 2 } },
   mata: { gente: 0, rua: 0, ac: { passaro: 6, maritaca: 2, macaco: 1, galho: 1 } },
   ladeira: { gente: .16, rua: .06, ac: { cao: 4, passaro: 2, maritaca: 1, galo: 1, porta: 1 } },
   morro: { gente: .4, rua: .1, ac: { cao: 4, galo: 2, baile: 4, mototaxi: 3, risada: 2, grito: 1, porta: 2 } },
-  subur: { gente: .22, rua: .2, ac: { cao: 4, buzina: 1, freio: 2, galo: 1, portao: 2, pandeiro: 1 } },
-  via: { gente: 0, rua: .46, ac: { carreta: 4, freio: 3, buzina: 1, aviao: 2 } },
-  porto: { gente: .1, rua: .2, ac: { navio: 2, gaivota: 3, guindaste: 2, freio: 1 } },
-  tijuca: { gente: .34, rua: .3, ac: { buzina: 2, freio: 4, maritaca: 2, sino: 1, porta: 2, cao: 1 } },
-  estadio: { gente: .5, rua: .26, ac: { apito: 1, corneta: 4, grito: 3, buzina: 2, freio: 1 } },
-  tunel: { gente: 0, rua: .3, ac: { buzina: 2 } },
+  subur: { gente: .22, rua: .2, ac: { cao: 4, freio: 2, galo: 1, portao: 2, pandeiro: 1 } },
+  via: { gente: 0, rua: .46, ac: { freio: 3, aviao: 2 } },
+  porto: { gente: .1, rua: .2, ac: { gaivota: 3, guindaste: 2, freio: 1 } },
+  tijuca: { gente: .34, rua: .3, ac: { freio: 4, maritaca: 2, sino: 1, porta: 2, cao: 1 } },
+  estadio: { gente: .5, rua: .26, ac: { apito: 1, grito: 3, freio: 1 } },
+  tunel: { gente: 0, rua: .3, ac: { freio: 1 } },
 };
 const DE = Object.fromEntries([['centro', 'RIOBRANCO MARCO CASTELO CINE CHILE SAARA SAL NITCENTRO'], ['boemia', 'LAPA ARCOS LAVRADIO'], ['orla', 'COPA IPANEMA LEBLON COPAIN IPAIN SCONRADO CONRADO BEIRAMAR ICARAI'], ['costa', 'NIEMEYER JOA PONTE JOATINGA BOAVIAGEM'], ['barra', 'BARRA RECREIO BARRINHA'], ['mata', 'FLORESTA CASCATA VISTA CONDO ALTO SILV SERRA HORTO'], ['ladeira', 'SANTA GAVEA'], ['morro', 'ROCINHA PRAZERES GROTA CRUZEIRO'], ['subur', 'RAMOS PENHA INHAUMA ENCANTADO'], ['via', 'VERMELHA BRASIL AMARELA JACARE MARE'], ['porto', 'PORTO MAUA'], ['tijuca', 'TIJUCA GRAGOATA'], ['estadio', 'MARACANA'], ['tunel', 'TUNEL']].flatMap(([b, l]) => l.split(' ').map(z => [Z[z], b])));
 export const bairroDe = z => DE[z] || 'subur';
@@ -99,8 +99,6 @@ export class Bairros {
     // o estádio canta em dia de jogo e resmunga nos outros
     const M = P.estadio; if (M && this.coro) { const dx = M[0] - cam.position.x, dz = M[1] - cam.position.z, d = Math.max(0, Math.hypot(dx, dz) - 130), jogo = P.evs?.some(e => e.t === 'jogo') ? 1 : .45, g = jogo * .5 / (1 + (d / 90) ** 2); set(this.coro, g, .4); this.coro.k.frequency.setTargetAtTime(700 + 2200 / (1 + d / 60), t, .3); this.coro.p?.pan.setTargetAtTime(cl(C.ladoDe(M[0], M[1]), -1, 1) * .7, t, .3); } else set(this.coro, 0);
     const T = P.trem; if (T?.on) { const d = Math.hypot(T.x - cam.position.x, T.y - cam.position.y, T.z - cam.position.z), g = 1 / (1 + (d / 26) ** 2), l = C.ladoDe(T.x, T.z); set(this.trilho, g * .7, .15); set(this.chia, g * .035, .15); this.trilho.p?.pan.setTargetAtTime(l * .8, t, .2); this.tr = (this.tr || 0) - dt; if (this.tr < 0 && g > .04) { this.tr = .74; for (const q of [0, .11]) this.sopro(210, .07, .3 * g, l, 'lowpass', 1.4, q); } if (g > .1 && !(this.bz > t)) { this.bz = t + 26; for (const f of [311, 392]) this.bip(f, f, .9, .06 * g + .02, 'sawtooth', l); } } else { set(this.trilho, 0, .3); set(this.chia, 0, .3); }
-    // rua fechada junta fila e buzina
-    if (on && !(this.fz > t) && P.evs?.some(e => !e.r && Math.abs(e.a - c.l.s) < 26)) { this.fz = t + L(1.4, 4); this.faz('buzina'); }
     // vida do bairro
     this.px -= dt; if (this.px < 0 && on) { this.px = L(.9, 3.1) * (this.leve ? 1.5 : 1); const l = Object.entries(b.ac).filter(([n]) => (noite > .6 ? !['maritaca', 'gaivota', 'passaro', 'macaco', 'quero', 'galo', 'portao'].includes(n) : !['garrafa'].includes(n)) && (n !== 'aviao' || !(this.av > t)) && (n !== 'sino' || !(this.si > t))); let r = Math.random() * l.reduce((a, [, p]) => a + p, 0); for (const [n, p] of l) if ((r -= p) < 0) { if (n === 'aviao') this.av = t + 50; if (n === 'sino') this.si = t + 45; this.faz(n); break; } }
   }

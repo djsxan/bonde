@@ -10,7 +10,7 @@ function caixa(o, k, B) { // k: 0 carro da corrida, 1 trânsito, 2 estacionado
   const m = k ? o.m : null, p = k ? (o.cr ? o.cr.p : m.position) : o.p, q = k ? (o.cr ? o.cr.q : m.quaternion) : o.solto3 ? o.q : null; B.o = o; B.k = k; B.x = p.x; B.y = p.y; B.z = p.z;
   if (q) { f.set(0, 0, -1).applyQuaternion(q); let h = Math.hypot(f.x, f.z); if (h < .25) { f.set(0, 1, 0).applyQuaternion(q); h = Math.hypot(f.x, f.z) || 1; } B.s = f.x / h; B.c = -f.z / h; } else { B.s = Math.sin(o.yaw); B.c = Math.cos(o.yaw); }
   const t = k ? tp(o) : 'carro', [w, l, h] = TAM[t]; B.w = k ? w : o.D.W; B.l = l; B.h = h; B.t = t; B.m = k ? MASSA[t] : massa(o);
-  if (!k) { B.vx = o.v.x; B.vz = o.v.z; } else if (o.cr) { B.vx = o.cr.v.x; B.vz = o.cr.v.z; } else if (k === 1) { const a = P.a[cl(o.s | 0, 0, P.n - 1)], u = o.va ?? o.v; B.vx = Math.sin(a) * u; B.vz = -Math.cos(a) * u; } else B.vx = B.vz = 0;
+  if (!k) { B.vx = o.v.x; B.vz = o.v.z; } else if (o.cr) { B.vx = o.cr.v.x; B.vz = o.cr.v.z; } else if (k === 1) { const a = o.an ?? P.a[cl(o.s | 0, 0, P.n - 1)], u = o.va ?? o.v; B.vx = Math.sin(a) * u; B.vz = -Math.cos(a) * u; } else B.vx = B.vz = 0;
   B.solto = !k || !!o.cr; return B;
 }
 const R = {}, pega = (A, B) => { // eixos separadores; devolve a normal de A para B
@@ -37,6 +37,6 @@ function leva(C, Q, nx, nz, d, X, F, x, z, outro, rem) {
   const gira = (F * (nx * Q.c + nz * Q.s) - X * (nx * Q.s - nz * Q.c)) / Q.l; if (d > 3 && !o.moto) { o.torto = 1; C.amassaRua(o.m, x, z, nx, nz, d, Q.w, Q.l); }
   if (o.cr) { const k = o.cr; k.v.x += nx * d; k.v.z += nz * d; if (d > 3) k.v.y += Math.min(3, d * .12); if (k.solto3) { k.solto3.w.y -= gira * d * .7; k.solto3.par = 0; } k.parou = 0; Q.vx = k.v.x; Q.vz = k.v.z; return; }
   if (Q.k === 2) { if (d < .4) return; o.fora = 1; o.cr = new Avulso(o.m, 'carro', new V(nx * d, Math.min(4, d * .1), nz * d), cl(gira * d * .7, -5, 5), 0, Math.max(0, o.s | 0), C.efx); Q.solto = true; Q.vx = nx * d; Q.vz = nz * d; return; }
-  const a = P.a[cl(o.s | 0, 0, P.n - 1)], v = o.va ?? o.v, ao = nx * Math.sin(a) - nz * Math.cos(a), la = nx * Math.cos(a) + nz * Math.sin(a);
+  const a = o.an ?? P.a[cl(o.s | 0, 0, P.n - 1)], v = o.va ?? o.v, ao = nx * Math.sin(a) - nz * Math.cos(a), la = nx * Math.cos(a) + nz * Math.sin(a);
   if (d > (o.moto ? 1.5 : 4.5)) { C.soltarTraf(o, nx * d, nz * d, cl(gira * d * .7, -5, 5), cl(la * Math.max(0, d - 5) * .3, -4, 4)); Q.solto = true; Q.vx = o.cr.v.x; Q.vz = o.cr.v.z; if (o.moto && outro.o === C.eu) C.ui.aviso('Motoboy no chão! Ele levanta xingando'); } else { o.em = cl((o.em || 0) + la * d * .5, -2, 2); o.v2 = cl(v + ao * d, -14, 14) || .01; }
 }
