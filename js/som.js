@@ -56,6 +56,7 @@ export function efeito(n, v = 1, lado = 0) {
     case 'grito': F.tiro('grito', .4 * v, p); break;
     case 'lata': F.tiro('media', .8 * v, p); break;
     case 'vidro': F.tiro('vidro', .45 * v, p); break;
+    case 'tabua': F.tiro('tabua', .9 * v, p); F.tiro('tabua', .5 * v, { ...p, at: .07 }); break;
     case 'peca': F.tiro('metal', .5 * v, p); break;
     case 'pouso': F.tiro('leve', .8 * v, { ...p, vel: .72, lp: 1800 }); F.tiro('lata', .25 * v, { ...p, at: .03 }); break;
     case 'rojao': F.tiro('estalo', .6 * v, { ...p, vel: .8 }); F.tiro('estalo', .5 * v, { ...p, vel: .9, at: .22 }); break;

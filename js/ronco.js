@@ -6,29 +6,36 @@ import { Bairros } from './bairros.js';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 // g = gravação, tom = afinação, brilho = até onde vai o agudo, lim = giro máximo, corpo = reforço de grave (dB)
 export const MOTORES = {
-  marmita: { g: 'dois', tom: 1, brilho: 5600, corpo: 3, lim: 6200, vol: 1 },
-  laje: { g: 've', tom: 1.02, brilho: 4200, corpo: 5, lim: 5400, vol: 1.05 },
-  rabiola: { g: 'mini', tom: .98, brilho: 8000, corpo: 3, lim: 6700, vol: 1.1 },
-  fujao: { g: 'dois', tom: .9, brilho: 3600, corpo: 5, lim: 5000, vol: 1.05 },
-  amarelinho: { g: 'quatro', tom: .93, brilho: 4600, corpo: 2, lim: 6300, vol: .95 },
-  vovo: { g: 'dois', tom: 1.1, brilho: 5600, corpo: 4, lim: 5300, vol: 1 },
-  gato: { ev: 1, lim: 9000, vol: 1 },
-  onibus: { g: 'diesel', tom: 1, brilho: 3200, corpo: 5, lim: 2400, vol: 1.2 }, moto: { g: 'moto', tom: 1, brilho: 7000, corpo: 0, lim: 7200, vol: .8 },
+  // hatch velho de escape furado: rouco e áspero
+  marmita: { g: 'dois', tom: 1, brilho: 6800, corpo: 4, rouco: 1.6, saida: .3, meio: [520, 4], lim: 6200, vol: 1 },
+  // picape de obra: grave, preguiçosa, ronca no peito
+  laje: { g: 've', tom: .86, brilho: 3600, corpo: 9, rouco: .7, saida: .23, meio: [240, 3], lim: 5000, vol: 1.12 },
+  // sedã turbinado: agudo, esportivo, sopra quando tira o pé
+  rabiola: { g: 'mini', tom: 1.06, brilho: 11000, corpo: 3, rouco: .8, saida: .31, meio: [1500, 4], turbo: 1, lim: 6900, vol: 1.12 },
+  // van a diesel: bate pino e vibra
+  fujao: { g: 'diesel', tom: .56, g2: 'dois', v2: .3, tom2: .72, brilho: 4200, corpo: 6, rouco: .3, saida: .32, meio: [900, 3], lim: 4100, vol: 1.15 },
+  // táxi bem cuidado: liso e discreto
+  amarelinho: { g: 'quatro', tom: .95, brilho: 3000, corpo: 3, rouco: 0, meio: [2300, -7], lim: 6000, vol: 1.6 },
+  // compacto antigo de motor atrás: metálico e oco
+  vovo: { g: 'dois', tom: 1.2, g2: 'quatro', v2: .4, tom2: 1.1, brilho: 5200, corpo: -5, rouco: 1, saida: .36, meio: [1050, 8], lim: 5000, vol: .95 },
+  gato: { ev: 1, lim: 9000, vol: 2 },
+  onibus: { g: 'diesel', tom: 1, brilho: 3200, corpo: 6, lim: 2400, vol: 1.2 }, moto: { g: 'moto', tom: 1, brilho: 7000, corpo: 0, lim: 7200, vol: .8 },
 };
+const CURVA = new Map(), rasga = k => { let c = CURVA.get(k); if (!c) { c = new Float32Array(513); for (let i = 0; i < 513; i++) { const x = i / 256 - 1, d = 1 + k * 2.6; c[i] = (Math.tanh(x * d + k * .12) - Math.tanh(k * .12)) / Math.tanh(d) * (1 - k * .1); } CURVA.set(k, c); } return c; };
 class Voz { // um motor tocando
   constructor(A, id, saida, rico, fita) {
-    this.A = A; this.id = id; this.m = MOTORES[id]; this.fita = fita; const m = this.m; this.e = A.createGain(); this.f = A.createBiquadFilter(); this.f.type = 'lowpass'; this.f.Q.value = .4; this.f.frequency.value = 5000; this.gr = A.createBiquadFilter(); this.gr.type = 'lowshelf'; this.gr.frequency.value = 160; this.gr.gain.value = m.corpo || 0; this.g = A.createGain(); this.g.gain.value = 0; this.e.connect(this.gr); this.gr.connect(this.f); this.f.connect(this.g); this.pan = A.createStereoPanner?.(); if (this.pan) { this.g.connect(this.pan); this.pan.connect(saida); } else this.g.connect(saida); this.l = [];
-    fita.quando(() => { if (this.morta) return; if (m.ev) { /* elétrico: zunido de trem de verdade, gravado de dentro do vagão */ const s = fita.laco(fita.lei.trem, this.e, 1); this.l.push({ s, on: 1 }); return; } const j = fita.mot[m.g], pega = (l, on) => { const x = rico ? l : l.filter((o, i) => !(i % 3) || i === l.length - 1); x.forEach((o, i) => { const g = A.createGain(); g.gain.value = 0; g.connect(this.e); this.l.push({ s: fita.laco(o, g, 1, 0), g, on, r: o.rpm, a: i ? x[i - 1].rpm : 0, b: i < x.length - 1 ? x[i + 1].rpm : 1e6 }); }); }; pega(j.on, 1); if (rico) pega(j.off, 0); });
+    this.A = A; this.id = id; this.m = MOTORES[id]; this.fita = fita; const m = this.m; this.e = A.createGain(); this.f = A.createBiquadFilter(); this.f.type = 'lowpass'; this.f.Q.value = .4; this.f.frequency.value = 5000; this.gr = A.createBiquadFilter(); this.gr.type = 'lowshelf'; this.gr.frequency.value = 160; this.gr.gain.value = m.corpo || 0; this.g = A.createGain(); this.g.gain.value = 0; let u = this.e; if (rico && m.rouco) { /* escape aberto: a gravação satura como num cano furado */ const w = A.createWaveShaper(), n = A.createGain(); w.curve = rasga(m.rouco); n.gain.value = 2.2; u.connect(n); n.connect(w); const z = A.createGain(); z.gain.value = m.saida || .3; w.connect(z); u = z; } if (m.meio) { const b = A.createBiquadFilter(); b.type = 'peaking'; b.frequency.value = m.meio[0]; b.Q.value = .8; b.gain.value = m.meio[1]; u.connect(b); u = b; } u.connect(this.gr); this.gr.connect(this.f); this.f.connect(this.g); this.pan = A.createStereoPanner?.(); if (this.pan) { this.g.connect(this.pan); this.pan.connect(saida); } else this.g.connect(saida); this.l = [];
+    fita.quando(() => { if (this.morta) return; if (m.ev) { /* elétrico: zunido de trem de verdade, gravado de dentro do vagão */ const s = fita.laco(fita.lei.trem, this.e, 1); this.l.push({ s, on: 1 }); return; } const pega = (l, on, v = 1, tom = m.tom) => { const x = rico ? l : l.filter((o, i) => !(i % 3) || i === l.length - 1); x.forEach((o, i) => { const g = A.createGain(); g.gain.value = 0; g.connect(this.e); this.l.push({ s: fita.laco(o, g, 1, 0), g, on, v, tom, r: o.rpm, a: i ? x[i - 1].rpm : 0, b: i < x.length - 1 ? x[i + 1].rpm : 1e6 }); }); }; for (const [n, v, tom] of [[m.g, 1, m.tom], ...(m.g2 && rico ? [[m.g2, m.v2, m.tom2]] : [])]) { pega(fita.mot[n].on, 1, v, tom); if (rico) pega(fita.mot[n].off, 0, v, tom); } });
   }
   toca(rpm, carga, vol, dop = 1, pan = 0, abafa = 1) {
     const t = this.A.currentTime, h = .04, m = this.m; this.g.gain.setTargetAtTime(vol * m.vol, t, h); this.pan?.pan.setTargetAtTime(cl(pan, -1, 1), t, h); if (m.ev) { this.f.frequency.setTargetAtTime((700 + rpm * .35) * abafa, t, h); for (const l of this.l) l.s.playbackRate.setTargetAtTime(cl(.55 + rpm / 5200, .4, 2.6) * dop, t, .06); return; }
-    this.f.frequency.setTargetAtTime(cl(m.brilho * (.45 + carga * .55 + rpm / m.lim * .35) * abafa, 250, 15000), t, h); const e = rpm * m.tom, L = Math.log, so = this.l.some(l => !l.on);
-    for (const l of this.l) { let w = e < l.r ? l.a ? cl((L(e) - L(l.a)) / (L(l.r) - L(l.a)), 0, 1) : 1 : l.b > 1e5 ? 1 : cl((L(l.b) - L(e)) / (L(l.b) - L(l.r)), 0, 1); w = Math.sin(w * Math.PI / 2); if (so) w *= l.on ? Math.sqrt(carga) : Math.sqrt(1 - carga) * .72; l.g.gain.setTargetAtTime(w, t, h); l.s.playbackRate.setTargetAtTime(cl(e / l.r * dop, .35, 2.6), t, .025); }
+    this.f.frequency.setTargetAtTime(cl(m.brilho * (.45 + carga * .55 + rpm / m.lim * .35) * abafa, 250, 15000), t, h); const L = Math.log, so = this.l.some(l => !l.on);
+    for (const l of this.l) { const e = rpm * l.tom; let w = e < l.r ? l.a ? cl((L(e) - L(l.a)) / (L(l.r) - L(l.a)), 0, 1) : 1 : l.b > 1e5 ? 1 : cl((L(l.b) - L(e)) / (L(l.b) - L(l.r)), 0, 1); w = Math.sin(w * Math.PI / 2); if (so) w *= l.on ? Math.sqrt(carga) : Math.sqrt(1 - carga) * .72; l.g.gain.setTargetAtTime(w * l.v, t, h); l.s.playbackRate.setTargetAtTime(cl(e / l.r * dop, .35, 2.6), t, .025); }
   }
   fim() { this.morta = 1; this.g.gain.setTargetAtTime(0, this.A.currentTime, .05); setTimeout(() => { for (const l of this.l) try { l.s.stop(); } catch { } (this.pan || this.g).disconnect(); }, 400); }
 }
 // ---------- ambiente ----------
-const LUG = z => z === Z.TUNEL || P.fundo ? 'tunel' : [Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO, Z.ALTO, Z.SILV, Z.SERRA].includes(z) ? 'mata' : [Z.COPA, Z.IPANEMA, Z.LEBLON, Z.NIEMEYER, Z.CONRADO, Z.JOA, Z.BARRA, Z.RECREIO, Z.PONTE, Z.PORTO, Z.MAUA, Z.BOAVIAGEM, Z.ICARAI].includes(z) ? 'mar' : [Z.ROCINHA, Z.PRAZERES, Z.RAMOS, Z.GROTA, Z.CRUZEIRO].includes(z) ? 'morro' : [Z.VERMELHA, Z.BRASIL, Z.AMARELA, Z.JACARE].includes(z) ? 'via' : 'cidade';
+const LUG = z => z === Z.TUNEL || P.fundo || P.dentro ? 'tunel' : [Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO, Z.ALTO, Z.SILV, Z.SERRA].includes(z) ? 'mata' : [Z.COPA, Z.IPANEMA, Z.LEBLON, Z.NIEMEYER, Z.CONRADO, Z.JOA, Z.BARRA, Z.RECREIO, Z.PONTE, Z.PORTO, Z.MAUA, Z.BOAVIAGEM, Z.ICARAI].includes(z) ? 'mar' : [Z.ROCINHA, Z.PRAZERES, Z.RAMOS, Z.GROTA, Z.CRUZEIRO].includes(z) ? 'morro' : [Z.VERMELHA, Z.BRASIL, Z.AMARELA, Z.JACARE].includes(z) ? 'via' : 'cidade';
 export class Ronco {
   constructor(A, saida, fita) {
     this.A = A; this.fita = fita; this.sai = A.createGain(); this.sai.connect(saida); this.mot = A.createGain(); this.mot.gain.value = .95; this.mot.connect(this.sai); this.amb = A.createGain(); this.amb.gain.value = .9; this.amb.connect(this.sai); this.outros = []; this.px = 0; this.ac = 0; this.rpm = 900;
@@ -43,6 +50,8 @@ export class Ronco {
     const A = this.A, t = A.currentTime, c = C.eu, v = Math.abs(c.vf || 0), set = (g, x, h = .12) => g.gain.setTargetAtTime(Math.max(0, x), t, h); if (this.id !== c.m.id) { this.voz?.fim(); this.voz = new Voz(A, c.m.id, this.mot, 1, this.fita); this.id = c.m.id; }
     const m = this.voz.m, morto = c.destruido > 0 || c.caiu, ac = on && !morto ? c.in.ac : 0, tr = c.troca > 0; this.ac += ((tr ? .1 : ac) - this.ac) * Math.min(1, 14 * dt); const alvo = !on ? 850 * m.lim / 6300 : m.ev ? v * 160 : cl(c.rpm * m.lim * (.94 + (c.derrapa > 6 && ac ? .1 : 0)), 820 * m.lim / 6300, m.lim * 1.03) * (1 + this.ac * .01); this.rpm += (alvo - this.rpm) * Math.min(1, (alvo < this.rpm ? 11 : 9) * m.lim / 6200 * dt);
     this.voz.toca(this.rpm * (1 - (c.motor || 0) * .03 + (c.motor > .4 ? Math.random() * .05 : 0)), this.ac, morto ? 0 : on ? m.ev ? .06 + Math.min(.34, v * .008) + this.ac * .2 : .36 + this.ac * .5 : .2, 1, 0, 1);
+    // turbina: enche com o pé embaixo e solta o ar quando ele sai
+    if (m.turbo && on) { this.press = (this.press || 0) + (this.ac * c.rpm - (this.press || 0)) * Math.min(1, 2.4 * dt); if (this.press > .5 && ac < .2 && !(this.esp > t)) { this.esp = t + .7; this.fita.trecho('chuva', .5 * this.press, .38, { vel: 1.5, hp: 1800, sobe: .08, sai: this.mot }); this.press *= .2; } }
     // estalo no escape ao tirar o pé com giro alto
     if (on && !m.ev && ac < .15 && this.antAc > .6 && c.rpm > .62) this.pip = Math.random() < (JEITO[c.m.id]?.estalo || 0) + .1 ? 1 + Math.random() * 5 * (JEITO[c.m.id]?.estalo || .2) | 0 : 0; this.antAc = ac; if (this.pip > 0 && Math.random() < dt * 13) { this.pip--; this.fita.tiro('estalo', .3 + Math.random() * .25, { vel: 1.1, sai: this.mot }); }
     const l = c.l, z = P.zona[l.i ?? 0], lug = LUG(z), ti = P.tipo[l.i ?? 0], L = this.L, k = (a, b = 0) => lug === a ? 1 : b;

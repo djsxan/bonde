@@ -12,3 +12,6 @@ export const porCima = (de, ate, lado, nome, o = {}) => { const h = o.alto || 6.
 // ladeira, laje, salto, laje, salto... e a última devolve para a rua. T = [[onde salta, desnível depois do salto, amostras de vão]]
 export const lajes = (de, ate, lado, nome, T, o = {}) => { const h = o.alto || 5.2, e = o.fora || E0 + .6, r = o.rampa || 13, L = [[de, -3, 0], [de + 4, e, 0], [de + 5, e, .1], [de + 5 + r, e, h]]; let y = h; for (const [a, d] of T) { L.push([a, e, y], [a, e, y + d]); y += d; } const v = ate - 11; L.push([v - 7, e, y], [v, e - 3.4, y], [v, e - 4, 0], [ate - 3, -3, 0], [ate, -4, 0]); return base(de, ate, lado, nome, 'laje', L, { larg: 8, ...o, vaos: [...T.map(q => [q[0], q[2] || 2]), [v, 3]], cai: 1 }); };
 export const CLOSED = { galeria: 4.7, gruta: 4.9, metro: 5.5, garagem: 4.6, piscinao: 5.2 };
+// passagem secreta: sai pela calçada, arrebenta a porta de uma construção e atravessa por dentro dela. O desenho fica em secreta.js
+export const DENTRO = 9; // amostras de quintal antes e depois da construção
+export const secreta = (de, ate, lado, nome, tema, o = {}) => { const e = o.fora || 7.4; return { de, ate, lado, nome, tema, segredo: 1, pele: 'casa', piso: 'garagem', porta: 'segredo', larg: 10, via: [[de, -3, 0], [de + 4, e, 0], [ate - 4, e, 0], [ate, -3, 0]], ...o }; };

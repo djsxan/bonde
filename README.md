@@ -81,6 +81,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/andares.js` | Constrói esses caminhos: rampas, túneis, viadutos, lajes e bocas na praia |
 | `js/gravacoes.js` | Gravações reais em domínio público (autores em SONS.md) |
 | `js/fita.js` | Toca as gravações: laços, golpes e trechos |
+| `js/secreta.js` | Passagens secretas: a construção por fora e por dentro, e as portas que arrebentam |
+| `js/vitrines.js` | Pintura das lojas e portarias no térreo dos prédios |
+| `js/fundos.js` | Casas, bosques e estacionamentos no miolo vazio das quadras |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |
