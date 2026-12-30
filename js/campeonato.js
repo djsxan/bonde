@@ -7,8 +7,8 @@ import { RIVAIS } from './corrida.js';
 export const COPAS = [
   { id: 'orla', nome: 'Copa da Orla', desc: 'Praia, costão e a descida da Rocinha', et: [[1, 0, 0], [5, 0, 0], [11, 0, 0], [12, 0, 0]] },
   { id: 'morro', nome: 'Copa do Morro', desc: 'Ladeira, laje, mata e trilho', et: [[0, 0, 0], [8, 0, 0], [7, 1, 0], [6, 0, 1], [12, 0, 0]] },
-  { id: 'asfalto', nome: 'Copa do Asfalto', desc: 'Via expressa, Centro e Maracanã', et: [[4, 0, 0], [9, 0, 0], [3, 4, 0], [10, 0, 0], [2, 4, 1]] },
-  { id: 'volta', nome: 'Volta ao Rio', desc: 'Todas as pistas, de dia, de noite e na chuva', et: [[4, 0, 0], [8, 0, 0], [7, 1, 0], [0, 0, 0], [10, 0, 0], [9, 4, 0], [2, 0, 1], [3, 4, 0], [11, 0, 0], [5, 2, 0], [1, 0, 0], [6, 0, 1], [12, 0, 0]] }];
+  { id: 'asfalto', nome: 'Copa do Asfalto', desc: 'Via expressa, Centro e Maracanã', et: [[4, 0, 0], [9, 0, 0], [3, 4, 0], [10, 0, 0], [2, 4, 1], [13, 0, 1]] },
+  { id: 'volta', nome: 'Volta ao Rio', desc: 'Todas as pistas, de dia, de noite e na chuva', et: [[4, 0, 0], [8, 0, 0], [7, 1, 0], [0, 0, 0], [10, 0, 0], [9, 4, 0], [2, 0, 1], [3, 4, 0], [11, 0, 0], [5, 2, 0], [1, 0, 0], [6, 0, 1], [12, 0, 0], [13, 0, 1]] }];
 export const PONTOS = [12, 9, 7, 5, 3, 1], EXTRA = 2, NIVEIS = ['De boa', 'Pega fogo', 'Caos'];
 export class Campeonato {
   constructor(guarda) { this.g = guarda; const s = guarda.ler().camp; this.e = s && COPAS[s.copa] && Array.isArray(s.res) && MODELOS[s.carro] ? s : null; this.tacas = guarda.ler().tacas || {}; }

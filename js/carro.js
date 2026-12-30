@@ -93,7 +93,7 @@ export class Carro {
       if (AJ === 1) { const lm = limite(l.raw, this.molhado) * .97 + (this.der ? 4 : 0); if (vf > lm + 1) { ac = 0; fr = Math.max(fr, cl((vf - lm) / 6, 0, .9)); } }
       // PISO E PESO: a aderência vem do chão embaixo do carro, e se divide entre os eixos conforme o peso anda.
       // Freou, o peso vai para a frente e a traseira fica leve; acelerou, volta para trás.
-      const piso = this.piso = segura(l.i, this.molhado), av = Math.max(4, Math.abs(vf)), aG = MU * piso * m.curva * (1 + (m.aero || 0) * Math.min(1, av * av / 1600)) * (1 - faltam * .04) * (this.ia ? this.garra || 1.1 : 1) * (fu ? .9 : 1) * (this.oleo > 0 ? .3 : 1) * (1 - .24 * (ag[0] + ag[1]) * flu), pF0 = m.pesoF, LA = 2.6 * (1 - pF0), LB = 2.6 * pF0;
+      const piso = this.piso = segura(l.i, this.molhado), av = Math.max(4, Math.abs(vf)), aG = MU * piso * m.curva * (1 + (m.aero || 0) * Math.min(1, av * av / 1600)) * (1 - faltam * .04) * (this.ia ? this.garra || 1.1 : 1) * (fu ? .9 : 1) * (this.oleo > 0 ? .3 : 1) * (this.sujo > 0 ? .84 : 1) * (1 - .24 * (ag[0] + ag[1]) * flu), pF0 = m.pesoF, LA = 2.6 * (1 - pF0), LB = 2.6 * pF0;
       const pF = this.pesoF = cl(pF0 - this.axm / G * m.cg, .28, .86), lado = Math.min(1, Math.abs(this.guin * vf) / MU), mu2 = aG * (1 - .07 * lado * m.mole), uF = mu2 * pF, uT = mu2 * (1 - pF) * 1.06;
       // FREIO: a pressão sobe enquanto o pé fica no pedal. Passou do que o pneu segura, a roda trava, escorrega e não vira mais
       const solto = this.ia || this.ajuda === 2 || AJ === 1, teto = solto ? .9 * piso : 1.22, ra = this.ajuda === 0 && !this.ia ? 9 : this.pe < .8 * piso ? 6 : .32; this.pe = fr > .03 && vf > .5 ? Math.min(teto, fr * 1.22, (this.pe || 0) + ra * dt) : 0;

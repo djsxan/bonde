@@ -10,6 +10,7 @@ import { criarLente } from './luz.js';
 import { Tutor } from './tutor.js';
 import { Corrida, TIMES, RIVAIS } from './corrida.js';
 import { Carreira, ETAPAS, PECAS_OF, PRECOS, CORES, PINTAR, reais, TIPO, CAPS, VISTO, precisa } from './carreira.js';
+import { FALAS } from './provoca.js';
 import { Campeonato, COPAS, NIVEIS, EXTRA } from './campeonato.js';
 import { MODOS, NOMES, chave, guardado } from './modos.js';
 import { Volante } from './volante.js';
@@ -121,7 +122,7 @@ function pintaCamp() {
   else { const t = camp.tabela(), r = camp.rival, eu = t.findIndex(x => x.eu), n = camp.copa.et.length; $('knome').textContent = camp.copa.nome; $('ksub').textContent = camp.fim ? (eu ? `Terminou em ${eu + 1}º` : 'Campeão') : `Corrida ${camp.etapa + 1} de ${n}, nível ${NIVEIS[e.nivel]}`; c.push(el('div', 'cap', 'Tabela'));
     t.forEach((x, i) => { const l = linha(`${i + 1}º ${x.n}`, x.carro + (x.v ? `, ${x.v} ${x.v > 1 ? 'vitórias' : 'vitória'}` : '') + (x.n === r && !camp.fim ? '. Rival principal' : ''), `${x.p} pts`, x.eu && i ? `${t[0].p - x.p} atrás` : x.eu && x.p > t[1].p ? `${x.p - t[1].p} na frente` : '', () => { }, x.eu); l.style.cursor = 'default'; if (x.n === r && !camp.fim) l.style.borderColor = '#ff5a48'; c.push(l); });
     c.push(el('div', 'cap', 'Corridas')); camp.copa.et.forEach(([k, h, ch], i) => { const v = e.res[i], l = linha(`${i + 1}. ${PISTAS[k].nome}`, [h ? HORAS[h].nome : '', ch ? 'chuva o tempo todo' : ''].filter(Boolean).join(', ') || PISTAS[k].sub.split(', ').slice(0, 2).join(', '), v ? `${v[0]}º` : i === camp.etapa ? 'agora' : '', v ? `+${v[1]} pts` : '', () => { }, i === camp.etapa); l.style.cursor = 'default'; c.push(l); });
-    $('kvai').textContent = camp.fim ? 'Novo campeonato' : 'Correr: ' + PISTAS[camp.copa.et[camp.etapa][0]].nome; if (r && !camp.fim) { const R = t.find(x => x.n === r), d = t[eu].p - R.p; $('kmsg').textContent = `${r} é o rival principal, ${d > 0 ? `${d} ${d > 1 ? 'pontos' : 'ponto'} atrás de você` : d < 0 ? `${-d} ${d < -1 ? 'pontos' : 'ponto'} na sua frente` : 'empatado com você'}.`; } }
+    $('kvai').textContent = camp.fim ? 'Novo campeonato' : 'Correr: ' + PISTAS[camp.copa.et[camp.etapa][0]].nome; if (r && !camp.fim) { const R = t.find(x => x.n === r), d = t[eu].p - R.p; $('kmsg').textContent = `${r} é o rival principal, ${d > 0 ? `${d} ${d > 1 ? 'pontos' : 'ponto'} atrás de você` : d < 0 ? `${-d} ${d < -1 ? 'pontos' : 'ponto'} na sua frente` : 'empatado com você'}. “${FALAS[r][d < 0 ? 'frente' : 'atras']}”`; } }
   const L = $('klis'); L.replaceChildren(...c); L.scrollTop = 0;
 }
 function largarCamp() { if (!camp.e || camp.fim) { telaCamp(); return; } const op = camp.largada(), k = camp.copa.et[camp.etapa][0]; comPista(k, () => { pista = k; som.ligar(); som.pausar(false); pausa = false; novos = 0; ceu(op.hora | 0, 0); corrida.comecar(camp.e.carro, camp.e.nivel, op); camP.set(0, 0, 0); tela('jogo'); if (op.rival) setTimeout(() => { if (corrida.op === op) ui.aviso(`Rival principal: ${op.rival}. Chegue na frente dele`); }, 5200); }); }

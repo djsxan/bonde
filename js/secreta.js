@@ -11,7 +11,7 @@ export const TEMA = {
   gafieira: { casca: 'predio', and: 2, porta: 'madeira', cor: ['#c98a5a', '#5a2f3a'], letra: 'GAFIEIRA LUA CHEIA' }, obra: { casca: 'obra', porta: 'madeira', cor: ['#a9a295', '#d9a22a'], letra: 'OBRA · ENTREGA EM BREVE' },
   clube: { casca: 'predio', and: 1, porta: 'aco', cor: ['#e2dccb', '#3f6f4a'], letra: 'GARAGEM DO CLUBE' }, viveiro: { casca: 'galpao', porta: 'madeira', cor: ['#6b5a42', '#4a6a3a'], letra: 'VIVEIRO DA SERRA' },
   bonde: { casca: 'galpao', porta: 'madeira', cor: ['#c9a24a', '#7a3a2a'], letra: 'OFICINA DO BONDE' }, deposito: { casca: 'galpao', porta: 'aco', cor: ['#b9b2a2', '#8a2f2a'], letra: 'DEPÓSITO TRÊS IRMÃOS' },
-  quadra: { casca: 'galpao', porta: 'madeira', cor: ['#3f7a5a', '#d8a02a'], letra: 'QUADRA DA DESCIDA', como: 'samba' }, samba: { casca: 'galpao', porta: 'pano', cor: ['#4a7a9a', '#d8a02a'], letra: 'BARRACÃO ACADÊMICOS DA CURVA' }, estaleiro: { casca: 'galpao', porta: 'aco', cor: ['#8fa3a8', '#2a4a6a'], letra: 'ESTALEIRO ÁGUA MANSA' },
+  sebo: { casca: 'predio', and: 2, porta: 'madeira', cor: ['#c9b48e', '#3a2f4a'], letra: 'SEBO DA CHUVA', como: 'galeria' }, quadra: { casca: 'galpao', porta: 'madeira', cor: ['#3f7a5a', '#d8a02a'], letra: 'QUADRA DA DESCIDA', como: 'samba' }, samba: { casca: 'galpao', porta: 'pano', cor: ['#4a7a9a', '#d8a02a'], letra: 'BARRACÃO ACADÊMICOS DA CURVA' }, estaleiro: { casca: 'galpao', porta: 'aco', cor: ['#8fa3a8', '#2a4a6a'], letra: 'ESTALEIRO ÁGUA MANSA' },
 };
 export const portas = r => [r.b0 + DENTRO, r.b1 - 1 - DENTRO];
 const LARG = 3.4, ALT = 5, BOCA = 3.7;

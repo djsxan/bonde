@@ -50,6 +50,7 @@ export function pilotar(C, c, dt) {
     // lado a lado: respeita a largura do outro; quem é bravo encosta
     for (const o of C.carros) { if (o === c || o.caiu || o.l.r !== c.l.r) continue; const d = Math.abs(o.l.s - s) * UM; if (d > 5.2) continue; const dl = c.l.lat - o.l.lat, q = o === C.eu && c.raiva > .55 && (t % 7) < 2.6 || c.bronca === o && c.broncaT > t ? 1.35 : J.agr > .8 && niv === 2 && rival(o) ? 1.75 : 2.3 + J.medo * .4; if (Math.abs(alvo - o.l.lat) < q || Math.sign(alvo - o.l.lat) !== Math.sign(dl || 1)) alvo = o.l.lat + (dl >= 0 ? 1 : -1) * q; }
   }
+  if (c.fecha !== undefined && no && !vaoPerto && !aperta) alvo = cl(c.fecha, -M, M);
   // ERRO: chega tarde na freada e espalha; mais comum com alguém pressionando
   const vb = T.V[c.molhado ? 1 : 0], vmA = no ? vb[adiante(i, 1) | 0] : limite(raw, c.molhado) * 1.02, freada = no && v > vmA * .97 && v > 17;
   if (freada && !(c.errou > t) && !eu) { c.errou = t + 9; const p = [.2, .12, .06][niv] * (1.5 - J.frio) * (B && db < 14 ? 1.8 : 1) * (B === C.eu && c.colado > 2 ? 1.5 - J.frio * .5 : 1) * (c.molhado ? 1.6 : 1); if (Math.random() < p) { c.er = t + rnd(.35, .7); c.el = -(c.cv || 1); } }
@@ -83,4 +84,5 @@ export function pilotar(C, c, dt) {
   // cada um gasta o nitro na sua hora
   if (I.nitro && !eu && !(c.troco > t)) { const pg = s / P.fim, N = J.nit; if (N === 'fim' && pg < .62 && c.nitro < .97 || N === 'ataque' && !(A && da < 45) && c.nitro < .95 && i < P.fim - 160 || N === 'reta' && c.dc < 110 || N === 'saida' && v > vm - 7 && !c.ligN) I.nitro = 0; } c.ligN = I.nitro; if (c.troco > t && c.nitro > .08 && km < .005 && !freia && !vaoPerto) I.nitro = 1;
   const dif = s - C.eu.l.s; c.garra = eu ? C.euGarra || 1.1 : [1.1, 1.17, 1.24][niv] + cl(-dif * .004, 0, [.03, .09, .14][niv]); c.gana = eu ? 1 : dif > 0 ? cl([1, 1.05, 1.12][niv] - dif * .0006, .9, 1.2) : [1, 1.06, 1.14][niv] + cl(-dif * .008, 0, [.1, .3, .45][niv]); const pg = cl(s / P.fim, 0, 1); c.elastico = eu ? 1 : c.hab * cl(1 - (dif > 10 ? dif - 10 : Math.min(0, dif)) * (dif > 0 ? [.0014, .0012, .0009][niv] : [.002, .0042, .006][niv]), [.86, .89, .94][niv], [1.07, 1.17, 1.27][niv]) * (1 - cl((dif - 140) * .001, 0, [.1, .09, .05][niv])) * (J.larga + (J.fim - J.larga) * pg) * (c.molhado ? J.chuva : 1) * (c.troco > t ? 1.03 : 1);
+  if (c.extra) { /* jogada própria, só no campeonato */ c.gana *= c.extra.gana || 1; c.garra += c.extra.garra || 0; c.elastico *= c.extra.vel || 1; }
 }
