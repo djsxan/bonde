@@ -12,11 +12,11 @@ export class Rede {
       p.on('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { clearTimeout(t); if (this.vivo && this.host) return; this.falha?.(e); ruim(e); }); p.on('disconnected', () => { if (this.vivo && !p.destroyed) p.reconnect(); }); });
   }
   async criar(eu) {
-    this.codigo = Array.from(crypto.getRandomValues(new Uint8Array(5)), n => LETRAS[n % LETRAS.length]).join(''); const p = await this.abrir(PREF + this.codigo); this.host = this.vivo = true; this.id = 0; this.jogs = [{ id: 0, nome: limpa(eu.nome, 14) || 'Anfitrião', carro: eu.carro, time: 0 }];
+    this.codigo = Array.from(crypto.getRandomValues(new Uint8Array(5)), n => LETRAS[n % LETRAS.length]).join(''); const p = await this.abrir(PREF + this.codigo); this.host = this.vivo = true; this.id = 0; this.jogs = [{ id: 0, nome: limpa(eu.nome, 14) || 'Anfitrião', carro: eu.carro, est: eu.est | 0, time: 0 }];
     p.on('connection', c => { let id = -1; c.on('data', m => {
         if (!m || typeof m !== 'object') return; c.visto = Date.now(); if (m.t === 'p') return;
-        if (m.t === 'oi' && id < 0) { if (this.correndo || this.jogs.length >= MAX) { c.send({ t: 'nao', p: this.correndo ? 'A corrida já começou. Espere ela acabar.' : 'A sala está cheia.' }); setTimeout(() => c.close(), 400); return; } id = this.prox++; this.cons.set(id, c); this.jogs.push({ id, nome: limpa(m.nome, 14) || 'Jogador ' + id, carro: m.carro | 0, time: this.menor() }); c.send({ t: 'id', id }); this.sala(); return; }
-        if (id < 0) return; if (m.t === 'carro') { const j = this.jogs.find(j => j.id === id); if (j) j.carro = Math.max(0, Math.min(6, m.carro | 0)); this.sala(); return; }
+        if (m.t === 'oi' && id < 0) { if (this.correndo || this.jogs.length >= MAX) { c.send({ t: 'nao', p: this.correndo ? 'A corrida já começou. Espere ela acabar.' : 'A sala está cheia.' }); setTimeout(() => c.close(), 400); return; } id = this.prox++; this.cons.set(id, c); this.jogs.push({ id, nome: limpa(m.nome, 14) || 'Jogador ' + id, carro: m.carro | 0, est: m.est & 255, time: this.menor() }); c.send({ t: 'id', id }); this.sala(); return; }
+        if (id < 0) return; if (m.t === 'carro') { const j = this.jogs.find(j => j.id === id); if (j) { j.carro = Math.max(0, Math.min(6, m.carro | 0)); j.est = m.est & 255; } this.sala(); return; }
         if (m.t === 'time') { this.virar(id); return; } if (m.t === 'pronto') { this.prontos?.add(id); this.confere(); return; }
         if (!['c', 'br', 'fim'].includes(m.t)) return; m.id = id; if (m.t === 'br') { m.c = id; } else m.b = id; if (m.t === 'c') { if (!Array.isArray(m.e) || m.e.some(x => typeof x !== 'number' || !isFinite(x))) return; } this.repassa(m, id); this.ev.msg(m); });
       const fora = () => { if (id < 0 || !this.cons.has(id)) return; this.cons.delete(id); this.jogs = this.jogs.filter(j => j.id !== id); this.prontos?.delete(id); this.repassa({ t: 'saiu', id }); this.ev.msg({ t: 'saiu', id }); this.sala(); this.confere(); }; c.on('close', fora); c.on('error', fora); c.fora = fora; });
@@ -25,7 +25,7 @@ export class Rede {
   async entrar(codigo, eu) {
     this.codigo = String(codigo).toUpperCase().replace(/[^A-Z0-9]/g, ''); if (this.codigo.length !== 5) throw { type: 'peer-unavailable' }; const p = await this.abrir();
     await new Promise((ok, ruim) => { const c = this.con = p.connect(PREF + this.codigo, { reliable: true, serialization: 'json' }), t = setTimeout(() => ruim({ type: 'bloqueio' }), 14000); this.falha = e => { clearTimeout(t); ruim(e); };
-      c.on('open', () => c.send({ t: 'oi', nome: eu.nome, carro: eu.carro })); c.on('data', m => { if (!m) return; this.visto = Date.now(); if (m.t === 'p') return; if (m.t === 'id') { clearTimeout(t); this.id = m.id; this.vivo = true; this.visto = Date.now(); this.pulsa(); ok(); return; } if (m.t === 'nao') { clearTimeout(t); ruim({ texto: String(m.p).slice(0, 80) }); return; } if (m.t === 'sala') { this.jogs = m.j; this.equipe = m.e | 0; this.ev.sala(this); return; } this.ev.msg(m); });
+      c.on('open', () => c.send({ t: 'oi', nome: eu.nome, carro: eu.carro, est: eu.est | 0 })); c.on('data', m => { if (!m) return; this.visto = Date.now(); if (m.t === 'p') return; if (m.t === 'id') { clearTimeout(t); this.id = m.id; this.vivo = true; this.visto = Date.now(); this.pulsa(); ok(); return; } if (m.t === 'nao') { clearTimeout(t); ruim({ texto: String(m.p).slice(0, 80) }); return; } if (m.t === 'sala') { this.jogs = m.j; this.equipe = m.e | 0; this.ev.sala(this); return; } this.ev.msg(m); });
       c.on('close', () => { if (this.vivo) { this.vivo = false; this.ev.caiu(); } }); });
   }
   // pulso: quem some da rede sem avisar é retirado depois de alguns segundos

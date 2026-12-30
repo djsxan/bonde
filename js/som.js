@@ -13,6 +13,8 @@ export function ligar(ctx) {
 export function calar(v) { mudo = v; if (mestre) mestre.gain.value = v ? 0 : .8; if (radio.el && !radio.sai) radio.el.volume = v ? 0 : radio.vol; }
 export const pausar = v => { if (A) v ? A.suspend() : A.resume(); radio.pausa(v); };
 // tipo: lata, muro, onibus, moto, teto, plast, caco, trinca
+// na garagem: uma acelerada para ouvir o escapamento escolhido
+export function prova(id, n) { if (A && A.state === 'running') ronco.prova(id + '|' + n); }
 let calado = 0; export const surdo = v => { calado = v; };
 export function pancada(tipo, v = 1, lado = 0) { if (calado || !A || A.state !== 'running' || !panc || v < .05) return; panc.toca(tipo, Math.min(1.1, v), lado); }
 export function motor(C, dt, cam, on, dentro = false) { if (!A || A.state !== 'running') return; ronco.passo(C, dt, cam, on); panc.passo(C.eu, dentro, on); radio.mistura(C.eu, false, on); }

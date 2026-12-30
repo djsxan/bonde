@@ -23,12 +23,16 @@ const NOMESP = ['capo', 'paraF', 'paraT', 'portaE', 'portaD', 'teto', 'mala', 'e
 export const PECAS = { capo: [0, -1, .5], paraF: [0, -1.15, 0], paraT: [0, 1.15, 0], portaE: [-1, 0, .3], portaD: [1, 0, .3], teto: [0, .1, 1.2], mala: [0, 1, .5], extra: [0, .8, 1], r0: [-.8, -.8, -.2], r1: [.8, -.8, -.2], r2: [-.8, .8, -.2], r3: [.8, .8, -.2] };
 const RODA = [[-.72, -1.3], [.72, -1.3], [-.72, 1.3], [.72, 1.3]];
 const modeloGeo = {};
-const gerar = m => modeloGeo[m.id + m.cor + chaveVis(m.vis)] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), luz: { f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
+// geometrias prontas: ao trocar de estilo na garagem, as mais antigas saem da memória
+const chaveG = m => m.id + m.cor + chaveVis(m.vis) + chaveEst(m) + (m.remendo ? 'r' : '');
+export function poda(fica) { const l = Object.keys(modeloGeo), f = chaveG(fica); for (const k of l) { if (Object.keys(modeloGeo).length < 12) return; if (k === f) continue; const q = modeloGeo[k]; for (const g of [...Object.values(q.g), q.r, q.r2, ...Object.values(q.luz), ...q.dec.map(d => d[1])]) g?.dispose(); delete modeloGeo[k]; } }
+const gerar = m => modeloGeo[chaveG(m)] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), luz: { f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
 import { MATC, MATG } from './geo.js';
 import { pocaEm } from './real.js';
 import { BATIDA, choque, massa } from './batida.js';
 import { montarCarro, matDec, CARROS } from './lataria.js';
 import { chaveVis } from './pecas.js';
+import { chaveEst } from './estilo.js';
 export { montarCarro };
 const sombraTex = (() => { const c = document.createElement('canvas'); c.width = 48; c.height = 96; const g = c.getContext('2d'), d = g.createImageData(48, 96); for (let y = 0; y < 96; y++) for (let x = 0; x < 48; x++) { const a = Math.max(0, Math.abs(x - 23.5) - 11) / 12, b = Math.max(0, Math.abs(y - 47.5) - 32) / 15, r = Math.min(1, Math.hypot(a, b)); d.data[(y * 48 + x) * 4 + 3] = 225 * (1 - r) * (1 - r); } g.putImageData(d, 0, 0); return new T.CanvasTexture(c); })();
 export const matSombra = new T.MeshBasicMaterial({ map: sombraTex, transparent: true, depthWrite: false }), geoSombra = new T.PlaneGeometry(2.9, 5.4).rotateX(-Math.PI / 2);

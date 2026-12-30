@@ -1,7 +1,7 @@
 // LARGADA E CHEGADA: gente atrás da grade, paredão de caixa de som, varal de lâmpada e, no fim, o pódio com os carros do jeito que chegaram.
 import { T, Geo } from './geo.js';
 import { P, ponto } from './pista.js';
-import { andarAtor } from './real.js';
+import { pilotoFora, gesto } from './cinema.js';
 const V = T.Vector3, ROUPA = ['#a8493c', '#c9a452', '#4f7f7c', '#e2ddd0', '#5d5478', '#8f8a84', '#d8d2c2', '#3d5a78', '#b5553f', '#2f3338', '#7f9a6a', '#c98f9a'];
 const h = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 // onde o público fica: na calçada quando tem calçada, em cima de um tablado quando a rua é estreita
@@ -39,7 +39,8 @@ export class Podio {
     for (const x of [-.8, -.45, 0, .45, .8]) { g.cil([x * w, H - .3, -3.2], [x * w, H - .55, -2.85], .13, .19, 12, '#1b1c1d'); luz.bola(x * w, H - .56, -2.83, .16, .16, .1, '#ffffff', 1); }
     const m = g.malha(); m.castShadow = m.receiveShadow = true; G.add(m, new T.Mesh(luz.malha().geometry, new T.MeshBasicMaterial({ color: new T.Color('#ffe9c8').multiplyScalar(2.2) }))); const p = new T.Mesh(new T.PlaneGeometry(w * 2 - .1, w * .5), new T.MeshBasicMaterial({ map: pano(nome), color: '#b9b9b9', side: T.DoubleSide })); p.position.set(0, H - .55 - w * .25, -3.42); G.add(p);
     // quem dirigiu fica do lado do carro
-    this.gente = []; if (C.povo) for (let k = 0; k < 3; k++) { const [mt, u, d] = andarAtor(C.povo.g.mat), o = new T.Mesh(C.povo.g.F[(k % 2 ? 'gente2A' : 'genteA') + (k + 1) % 3][0], mt); o.customDepthMaterial = d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; u.sem.value = .21 + k * .29; u.cam.value.set(['#d9a92f', '#c9cfd2', '#b0573a'][k]); o.position.set(ORD[k] * b + (b / 2 - .42), ALT[k], 1.9); o.rotation.y = Math.PI; o.visible = false; G.add(o); this.gente.push([o, u, mt, d]); }
+    // os três do pódio ficam ao lado do carro; os outros batem palma embaixo
+    this.gente = C.carros.map((c, k) => { const q = pilotoFora(C, c, k); if (q) { q.c = c; q.o.rotation.y = Math.PI; q.o.visible = false; G.add(q.o); } return q; }).filter(Boolean);
     // o chão pode ser inclinado: a base acompanha a rua
     G.position.set(q.x, q.y + .02, q.z); G.rotation.set(0, -q.a, 0); G.updateMatrixWorld(true); C.cena.add(G); this.dir = new V(Math.sin(q.a), 0, -Math.cos(q.a)); this.lado = new V(Math.cos(q.a), 0, Math.sin(q.a)); this.qq = new T.Quaternion(); this.e = new T.Euler(0, 0, 0, 'YXZ');
   }
@@ -50,10 +51,15 @@ export class Podio {
   veste(dt) {
     this.t += dt; const C = this.C, tp = this.prontos(); for (const c of C.carros) c.g.visible = false; for (const o of C.traf) if (Math.abs(o.s - this.i) < 40) o.m.visible = false;
     tp.forEach((c, k) => { c.g.visible = true; if (c.facho) c.facho.visible = false; const an = [.0, .16, -.16][k]; c.g.position.set(ORD[k] * this.b - .28, ALT[k], -.35).applyMatrix4(this.G.matrixWorld); c.g.quaternion.setFromEuler(this.e.set(0, -this.q.a + Math.PI + an, 0)); });
-    this.gente.forEach(([o, u], k) => { o.visible = k < tp.length; const f = this.t * (k ? 3.2 : 5) + k * 2; u.ab.value = k === 0 ? 1.75 + Math.sin(f) * .35 : k === 1 ? Math.max(0, Math.sin(f * .5)) * 1.5 : Math.max(0, Math.sin(f * .4 + 1)) * 1.1; o.position.y = ALT[k] + (k ? 0 : Math.abs(Math.sin(f)) * .07); });
+    let fora = 0; for (const q of this.gente) { const k = tp.indexOf(q.c), eu = q.c === C.eu; if (k >= 0) { q.o.visible = true; q.o.position.set(ORD[k] * this.b + (this.b / 2 - .42), ALT[k], 1.9); q.o.rotation.y = Math.PI; const j = k === 0 ? 'festa' : !eu && (q.c.raiva > .3 || q.c.nome === C.op?.rival && C.eu.pos < q.c.pos) ? 'bronca' : k === 1 ? 'aceno' : 'palma'; gesto(q.u, q.o, j, this.t + k * 1.1, ALT[k]); } else if (q.c.fim) { const n = fora++, L = n % 2 ? 1 : -1; q.o.visible = true; q.o.position.set(L * (this.b * 1.5 + .75 + (n >> 1) * .7), 0, 2.2 - (n >> 1) * .8); q.o.rotation.y = Math.PI + L * .5; gesto(q.u, q.o, q.c.raiva > .45 || eu ? 'cabisbaixo' : 'palma', this.t + n); } else q.o.visible = false; }
   }
   // câmera: passa rente ao primeiro e abre para os três
-  camera(cam) { const t = this.t, r = cam.aspect < 1, e = 1 - Math.exp(-t * .75), D = (r ? 16.5 : 10.5) - (1 - e) * (r ? 5 : 4.4), X = -5.2 * (1 - e) + Math.sin(t * .22) * 1.5 * e, Y = 1.35 + e * 1.15, q = this.q; cam.position.set(q.x - this.dir.x * (D + 2.2) + this.lado.x * X, q.y + Y, q.z - this.dir.z * (D + 2.2) + this.lado.z * X); cam.fov = r ? 68 : 42; cam.near = .25; cam.updateProjectionMatrix(); cam.lookAt(q.x, q.y + (r ? 2.2 : 1.75) + (1 - e) * .1, q.z); }
+  camera(cam, calmo) {
+    // antes do plano aberto, o terceiro, o segundo e o vencedor de perto
+    const np = this.prontos().length, T1 = 1.5; if (!calmo && np > 2) this.perto ??= this.t; const tp = this.perto === undefined ? 9 : this.t - this.perto;
+    if (tp < T1 * 3) { const k = 2 - (tp / T1 | 0), f = tp % T1 / T1, q = this.q, X = ORD[k] * this.b, r = cam.aspect < 1, D = (r ? 8.6 : 6.2) - f * .5, x = X + 1.5 + f * .5, y = ALT[k] + 1.25; cam.position.set(q.x - this.dir.x * D + this.lado.x * x, q.y + y, q.z - this.dir.z * D + this.lado.z * x); cam.fov = r ? 58 : 40; cam.near = .25; cam.updateProjectionMatrix(); const lx = X + (r ? .7 : .45); cam.lookAt(q.x + this.lado.x * lx, q.y + ALT[k] + (r ? .3 : .75), q.z + this.lado.z * lx); return; }
+    this.largo(cam); }
+  largo(cam) { const t = this.perto === undefined ? this.t : this.t - this.perto - 4.5 + .6, r = cam.aspect < 1, e = 1 - Math.exp(-t * .75), D = (r ? 16.5 : 10.5) - (1 - e) * (r ? 5 : 4.4), X = -5.2 * (1 - e) + Math.sin(t * .22) * 1.5 * e, Y = 1.35 + e * 1.15, q = this.q; cam.position.set(q.x - this.dir.x * (D + 2.2) + this.lado.x * X, q.y + Y, q.z - this.dir.z * (D + 2.2) + this.lado.z * X); cam.fov = r ? 68 : 42; cam.near = .25; cam.updateProjectionMatrix(); cam.lookAt(q.x, q.y + (r ? 2.2 : 1.75) + (1 - e) * .1, q.z); }
   luz(s, noite) { const q = this.q; s.position.set(q.x - this.dir.x * 11 - this.lado.x * 5, q.y + 6.5, q.z - this.dir.z * 11 - this.lado.z * 5); s.target.position.set(q.x, q.y + 1, q.z); s.intensity = 150 * noite; }
-  livrar() { for (const c of this.C.carros) if (c.facho) c.facho.visible = true; this.C.cena.remove(this.G); this.G.traverse(m => { if (!this.gente.some(g => g[0] === m)) m.geometry?.dispose(); if (m.material?.map) { m.material.map.dispose(); m.material.dispose(); } }); this.gente.forEach(g => { g[2].dispose(); g[3].dispose(); }); }
+  livrar() { for (const c of this.C.carros) if (c.facho) c.facho.visible = true; this.C.cena.remove(this.G); this.G.traverse(m => { if (!this.gente.some(g => g.o === m)) m.geometry?.dispose(); if (m.material?.map) { m.material.map.dispose(); m.material.dispose(); } }); this.gente.forEach(g => g.livra()); }
 }
