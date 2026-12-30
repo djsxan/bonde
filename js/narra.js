@@ -5,7 +5,7 @@ export class Narrador {
   constructor(C) { this.C = C; this.t = 0; this.livre = 2.5; this.pos = 0; this.vista = 0; this.lider = null; this.marco = 0; this.dito = new Set(); }
   fala(t, peso = 1) { const C = this.C; if (this.t < this.livre && peso < 3) return false; if (!C.ui.narra?.(t, peso)) return false; this.livre = this.t + (peso > 1 ? 4 : 7); return true; }
   passo(dt) {
-    const C = this.C, eu = C.eu; if (C.modo === 'passeio' || C.modo === 'tempo' || C.carros.length < 2) return; this.t += dt; const no = c => c === eu ? 'você' : c.nomeReal || c.nome, No = c => c === eu ? 'Você' : c.nomeReal || c.nome;
+    const C = this.C, eu = C.eu; if (C.modo === 'passeio' || C.modo === 'tempo' || C.modo === 'fuga' || C.carros.length < 2) return; this.t += dt; const no = c => c === eu ? 'você' : c.nomeReal || c.nome, No = c => c === eu ? 'Você' : c.nomeReal || c.nome;
     // chegada dos outros, depois da sua
     for (const c of C.ord) if (c.fim && c !== eu && !this.dito.has(c)) { this.dito.add(c); const p = C.ord.indexOf(c) + 1; if (C.estado === 'fim') this.fala(`${No(c)} cruza em ${p}º`, 3); else this.fala(p === 1 ? `${No(c)} vence. Você ainda briga pelo ${eu.pos}º` : `${No(c)} já chegou, em ${p}º`, 3); }
     if (C.estado !== 'corre' || eu.fora) return; const L = C.ord[0], f = eu.l.s / P.fim, falta = (P.fim - eu.l.s) * PASSO;

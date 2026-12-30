@@ -3,8 +3,9 @@ import { T, MATC } from './geo.js';
 import { P, PASSO } from './pista.js';
 import { Carro, MODELOS } from './carro.js';
 import { efeito } from './som.js';
+import { Fuga } from './fuga.js';
 const HZ = 10, cl = (v, a, b) => v < a ? a : v > b ? b : v, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-export const MODOS = ['corrida', 'tempo', 'elimina', 'passeio'], NOMES = ['Corrida', 'Contra o relógio', 'Eliminação', 'Passeio livre'];
+export const MODOS = ['corrida', 'tempo', 'elimina', 'passeio', 'fuga'], NOMES = ['Corrida', 'Contra o relógio', 'Eliminação', 'Passeio livre', 'Fuga da polícia'];
 export const chave = k => 'bonde-fantasma-r2-' + k;
 // ---------- fantasma: posição em centímetros, só a diferença de um quadro para o outro ----------
 export class Gravador {
@@ -33,6 +34,7 @@ export function comecaModo(C) {
   if (C.modo === 'elimina') { C.gap = cl((P.fim - 10) * PASSO / 34 * .8 / Math.max(1, C.carros.length - 1), 16, 40); C.corte = C.gap + 8; }
   if (C.modo === 'tempo' && !C.rede) { C.grav = new Gravador(); const f = guardado(P.num); if (f) C.fant = new Fantasma(C, f); }
   if (C.modo === 'passeio') eu.livre = 1;
+  if (C.modo === 'fuga') C.fuga = new Fuga(C);
 }
 // quem saiu encosta na direita e para
 export function encosta(c) { const lado = P.w[c.l.i] / 2 - (P.rua[c.l.i] || 0) - 1.1, k = (lado - c.l.lat) * .22 - (c.yaw - c.l.a); c.in.dir = cl(wrap(k), -.7, .7); c.in.ac = 0; c.in.fr = c.vf > 9 ? .45 : c.vf > .5 && c.l.lat > lado - 1.6 ? .8 : 0; if (c.vf < 7 && c.l.lat < lado - 1.6) c.in.ac = .5; c.in.nitro = 0; c.in.drift = 0; }
@@ -45,6 +47,7 @@ export function passoModo(C, dt) {
   const eu = C.eu, corre = C.estado === 'corre';
   if (corre && C.modo === 'tempo') C.grav?.passo(eu, dt);
   if (corre && C.modo === 'passeio') { eu.casco = Math.max(eu.casco ?? 100, 25); if (eu.l.r < 0 && eu.l.i >= P.fim + 2 && eu.chao) { eu.largar(12, 2, 8); C.ui.aviso('Fim da rua. De volta ao começo'); } }
+  C.fuga?.passo(dt);
   if (C.modo !== 'elimina' || !corre && !C.rede?.host) return; C.corte -= dt;
   if (C.corte > 0) { const s = Math.ceil(C.corte); if (corre && s <= 3 && s !== C.cs) { C.cs = s; efeito('conta'); } return; }
   if (C.rede && !C.rede.host) { C.corte = 0; return; }

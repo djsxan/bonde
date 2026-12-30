@@ -1,5 +1,6 @@
 // RONCO: motores gravados de verdade. Cada giro tem a sua gravação, com o pé no acelerador e sem; o jogo passa de uma para a outra.
 // Rivais e trânsito têm som próprio, com distância, lado e efeito Doppler. O ambiente muda com o lugar.
+import { turnoEm } from './turno.js';
 import { P, Z } from './pista.js';
 import { JEITO } from './carro.js';
 import { Bairros } from './bairros.js';
@@ -22,6 +23,7 @@ export const MOTORES = {
   gato: { ev: 1, lim: 9000, vol: 2 },
   onibus: { g: 'diesel', tom: 1, brilho: 3200, corpo: 6, lim: 2400, vol: 1.2 }, moto: { g: 'moto', tom: 1, brilho: 7000, corpo: 0, lim: 7200, vol: .8 },
 };
+/* viaturas: a gravação dos dois sedãs */ MOTORES.executivo = MOTORES.amarelinho; MOTORES.jipao = MOTORES.rabiola;
 const CURVA = new Map(), rasga = k => { let c = CURVA.get(k); if (!c) { c = new Float32Array(513); for (let i = 0; i < 513; i++) { const x = i / 256 - 1, d = 1 + k * 2.6; c[i] = (Math.tanh(x * d + k * .12) - Math.tanh(k * .12)) / Math.tanh(d) * (1 - k * .1); } CURVA.set(k, c); } return c; };
 class Voz { // um motor tocando
   constructor(A, id, saida, rico, fita) {
@@ -58,7 +60,7 @@ export class Ronco {
     if (on && !m.ev && ac < .15 && this.antAc > .6 && c.rpm > .62) this.pip = Math.random() < (m.estalo ?? JEITO[c.m.id]?.estalo ?? 0) + .1 ? 1 + Math.random() * 5 * (m.estalo ?? JEITO[c.m.id]?.estalo ?? .2) | 0 : 0; this.antAc = ac; if (this.pip > 0 && Math.random() < dt * 13) { this.pip--; this.fita.tiro('estalo', .3 + Math.random() * .25, { vel: 1.1, sai: this.mot }); }
     const l = c.l, z = P.zona[l.i ?? 0], lug = LUG(z), ti = P.tipo[l.i ?? 0], L = this.L, k = (a, b = 0) => lug === a ? 1 : b;
     set(this.revG, lug === 'tunel' ? .75 : [Z.RIOBRANCO, Z.CASTELO, Z.CHILE].includes(z) ? .16 : lug === 'cidade' || lug === 'morro' ? .07 : 0, .3); const q = lug === 'tunel' ? .1 : 1;
-    const mata = k('mata'), noite = C.cen.noite || 0, chove = C.cen.chove || 0; set(L.cidade.g, (k('cidade') * .34 + k('morro') * .2 + k('mar') * .1) * q, .5); set(L.via.g, k('via') * .3 * q, .5); set(L.voz.g, (C.vida?.bar || 0) * .3, .4); set(L.mar.g, k('mar') * .5 * (P.fundo ? 0 : 1), .6); set(L.ave.g, (mata * .16 + k('morro') * .04) * (1 - noite) * (1 - chove), .8); set(L.cig.g, mata * .05 * (1 - chove), .8); C.torcida = Math.max(0, (C.torcida || 0) - dt * .22); set(L.torcida.g, C.torcida * .55, .3); set(L.pinga.g, P.fundo ? 1.1 : 0, .4);
+    const mata = k('mata'), noite = C.cen.noite || 0, chove = C.cen.chove || 0; set(L.cidade.g, (k('cidade') * .34 + k('morro') * .2 + k('mar') * .1) * q, .5); set(L.via.g, k('via') * .3 * q, .5); set(L.voz.g, (C.vida?.bar || 0) * .3, .4); set(L.mar.g, k('mar') * .5 * (P.fundo ? 0 : 1), .6); set(L.ave.g, (mata * .16 + k('morro') * .04 + (C.vida?.sol && turnoEm(c.l.i ?? 0) === 0 ? .07 : 0)) * (1 - noite) * (1 - chove), .8); set(L.cig.g, mata * .05 * (1 - chove), .8); C.torcida = Math.max(0, (C.torcida || 0) - dt * .22); set(L.torcida.g, C.torcida * .55, .3); set(L.pinga.g, P.fundo ? 1.1 : 0, .4);
     set(L.vento.g, Math.min(.5, v * v / 4600) * (lug === 'tunel' ? .6 : 1) + (c.chao ? 0 : .2)); set(L.vento2.g, Math.min(.34, v * v / 7600)); L.vento.vel(1.2 + v * .014); L.vento2.vel(1.4 + v * .012);
     const ped = ['pedra', 'beco'].includes(ti) || z === Z.SANTA || z === Z.SILV, ter = ['terra', 'areia'].includes(ti), chao = c.chao && on ? 1 : 0; set(L.rola.g, chao * Math.min(.55, v * .013)); set(L.rola2.g, chao * (ter ? .3 : 1) * Math.min(.32, v * .007)); set(L.brita.g, chao * (ter ? Math.min(.9, v * .05) : 0)); L.rola.vel(.8 + v * .016); L.rola2.vel(.8 + v * .016); L.brita.vel(.75 + v * .012);
     this.junta = (this.junta || 0) + v * dt; if (chao && this.junta > (ped ? 1.5 : lug === 'via' || z === Z.PONTE ? 12 : 40)) { this.junta = 0; if (v > 4) { this.fita.tiro('leve', ped ? .07 : .12, { vel: .7, lp: ped ? 420 : 260, q: 0, sai: this.amb }); if (!ped) this.fita.tiro('leve', .1, { vel: .66, lp: 260, q: 0, at: 2.6 / v, sai: this.amb }); } }

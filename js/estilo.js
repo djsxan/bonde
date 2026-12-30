@@ -47,6 +47,9 @@ export const ESTILO = {
     p: [nada, A('Curto-circuito', { cel: 'e18', capo: '#1d2226', teto: '#1d2226' }), A('Poste da esquina', { cel: 'e19', saia: '#1d2226' }), A('Verde quase', { cel: 'e20', listra: 2, cor: '#2f9a5a', faixa: ['#2f9a5a', .78, .93] })],
     e: [nada, E('Motor com capa', { brilho: .6, vol: k => k * .7 }, null), E('Motor à mostra', { brilho: 1.7, vol: k => k * 1.25 }, null)],
     i: [nada, I('Sala de casa', { p: '#7d8a80', p2: '#d9d2be', forro: '#e6e0d0', porta: '#b8a98a', vol: 2, R: .17, pend: 'flor' }), I('Oficina ambulante', { p: '#26292c', p2: '#c9501f', forro: '#4a4e52', porta: '#34383c', vol: 2, R: .158, chato: 1, pend: 'chave' })] },
+  // viaturas do modo fuga: pintura inventada, só as cores lembram as da polícia do Rio
+  executivo: { r: [nada], p: [nada, A('Ronda', { cel: 'e21', faixa: ['#1d3f7d', .02, .245], capo: '#1d3f7d', mala: '#1d3f7d' })], e: [nada], i: [nada] },
+  jipao: { r: [nada], p: [nada, A('Ronda', { cel: 'e21', faixa: ['#1d3f7d', .02, .245], capo: '#1d3f7d', mala: '#1d3f7d' })], e: [nada], i: [nada] },
 };
 // cada rival roda com a cara dele
 export const DORIVAL = { 'Dona Fumaça': [1, 2, 2, 1], 'Zé Caldeira': [2, 3, 2, 1], 'Maré Alta': [1, 1, 2, 2], 'Tia do Grave': [2, 1, 2, 1], 'Seu Bandeira': [3, 2, 2, 2] };
@@ -60,7 +63,7 @@ export const junta = a => (a || []).reduce((s, v, i) => s | (v & 3) << i * 2, 0)
 export const comEscape = (m, id, n) => { const s = n && ESTILO[id]?.e[n]?.[1].som; if (!s) return m; const o = { ...m }; for (const k in s) o[k] = typeof s[k] === 'function' ? s[k](m[k] || 0) : s[k]; return o; };
 
 // ---------- desenhos dos adesivos: 21 faixas de 512 x 84 na folha da frota ----------
-export const CELE = Object.fromEntries(Array.from({ length: 21 }, (_, i) => ['e' + i, [i % 2 * 512, 1112 + (i >> 1) * 84, 512, 84]]));
+export const CELE = Object.fromEntries(Array.from({ length: 22 }, (_, i) => ['e' + i, [i % 2 * 512, 1112 + (i >> 1) * 84, 512, 84]]));
 export function pintaEst(g0, c, t) {
   const F = 'Anton,Impact,Arial', pol = (g, cor, ...p) => { g.fillStyle = cor; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); }, bola = (g, x, y, r, cor) => { g.fillStyle = cor; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
   const xadrez = (g, x0, x1, y0, n, q, a, b) => { for (let j = 0; j < n; j++) for (let x = x0, k = 0; x < x1; x += q, k++) { const cor = (j + k) % 2 ? a : b; if (!cor) continue; g.fillStyle = cor; g.fillRect(x, y0 + j * q, Math.min(q, x1 - x), q); } };
@@ -85,6 +88,7 @@ export function pintaEst(g0, c, t) {
   d('e17', g => { [[40, 44, 30, '#f4efe2', '#f0b02a'], [112, 30, 20, '#e2574a', '#ffe08a'], [178, 52, 27, '#f0c24a', '#a8432a'], [258, 34, 24, '#f4efe2', '#e2574a'], [330, 54, 25, '#e2574a', '#ffe08a'], [404, 32, 26, '#f0c24a', '#a8432a'], [470, 52, 26, '#f4efe2', '#f0b02a']].forEach(([x, y, r, a, b]) => { for (let k = 0; k < 6; k++) bola(g, x + Math.cos(k * 1.047) * r * .62, y + Math.sin(k * 1.047) * r * .62, r * .42, a); bola(g, x, y, r * .34, b); }); });
   d('e18', g => { pol(g, '#ffd23a', [6, 48], [150, 26], [138, 42], [270, 22], [254, 42], [400, 20], [384, 40], [508, 30], [366, 66], [382, 50], [240, 70], [256, 54], [120, 74], [134, 58]); });
   d('e19', g => { g.strokeStyle = '#1d2226'; g.fillStyle = '#1d2226'; for (const x of [70, 256, 442]) { g.fillRect(x - 3, 6, 7, 78); g.fillRect(x - 26, 12, 58, 5); g.fillRect(x - 20, 26, 46, 4); g.fillRect(x + 6, 32, 17, 22); } g.lineWidth = 2.2; for (const [y, s] of [[12, 16], [14, 26], [27, 18], [28, 32], [30, 24]]) for (const [a, b] of [[-116, 70], [70, 256], [256, 442], [442, 628]]) { g.beginPath(); g.moveTo(a, y); g.quadraticCurveTo((a + b) / 2, y + s, b, y); g.stroke(); } });
+  d('e21', g => { t('POLÍCIA', 208, 45, `700 66px ${F}`, '#1d3f7d'); t('RONDA', 442, 26, '700 24px Arial', '#1d3f7d'); t('27-0416', 442, 56, `700 28px ${F}`, '#1d3f7d'); pol(g, '#1d3f7d', [18, 14], [38, 6], [58, 14], [56, 50], [38, 76], [20, 50]); pol(g, '#7fb2dc', [24, 19], [38, 13], [52, 19], [50, 47], [38, 67], [26, 47]); pol(g, '#e7e8e4', [28, 52], [38, 28], [48, 52]); g.fillStyle = '#7fb2dc'; g.fillRect(0, 78, 512, 6); });
   d('e20', g => { t('ENERGIA QUASE LIMPA', 292, 45, `700 41px ${F}`, '#1f7a44'); g.fillStyle = '#2f9a5a'; g.beginPath(); g.moveTo(20, 70); g.bezierCurveTo(10, 20, 50, 10, 96, 12); g.bezierCurveTo(98, 50, 70, 80, 20, 70); g.fill(); g.strokeStyle = '#eaf4e6'; g.lineWidth = 3; g.beginPath(); g.moveTo(22, 70); g.quadraticCurveTo(50, 40, 78, 26); g.stroke(); });
 }
 // penduricalho do retrovisor

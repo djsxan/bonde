@@ -63,7 +63,7 @@ export class Eventos {
   constructor(C) { this.C = C; this.g = new T.Group(); this.l = []; this.tq = 0; C.cena.add(this.g); }
   limpar() { const C = this.C; C.cena.remove(this.g); this.g.traverse(o => { if (o.userData.meu) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); for (const t of C.tralha) t.ev = 0; C.tralha = C.tralha.filter(t => { if (t.evs) t.m.removeFromParent(); return !t.evs; }); this.g = new T.Group(); C.cena.add(this.g); this.l = []; P.evs = []; for (const r of P.ramos) r.fora = 0; limpaEventos(); }
   montar() {
-    this.limpar(); pecas(); const C = this.C; if (C.modo === 'passeio' || C.semEventos) return; const R = sorteio(77), leve = C.leve;
+    this.limpar(); pecas(); const C = this.C; if (C.modo === 'passeio' || C.modo === 'fuga' || C.semEventos) return; const R = sorteio(77), leve = C.leve;
     for (const e of planejar(C, C.modo === 'tempo')) { const G = new T.Group(); this.g.add(G); e.G = G; e.gente = []; e.pisca = []; e.fx = []; const s = e.lado, som = (m, x = 1) => { m.castShadow = !leve && !!x; m.receiveShadow = true; m.userData.meu = 1; return m; };
       const V4 = (g, i, lat, ry = 0, mat = MAT, y = 0) => { const q = ponto(i, lat), m = som(new T.Mesh(g.isBufferGeometry ? g : g.fim(), mat)); m.position.set(q.x, q.y + y, q.z); m.rotation.y = -q.a + ry; G.add(m); return m; };
       // linha da barreira, sempre rente ao limite de verdade
