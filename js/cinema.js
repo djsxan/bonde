@@ -3,7 +3,7 @@
 import { T } from './geo.js';
 import { P, ponto } from './pista.js';
 import { andarAtor } from './real.js';
-import { pessoa } from './gente.js';
+import { corpoPiloto } from './elenco.js';
 import { FALAS } from './provoca.js';
 const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, suave = u => u * u * (3 - 2 * u), a1 = new V(), a2 = new V(), um = l => l[Math.random() * l.length | 0];
 const noCarro = (c, x, y, z, o) => { const S = Math.sin(c.yaw), K = Math.cos(c.yaw); return o.set(c.p.x + K * x - S * z, c.p.y + y, c.p.z + S * x + K * z); };
@@ -25,11 +25,9 @@ export function gesto(u, o, jeito, t, y0 = 0) {
   if (jeito === 'cabisbaixo') { ab = .05; x = .13; }
   u.ab.value = ab; o.position.y = y0 + y; o.rotation.x = x;
 }
-// dois corpos só dos pilotos, de braço solto, para o gesto sair inteiro
-const CORPO = {}, corpoDe = f => CORPO[f] ||= pessoa(f ? { fem: 1, baixo: 'calca', manga: .3, pose: 'solta', cab: { corte: 'longo' } } : { forte: 1.05, baixo: 'calca', pose: 'solta', cab: { corte: 'curto', bone: '#23272c' } });
 export function pilotoFora(C, c, k) {
-  if (!C.povo) return null; const [m, u, d] = andarAtor(C.povo.g.mat), fem = +/Dona|Tia/.test(c.nomeReal || c.nome), o = new T.Mesh(corpoDe(fem), m);
-  o.customDepthMaterial = d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; u.sem.value = (.13 + k * .317) % 1; u.cam.value.set(c.m.roupa || '#c9a452'); return { o, u, livra() { o.removeFromParent(); m.dispose(); d.dispose(); } };
+  if (!C.povo) return null; const [m, u, d] = andarAtor(C.povo.g.mat), gm = corpoPiloto(c.m), o = new T.Mesh(gm, m);
+  o.customDepthMaterial = d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; u.sem.value = gm.userData.sem; return { o, u, livra() { o.removeFromParent(); m.dispose(); d.dispose(); } };
 }
 const LAR = { publico: 2.7, rival: 2.3, meu: 2.6 };
 export class Largada {
@@ -37,14 +35,16 @@ export class Largada {
   constructor(C, legenda) {
     this.C = C; this.leg = legenda; this.t = 0; this.k = -1; this.gente = []; const eu = C.eu, w = P.w[10] / 2;
     const riv = C.carros.filter(c => c !== eu), pr = C.op?.rival && riv.find(c => c.nome === C.op.rival), br = riv.slice().sort((a, b) => (b.raiva || 0) - (a.raiva || 0))[0], esc = [pr || (br?.raiva > .3 ? br : riv[0])]; const o2 = riv.find(c => c !== esc[0]); if (o2 && !C.leve) esc.push(o2);
-    C.carros.forEach((c, k) => { const q = pilotoFora(C, c, k); if (!q) return; const sg = c.l.lat > 0 ? -1 : 1; c.partes.piloto && (c.partes.piloto.visible = false); noCarro(c, sg * 1.32, 0, -.25, q.o.position); const l = ponto(Math.max(1, c.l.s ?? 8), (c.l.lat || 0) + sg * 1.32); q.y = l.y; q.o.position.y = l.y; q.o.rotation.y = -c.yaw - sg * .55; q.c = c; q.sg = sg; q.j = c === eu ? 'calmo' : c.raiva > .3 ? 'chama' : JEITO[1 + k % 3]; C.cena.add(q.o); this.gente.push(q); });
+    C.carros.forEach((c, k) => { const q = pilotoFora(C, c, k); if (!q) return; const sg = c.l.lat > 0 ? -1 : 1; c.partes.piloto && (c.partes.piloto.visible = false); noCarro(c, sg * 1.32, 0, -.25, q.o.position); const l = ponto(Math.max(1, c.l.s ?? 8), (c.l.lat || 0) + sg * 1.32); q.y = l.y; q.o.position.y = l.y; q.x = q.o.position.x; q.z = q.o.position.z; q.at = Math.random() * .35; q.o.rotation.y = -c.yaw - sg * .55; q.c = c; q.sg = sg; q.j = c === eu ? 'calmo' : c.raiva > .3 ? 'chama' : JEITO[1 + k % 3]; C.cena.add(q.o); this.gente.push(q); });
     this.cenas = [['publico', null], ...esc.filter(Boolean).map(c => ['rival', c]), ['meu', eu]]; this.lado = w > 4 ? 1 : -1; C.torcida = 1;
   }
   get fim() { return this.k >= this.cenas.length; }
   passo(dt) {
     this.t += dt; const C = this.C; C.torcida = 1; this.tt = (this.tt || 0) + dt; if (this.k < 0 || this.t > LAR[this.cenas[this.k][0]]) { this.k++; this.t = 0; if (this.fim) return false; const [n, c] = this.cenas[this.k]; this.leg(n === 'publico' ? [P.pista.nome, P.pista.sub || ''] : n === 'meu' ? ['Você', c.m.nome] : [c.nomeReal || c.nome, C.op?.camp && FALAS[c.nome]?.larga ? `“${um(FALAS[c.nome].larga)}”` : c.raiva > .3 ? 'Não esqueceu de você' : c.m.nome]); }
-    for (const q of this.gente) gesto(q.u, q.o, q.j, this.t, q.y); const [n, c] = this.cenas[this.k]; for (const o of C.carros) if (!o.m.ev) o.rpm = o === c && n === 'rival' ? .2 + .55 * Math.max(0, Math.sin(this.t * 4.6)) ** 2 : .14; return true;
+    for (const q of this.gente) this.k ? gesto(q.u, q.o, q.j, this.t, q.y) : this.chega(q); const [n, c] = this.cenas[this.k]; for (const o of C.carros) if (!o.m.ev) o.rpm = o === c && n === 'rival' ? .2 + .55 * Math.max(0, Math.sin(this.t * 4.6)) ** 2 : .14; return true;
   }
+  // enquanto a câmera mostra o público, cada um vem andando até a porta do seu carro
+  chega(q) { const D = 3.4, f = cl((this.t - q.at) / 2.1, 0, 1), an = f < 1 ? 1 : 0, c = q.c, S = Math.sin(c.yaw), K = Math.cos(c.yaw), r = D * (1 - f); q.o.position.set(q.x + S * r, q.y, q.z - K * r); q.o.rotation.x = 0; const v = suave(cl((f - .82) / .18, 0, 1)); q.o.rotation.y = -c.yaw + Math.PI * (1 - v) * q.sg - q.sg * .55 * v; q.u.ab.value = 0; q.u.amp.value = f > 0 && an ? .85 * Math.min(1, (1 - f) * 6 + .15) : 0; q.u.fase.value = f * D * 3.6; }
   camera(cam, calmo) {
     if (this.k < 0 || this.fim) return; const [n, c] = this.cenas[this.k], u = suave(calmo ? .5 : cl(this.t / LAR[n], 0, 1)), w = P.w[12] / 2;
     if (n === 'publico') { const L = -1, l = Math.max(1.2, w - Math.max(1.1, P.rua[14] || 0)); naPista(17.5 - u * 2.6, L * l, 1.55 + u * .5, a1); naPista(7.5, .6 - L * 1.4, 1.1, a2); lente(cam, a1, a2, 46); return; }

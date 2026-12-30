@@ -176,6 +176,32 @@ PISTAS[11].atalhos.push(porBaixo(736, 850, 1, 'Mergulhão de Niterói', 'garagem
       porPredio(84, -1, 'Gafieira do Largo', [[115, -.9, 2], [126, -2.2, 3]], { tema: 'antigo', placa: '#5a1f2a', fach: ['ecletico', 'sobrado', 'ecletico'], cores: ['#ecdcae', '#c892a0', '#e8d9b8'] }), porPredio(296, 1, 'Livraria da Avenida', [[327, -.9, 2], [338, -2.2, 3]], { tema: 'sobrado', placa: '#23382f', fach: ['ecletico', 'sobrado', 'ecletico'], cores: ['#e6d9c4', '#8fb4b8', '#ecdcae'] }),
       porBaixo(372, 446, -1, 'Metrô da Uruguaiana', 'metro', { estacao: [400, 414], nomeE: 'URUGUAIANA' }), porBaixo(592, 724, -1, 'Mergulhão da Praça XV', 'garagem', { tunel: 1 }), porPredio(770, -1, 'Palacete do Castelo', [[801, -.9, 2], [812, -2.2, 3]], { tema: 'antigo', placa: '#2a2f4a', fach: ['ecletico', 'pedra', 'ecletico'], cores: ['#f4eee0', '#e6d9c4', '#d8cfb8'] }), secreta(180, 226, -1, 'Sebo da Chuva', 'sebo')] }); }
 // uma passagem secreta por pista: sem placa, sem aviso
+// PASSAGENS NOVAS nas pistas antigas, nos trechos que eram só reta. Cada uma tem altura e saltos diferentes: s1 curta, s2 em escada, s3 comprida de telhado em telhado
+{ const s1 = d => [[d + 31, -.9, 2], [d + 42, -2.2, 3]], s2 = d => [[d + 30, -1.3, 2], [d + 41, -1.3, 2], [d + 52, -1.5, 3]], s3 = d => [[d + 31, -.6, 3], [d + 45, -.8, 2], [d + 58, -.8, 3], [d + 70, -1.4, 3]], C1 = ['#e2d6c2', '#d2c4b8', '#e8dccf'], C2 = ['#f4ead2', '#ffffff', '#dfe0da'], C3 = ['#ecdcae', '#c892a0', '#8fb4b8'];
+  const N = (k, de, lado, nome, tema, S, placa, fach, cores, o = {}) => PISTAS[k].atalhos.push(porPredio(de, lado, nome, S(de), { tema, placa, fach, cores, total: S === s3 ? 100 : S === s2 ? 84 : 72, alto: S === s1 ? 7.4 : 8, ...o }));
+  N(0, 60, 1, 'Depósito da Grota', 'armazem', s1, '#5a2f22', ['tijolo', 'reboco', 'tijolo'], C1);
+  N(0, 1690, 1, 'Confecção da Penha', 'fabrica', s1, '#2f4f6a', ['reboco', 'janela', 'tijolo'], C3);
+  N(2, 392, -1, 'Retífica da Maré', 'fabrica', s2, '#8a5a1a', ['tijolo', 'brise', 'tijolo'], C1);
+  N(2, 506, -1, 'Depósito da Linha do Trem', 'armazem', s1, '#5a2f22', ['tijolo', 'pedra', 'tijolo'], C1);
+  N(2, 1246, -1, 'Clube da Água Santa', 'antigo', s2, '#2a2f4a', ['reboco', 'pedra', 'janela'], C2);
+  N(2, 2616, 1, 'Pousada da Covanca', 'ruina', s1, '#4a4f3a', ['pedra', 'pedra', 'pedra'], ['#a9a58c', '#9a967f', '#a5a088']);
+  N(3, 276, 1, 'Armazém da Gamboa', 'armazem', s1, '#5a2f22', ['tijolo', 'pedra', 'tijolo'], C1);
+  N(4, 440, 1, 'Mercado da Rua Larga', 'mercado', s1, '#a8332a', ['sobrado', 'ecletico', 'sobrado'], C3);
+  N(4, 640, 1, 'Trapiche da Saúde', 'armazem', s1, '#3a4a2f', ['tijolo', 'pedra', 'tijolo'], C1);
+  N(5, 1112, 1, 'Hotel da Joatinga', 'hotel', s1, '#3a5a6a', ['varanda', 'moderno', 'varanda'], C2);
+  N(6, 1300, -1, 'Mercado da Gávea', 'mercado', s1, '#a8332a', ['reboco', 'janela', 'reboco'], C3);
+  N(8, 1236, 1, 'Casarão da Lapa', 'antigo', s1, '#5a1f2a', ['ecletico', 'sobrado', 'ecletico'], C3);
+  N(9, 420, -1, 'Tecelagem de São Cristóvão', 'fabrica', s3, '#2f4f6a', ['tijolo', 'pedra', 'tijolo'], C1);
+  PISTAS[9].atalhos.push(porBaixo(560, 660, -1, 'Galeria da Leopoldina', 'galeria'));
+  N(9, 1104, -1, 'Frigorífico do Fundão', 'armazem', s2, '#2a5a7a', ['brise', 'janela', 'brise'], C2);
+  N(9, 1700, -1, 'Gráfica da Avenida', 'fabrica', s2, '#8a5a1a', ['janela', 'brise', 'janela'], C2);
+  N(9, 2100, -1, 'Garagem dos Ônibus', 'armazem', s3, '#3a4a2f', ['tijolo', 'reboco', 'tijolo'], C1);
+  N(10, 292, -1, 'Cinema da Conde de Bonfim', 'antigo', s1, '#5a1f2a', ['ecletico', 'moderno', 'ecletico'], C3);
+  N(10, 984, -1, 'Shopping da Varnhagen', 'galeria', s2, '#1f4f58', ['moderno', 'varanda', 'moderno'], C2);
+  N(10, 1360, 1, 'Fábrica da Tijuca', 'fabrica', s1, '#8a5a1a', ['tijolo', 'pedra', 'tijolo'], C1);
+  N(11, 868, 1, 'Mercado de Niterói', 'mercado', s1, '#a8332a', ['ecletico', 'reboco', 'ecletico'], C3);
+  N(11, 1970, -1, 'Clube de São Francisco', 'antigo', s2, '#2a2f4a', ['varanda', 'moderno', 'varanda'], C2);
+}
 [[0, 1200, 1246, 1, 'Ferro-Velho do Morro', 'ferro'], [1, 704, 750, 1, 'Galeria Maré Mansa', 'galeria'], [2, 2104, 2150, 1, 'Galpão da Transportadora', 'carga'], [3, 1460, 1506, 1, 'Mercado do Camelô', 'camelo'], [4, 1240, 1286, -1, 'Gafieira Lua Cheia', 'gafieira'], [5, 1800, 1846, 1, 'Obra sem Vigia', 'obra'], [6, 356, 402, -1, 'Garagem do Clube', 'clube'], [7, 1304, 1350, 1, 'Viveiro da Serra', 'viveiro'], [8, 298, 344, 1, 'Oficina do Bonde', 'bonde'], [9, 1676, 1722, 1, 'Depósito Três Irmãos', 'deposito'], [10, 1556, 1602, 1, 'Barracão da Curva', 'samba'], [11, 1168, 1214, 1, 'Estaleiro Água Mansa', 'estaleiro']].forEach(([k, ...a]) => PISTAS[k].atalhos.push(secreta(...a)));
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -273,7 +299,7 @@ export function ponto(s, lat = 0, alt = 0) {
 const SEGURA = { galeria: .86, metro: .94, garagem: 1, viaduto: 1, avenida: 1, rodovia: 1.03, asfalto: 1, rua: .97, mata: .9, beco: .9, laje: .92, trilho: .86, pedra: .8, escada: .8, terra: .66, areia: .55 }, CHUVA = { pedra: .62, trilho: .64, escada: .55, laje: .7, terra: .72, areia: 1.05 };
 export const pisoEm = i => SEGURA[P.tipo[i]] ? P.tipo[i] : ZONAS[P.zona[i]]?.piso || 'rua';
 export const MU = 15.8; // m/s² em asfalto seco: 0,93 da gravidade do jogo
-export const segura = (i, molhado) => { const p = pisoEm(i); return (SEGURA[p] || .95) * (molhado ? CHUVA[p] || .74 : 1); };
+export const segura = (i, molhado) => { const p = pisoEm(i); return (SEGURA[p] || .95) * (molhado ? 1 - (1 - (CHUVA[p] || .74)) * Math.min(1, molhado) - (molhado < .7 ? .05 * Math.min(1, molhado * 4) : 0) : 1); };
 export function limite(raw, molhado = 0) { const ad = segura(raw | 0, molhado), freio = 10.5 * ad; let m = 99; for (let j = 0; j < 38; j++) { const i = adiante(raw, j) | 0, k = Math.max(Math.abs(P.k[i] || 0), P.kj?.[i] || 0); if (k > .006) m = Math.min(m, Math.sqrt(MU * .98 * segura(i, molhado) / k + 2 * freio * Math.max(0, j - 1) * PASSO)); } return m; }
 // anda "d" amostras para a frente; se o atalho acaba, continua na pista principal
 export function adiante(raw, d) {

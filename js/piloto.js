@@ -52,7 +52,7 @@ export function pilotar(C, c, dt) {
   }
   if (c.fecha !== undefined && no && !vaoPerto && !aperta) alvo = cl(c.fecha, -M, M);
   // ERRO: chega tarde na freada e espalha; mais comum com alguém pressionando
-  const vb = T.V[c.molhado ? 1 : 0], vmA = no ? vb[adiante(i, 1) | 0] : limite(raw, c.molhado) * 1.02, freada = no && v > vmA * .97 && v > 17;
+  const vb = T.V[c.molhado > .4 ? 1 : 0], vmA = no ? vb[adiante(i, 1) | 0] : limite(raw, c.molhado) * 1.02, freada = no && v > vmA * .97 && v > 17;
   if (freada && !(c.errou > t) && !eu) { c.errou = t + 9; const p = [.2, .12, .06][niv] * (1.5 - J.frio) * (B && db < 14 ? 1.8 : 1) * (B === C.eu && c.colado > 2 ? 1.5 - J.frio * .5 : 1) * (c.molhado ? 1.6 : 1); if (Math.random() < p) { c.er = t + rnd(.35, .7); c.el = -(c.cv || 1); } }
   if (c.er > t) { folga = 1.35; alvo += c.el * 2.2; }
   // caminho livre: compara faixas e foge de quem vai fechar a passagem nos próximos segundos

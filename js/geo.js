@@ -43,9 +43,15 @@ export const MAT = brilho(new T.MeshLambertMaterial({ vertexColors: true, side: 
 // vidro de verdade: escurece, reflete o céu e deixa ver o piloto
 export const MATG = new T.MeshStandardMaterial({ color: '#0c1416', transparent: true, opacity: .5, roughness: .04, metalness: 0, envMapIntensity: 1.5, depthWrite: false, side: T.DoubleSide }); refletir(MATG, '1.');
 // lataria: "lus" vai de 0 (fosco) a 1 (pintura encerada); acima de 1 é vidro
+export const LATA = { value: 0 }; // quanto a lataria está molhada
 export const MATC = (() => { const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, envMapIntensity: .8 }); m.onBeforeCompile = s => {
-  s.vertexShader = 'attribute float glow,lus; varying float vGlow,vLus;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=glow;vLus=lus;');
-  s.fragmentShader = 'varying float vGlow,vLus;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vGlow;').replace('#include <opaque_fragment>', 'if(vLus>1.&&vGlow<.01)outgoingLight*=vec3(.27,.24,.21);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.9,.17,min(vLus,1.));if(vLus>1.)roughnessFactor=.05;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vLus>1.?0.:vLus*.3;');
+  s.vertexShader = 'attribute float glow,lus; varying float vGlow,vLus;varying vec3 vPo,vNo;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow=glow;vLus=lus;vPo=position;vNo=normal;'); s.uniforms.lata = LATA;
+  // gota de chuva parada na pintura e escorrendo nas laterais: só de perto
+  s.fragmentShader = `varying float vGlow,vLus;varying vec3 vPo,vNo;uniform float lata;
+float hL(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
+float gL(vec2 g){vec2 i=floor(g),f=fract(g)-.5;float h=hL(i);if(h<.5)return 0.;vec2 o=f-(vec2(hL(i+3.1),hL(i+7.7))-.5)*.5;float R=.14+.24*hL(i+1.7),l=dot(o,o)/(R*R);return l<1.?sqrt(1.-l)*R:0.;}
+` + s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+if(lata>.05&&vGlow<.01&&vLus>.3&&vViewPosition.z<18.){vec3 an=abs(vNo);vec2 g=an.y>.6?vPo.xz:an.x>an.z?vPo.zy:vPo.xy;float hh=gL(g*13.)*1.5+gL(g*29.+9.)*.7*smoothstep(6.5,3.5,vViewPosition.z);if(an.y<.6)hh+=gL(vec2(g.x*12.,g.y*3.))*1.2;hh*=.011*lata*smoothstep(13.,4.,vViewPosition.z)*smoothstep(1.7,2.6,vViewPosition.z);vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);vec3 nn=abs(dt)*normal-gr;if(dot(nn,nn)>1e-16)normal=normalize(nn);}`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb*vGlow;').replace('#include <opaque_fragment>', 'if(vLus>1.&&vGlow<.01)outgoingLight*=vec3(.27,.24,.21);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(.9,.17,min(vLus,1.));if(vLus>1.)roughnessFactor=.05;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=vLus>1.?0.:vLus*.3;');
 }; return refletir(m, 'vLus>1.?.6:smoothstep(.35,.8,vLus)'); })();
 const C = new T.Color(), V = T.Vector3;
 export class Geo {

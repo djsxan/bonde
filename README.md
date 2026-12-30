@@ -93,6 +93,7 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/salas.js` | O que existe dentro de cada prédio atravessado, por tema |
 | `js/estilo.js` | Estilo de cada carro: rodas, adesivos, escapamento e interior |
 | `js/cinema.js` | Cenas da largada e da chegada, gestos dos pilotos |
+| `js/elenco.js` | Rosto, roupa e corpo de cada piloto |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

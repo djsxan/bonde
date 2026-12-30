@@ -24,7 +24,7 @@ export const PECAS = { capo: [0, -1, .5], paraF: [0, -1.15, 0], paraT: [0, 1.15,
 const RODA = [[-.72, -1.3], [.72, -1.3], [-.72, 1.3], [.72, 1.3]];
 const modeloGeo = {};
 // geometrias prontas: ao trocar de estilo na garagem, as mais antigas saem da memória
-const chaveG = m => m.id + m.cor + chaveVis(m.vis) + chaveEst(m) + (m.remendo ? 'r' : '');
+const chaveG = m => m.id + m.cor + chaveVis(m.vis) + chaveEst(m) + (m.remendo ? 'r' : '') + (m.quem || '');
 export function poda(fica) { const l = Object.keys(modeloGeo), f = chaveG(fica); for (const k of l) { if (Object.keys(modeloGeo).length < 12) return; if (k === f) continue; const q = modeloGeo[k]; for (const g of [...Object.values(q.g), q.r, q.r2, ...Object.values(q.luz), ...q.dec.map(d => d[1])]) g?.dispose(); delete modeloGeo[k]; } }
 const gerar = m => modeloGeo[chaveG(m)] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), luz: { f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
 import { MATC, MATG } from './geo.js';
