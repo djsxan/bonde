@@ -85,6 +85,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/vitrines.js` | Pintura das lojas e portarias no térreo dos prédios |
 | `js/fundos.js` | Casas, bosques e estacionamentos no miolo vazio das quadras |
 | `js/predios.js` | Caminhos por dentro dos prédios da orla: vitrine, garagem, escritório e lajes |
+| `js/descida.js` | Pista Descida da Rocinha: a Estrada da Gávea ao contrário, até a praia |
+| `js/campeonato.js` | Campeonato: copas, pontos, tabela e rival principal |
+| `js/calcada.js` | Objetos da calçada que voam e quebram, vitrine que trinca |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

@@ -10,6 +10,7 @@ import { criarLente } from './luz.js';
 import { Tutor } from './tutor.js';
 import { Corrida, TIMES, RIVAIS } from './corrida.js';
 import { Carreira, ETAPAS, PECAS_OF, PRECOS, CORES, PINTAR, reais, TIPO, CAPS, VISTO, precisa } from './carreira.js';
+import { Campeonato, COPAS, NIVEIS, EXTRA } from './campeonato.js';
 import { MODOS, NOMES, chave, guardado } from './modos.js';
 import { Volante } from './volante.js';
 import { clima, HORAS, TEMPOS } from './clima.js';
@@ -38,7 +39,7 @@ const ui = {
   zona(z) { $('zn').textContent = ZONAS[z].nome; $('zf').textContent = ZONAS[z].nome + ': ' + ZONAS[z].frase; $('zona').classList.add('on'); znT = 2; },
   atalho(r) { const n = achados.has(r.nome); ui.aviso((r.segredo ? n ? 'Passagem secreta: ' : 'Você achou uma passagem secreta! ' : n ? 'Atalho: ' : 'Atalho descoberto: ') + r.nome); if (!n) { achados.add(r.nome); guarda.por({ achados: [...achados] }); novos++; } },
   fim(r, c) {
-    $('rn').textContent = ''; $('brep').hidden = !!rede; if (c.op) { fimCarreira(r, c); return; } if (r.modo !== 'corrida') { fimModo(r, c); return; }
+    $('rn').textContent = ''; $('brep').hidden = !!rede; if (c.op?.camp) { fimCamp(r, c); return; } if (c.op) { fimCarreira(r, c); return; } if (r.modo !== 'corrida') { fimModo(r, c); return; }
     $('denovo').textContent = !rede ? 'De novo' : rede.host ? 'Correr de novo' : 'Voltar à sala'; $('trocar').textContent = rede ? 'Voltar à sala' : 'Voltar ao início'; $('denovo').hidden = !!rede && !rede.host;
     $('rp').style.fontSize = ''; const ch = 'melhor' + pista + 'e', m = salvo[ch]; if (!m || r.t < m) { salvo[ch] = r.t; guarda.por({ [ch]: r.t }); } $('rt').textContent = ['Dono da rua', 'Faltou um palmo', 'Subiu no pódio', 'Chegou inteiro?', 'Chegou, tá valendo', 'O baile é que importa'][r.pos - 1]; $('rp').textContent = `${r.pos}º`;
     $('rl').replaceChildren(...[['Tempo', tempo(r.t)], ['Melhor tempo', tempo(salvo[ch])], ['Atalhos novos', novos], ['Peças perdidas', r.perdeu], ['Rodas no fim', `${r.rodas} de 4`], ['Maior voo', r.voo ? `${r.voo.toFixed(1).replace('.', ',')} s` : 'nenhum']].flatMap(([a, b]) => { const x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = a; y.textContent = b; return [x, y]; }));
@@ -76,9 +77,9 @@ $('ant').onclick = () => { som.efeito('papel'); escolher(sel - 1); }; $('prox').
 // a cidade só é montada na hora de correr: escolher pista no menu é imediato
 function comPista(k, f) { if (P.num === k) { f(); return; } if (abrindo) return; abrindo = 1; $('abre').firstElementChild.textContent = PISTAS[k].nome; $('abre').classList.add('on'); setTimeout(() => { abrir(k); mapa(); $('abre').classList.remove('on'); abrindo = 0; f(); }, 80); }
 const tutor = new Tutor((t, bom) => { const e = $('dica'); e.textContent = t; e.hidden = !t; e.classList.toggle('bom', !!bom); document.body.classList.toggle('dica', !!t); }, () => document.body.classList.contains('toque') ? 'toque' : (navigator.getGamepads?.() || []).find(Boolean) ? 'controle' : 'tecla');
-function correr() { if (corrida.op && verFinal) { finalC(); return; } if (corrida.op) { largarEtapa(); return; } if (rede) { rede.host ? rede.largar(pista, nivel, { hora: escHora, tempo: escTempo }) : verSala(); return; } comPista(pista, largada); }
+function correr() { if (corrida.op?.camp) { corrida.estado === 'fim' ? telaCamp() : largarCamp(); return; } if (corrida.op && verFinal) { finalC(); return; } if (corrida.op) { largarEtapa(); return; } if (rede) { rede.host ? rede.largar(pista, nivel, { hora: escHora, tempo: escTempo }) : verSala(); return; } comPista(pista, largada); }
 function largada() { som.ligar(); pausa = false; novos = 0; ceu(); corrida.comecar(sel, nivel, null, MODOS[escModo]); camP.set(0, 0, 0); tela('jogo'); tutor.para(); if (!(guarda.ler().tutor > 0)) tutor.comeca(); }
-const sair = () => { tutor.para(); if (corrida.op) { pausa = false; som.pausar(false); garagem(); return; } if (rede) { if (rede.host) rede.correndo = false; verSala(); return; } menu(); }, menu = () => { pausa = false; som.pausar(false); ceu(); escolher(sel); mapa(); pintaCeu(); tela('menu'); };
+const sair = () => { tutor.para(); if (corrida.op) { const k = corrida.op.camp; pausa = false; som.pausar(false); k ? telaCamp() : garagem(); return; } if (rede) { if (rede.host) rede.correndo = false; verSala(); return; } menu(); }, menu = () => { pausa = false; som.pausar(false); ceu(); escolher(sel); mapa(); pintaCeu(); tela('menu'); };
 $('correr').onclick = correr; $('denovo').onclick = correr; $('trocar').onclick = $('sair').onclick = sair;
 const pausar = v => { if (document.body.dataset.tela !== 'jogo' && document.body.dataset.tela !== 'pausa') return; pausa = v && !rede; if (!rede) som.pausar(v); tela(v ? 'pausa' : 'jogo'); };
 $('bp').onclick = () => pausar(true); $('volta').onclick = () => pausar(false); $('recomeca').onclick = () => { som.pausar(false); correr(); };
@@ -110,6 +111,25 @@ function finalC() {
   $('fzl').replaceChildren(...[['Corridas', e.n], ['Vitórias', e.vit || '—'], ['Dinheiro ganho', reais(e.ganho || e.din)], ['Rivais deixados para trás', `${p} de ${p + g}`], ['Carros na garagem', `${Object.keys(e.tem).length} de ${MODELOS.length}`]].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); tela('final');
 }
 $('fzg').onclick = garagem; $('fzn').onclick = () => { car.outraVolta(); aba = 0; garagem(); falaC('Começou de novo: seu carro e seu dinheiro ficam, os rivais vêm mais rápidos'); };
+// ---------- campeonato ----------
+const camp = new Campeonato(guarda); let copaSel = 0, armado = 0;
+function telaCamp() { armado = 0; corrida.vitrine(camp.e ? camp.e.carro : sel); pintaCamp(); tela('camp'); }
+function pintaCamp() {
+  const c = [], e = camp.e; $('klar').hidden = !e || camp.fim; $('klar').textContent = 'Abandonar o campeonato'; $('kmsg').textContent = '';
+  if (!e) { $('knome').textContent = 'Campeonato'; $('ksub').textContent = `Você corre de ${MODELOS[sel].nome}, no nível ${NIVEIS[nivel]}`; c.push(el('div', 'cap', 'Escolha a copa'));
+    COPAS.forEach((K, i) => { const t = camp.tacas[K.id]; c.push(linha(K.nome, K.desc, `${K.et.length} pistas`, t >= 0 ? `Campeão: ${NIVEIS[t]}` : '', () => { copaSel = i; som.efeito('papel'); pintaCamp(); }, i === copaSel)); }); $('kvai').textContent = 'Começar'; $('kmsg').textContent = 'Chegar na frente do rival principal vale 2 pontos a mais.'; }
+  else { const t = camp.tabela(), r = camp.rival, eu = t.findIndex(x => x.eu), n = camp.copa.et.length; $('knome').textContent = camp.copa.nome; $('ksub').textContent = camp.fim ? (eu ? `Terminou em ${eu + 1}º` : 'Campeão') : `Corrida ${camp.etapa + 1} de ${n}, nível ${NIVEIS[e.nivel]}`; c.push(el('div', 'cap', 'Tabela'));
+    t.forEach((x, i) => { const l = linha(`${i + 1}º ${x.n}`, x.carro + (x.v ? `, ${x.v} ${x.v > 1 ? 'vitórias' : 'vitória'}` : '') + (x.n === r && !camp.fim ? '. Rival principal' : ''), `${x.p} pts`, x.eu && i ? `${t[0].p - x.p} atrás` : x.eu && x.p > t[1].p ? `${x.p - t[1].p} na frente` : '', () => { }, x.eu); l.style.cursor = 'default'; if (x.n === r && !camp.fim) l.style.borderColor = '#ff5a48'; c.push(l); });
+    c.push(el('div', 'cap', 'Corridas')); camp.copa.et.forEach(([k, h, ch], i) => { const v = e.res[i], l = linha(`${i + 1}. ${PISTAS[k].nome}`, [h ? HORAS[h].nome : '', ch ? 'chuva o tempo todo' : ''].filter(Boolean).join(', ') || PISTAS[k].sub.split(', ').slice(0, 2).join(', '), v ? `${v[0]}º` : i === camp.etapa ? 'agora' : '', v ? `+${v[1]} pts` : '', () => { }, i === camp.etapa); l.style.cursor = 'default'; c.push(l); });
+    $('kvai').textContent = camp.fim ? 'Novo campeonato' : 'Correr: ' + PISTAS[camp.copa.et[camp.etapa][0]].nome; if (r && !camp.fim) { const R = t.find(x => x.n === r), d = t[eu].p - R.p; $('kmsg').textContent = `${r} é o rival principal, ${d > 0 ? `${d} ${d > 1 ? 'pontos' : 'ponto'} atrás de você` : d < 0 ? `${-d} ${d < -1 ? 'pontos' : 'ponto'} na sua frente` : 'empatado com você'}.`; } }
+  const L = $('klis'); L.replaceChildren(...c); L.scrollTop = 0;
+}
+function largarCamp() { if (!camp.e || camp.fim) { telaCamp(); return; } const op = camp.largada(), k = camp.copa.et[camp.etapa][0]; comPista(k, () => { pista = k; som.ligar(); som.pausar(false); pausa = false; novos = 0; ceu(op.hora | 0, 0); corrida.comecar(camp.e.carro, camp.e.nivel, op); camP.set(0, 0, 0); tela('jogo'); if (op.rival) setTimeout(() => { if (corrida.op === op) ui.aviso(`Rival principal: ${op.rival}. Chegue na frente dele`); }, 5200); }); }
+function fimCamp(r, c) {
+  const q = camp.terminar(r, c), v = q.fim && q.lugar === 1; if (v) c.festa = 9; $('denovo').hidden = false; $('denovo').textContent = q.fim ? 'Ver o resultado final' : 'Ver a tabela'; $('trocar').textContent = 'Voltar ao início'; $('rq').hidden = true; $('rp').textContent = `${r.pos}º`; $('rt').textContent = v ? 'Campeão' : q.fim ? `Terminou em ${q.lugar}º` : q.bateu ? `Passou ${q.rival}` : r.pos === 1 ? 'Ganhou a corrida' : r.pos <= 3 ? 'Pódio' : 'Somou pouco';
+  $('rl').replaceChildren(...[['Tempo', tempo(r.t)], ['Pontos nesta corrida', `+${q.ganhou}${q.bateu ? ` (${EXTRA} pelo rival)` : ''}`], ['Na tabela', `${q.lugar}º, ${q.t.find(x => x.eu).p} pontos`], [q.lugar === 1 ? 'Segundo colocado' : 'Líder', `${(q.lugar === 1 ? q.t[1] : q.t[0]).n}, ${(q.lugar === 1 ? q.t[1] : q.t[0]).p}`]].flatMap(([a, b]) => [el('dt', '', a), el('dd', '', b)])); $('rn').textContent = q.fim ? '' : q.trocou || !q.rival ? `${q.novo} agora é o rival principal.` : `Falta ${camp.copa.et.length - camp.etapa === 1 ? 'uma corrida' : `correr ${camp.copa.et.length - camp.etapa} vezes`}.`; aoFim(2600);
+}
+$('bcam').onclick = () => { som.efeito('papel'); telaCamp(); }; $('kvol').onclick = () => menu(); $('kvai').onclick = () => { if (!camp.e) { camp.comecar(copaSel, sel, nivel); pintaCamp(); som.efeito('papel'); return; } if (camp.fim) { camp.largar(); telaCamp(); return; } largarCamp(); }; $('klar').onclick = () => { if (armado) { camp.largar(); telaCamp(); } else { armado = 1; $('klar').textContent = 'Toque de novo para abandonar'; } };
 // ---------- com amigos ----------
 // dentro do Claude a página não pode falar com outros aparelhos, então o botão só aparece no site do jogo
 let rede = null, esperaT = 0; const podeRede = !/claude/i.test(location.hostname) && window.top === window; $('amigos').hidden = !podeRede; $('snome').value = salvo.nome || '';

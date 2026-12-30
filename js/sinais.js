@@ -2,14 +2,14 @@
 // Quem corre não é obrigado a parar: fura o sinal por sua conta e risco.
 import { T, Geo } from './geo.js';
 import { P, PASSO, Z, ponto } from './pista.js';
-import { ESQ } from './oeste.js';
+import { ESQ, esqs } from './oeste.js';
 const V = T.Vector3, VERDE = 15, AMARELO = 3, VERM = 11, CICLO = VERDE + AMARELO + VERM, ROUPA = ['#c8423a', '#e2b33a', '#3f8a86', '#e8e2d4', '#5a4a8a', '#4a6a8a', '#d8d2c2', '#2f3a48'];
 let MT = null;
 const semSinal = z => [Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO, Z.TUNEL, Z.AMARELA, Z.VERMELHA, Z.BRASIL, Z.PONTE, Z.JACARE, Z.ENCANTADO, Z.MARE, Z.NIEMEYER, Z.JOA, Z.ALTO, Z.SERRA, Z.SILV, Z.JOATINGA, Z.GROTA, Z.CRUZEIRO, Z.ROCINHA, Z.SANTA].includes(z);
 export class Sinais {
   constructor(C) {
     this.C = C; this.l = []; this.k = 0; P.sinais = this.l; const leve = C.leve, bom = i => { if (i < 90 || i > P.fim - 60 || !(P.rua[i] >= 1.5) || P.livre[i] > 1 || Math.abs(P.k[i]) > .012 || Math.abs(P.sl[i]) > .07 || semSinal(P.zona[i])) return false; for (let j = i - 4; j < i + 5; j++) if (P.vao[j]) return false; return !P.ramos.some(r => Math.abs(r.de - i) < 17 || Math.abs(r.ate - i) < 17) && !C.ofis.some(o => Math.abs(o.s - i) < 13); };
-    const cand = ESQ[P.ct] ? ESQ[P.ct].map(e => e[0]) : Array.from({ length: P.n / 90 | 0 }, (_, k) => 100 + k * 90), max = leve ? 7 : 12; let ult = -99; const pos = []; for (const c of cand.sort((a, b) => a - b)) for (const d of [-2, -4, 2, 4, -7]) { const i = c + d; if (i - ult < 62 || !bom(i)) continue; pos.push(i); ult = i; break; }
+    const cand = ESQ[P.ct] ? esqs().map(e => e[0]) : Array.from({ length: P.n / 90 | 0 }, (_, k) => 100 + k * 90), max = leve ? 7 : 12; let ult = -99; const pos = []; for (const c of cand.sort((a, b) => a - b)) for (const d of [-2, -4, 2, 4, -7]) { const i = c + d; if (i - ult < 62 || !bom(i)) continue; pos.push(i); ult = i; break; }
     while (pos.length > max) { let m = 1e9, k = 1; for (let j = 1; j < pos.length - 1; j++) if (pos[j + 1] - pos[j - 1] < m) { m = pos[j + 1] - pos[j - 1]; k = j; } pos.splice(k, 1); }
     MT ||= [['#ff3420', 5], ['#ffb020', 4.4], ['#28e07a', 3.6]].map(([c, f]) => [new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(f) }), new T.MeshLambertMaterial({ color: new T.Color(c).multiplyScalar(.16) })]);
     for (const i of pos) { const g = new Geo(), lp = [new Geo(), new Geo(), new Geo()], G = new T.Group(), w = P.w[i] / 2, h = w - P.rua[i], q0 = ponto(i), Y = (s, l) => ponto(s, l).y, loc = (dz, l, y = 0) => { const q = ponto(i + dz / PASSO, l); return new V(q.x - q0.x, q.y - q0.y + y, q.z - q0.z); };
