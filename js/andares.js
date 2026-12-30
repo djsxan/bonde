@@ -3,6 +3,7 @@ import { T, Geo, tela } from './geo.js';
 import { P, PASSO, ZONAS, ponto } from './pista.js';
 import { CLOSED } from './rotas.js';
 import { sujar } from './real.js';
+import { miolo } from './predios.js';
 import { casca } from './secreta.js';
 const MATS = {}, V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, H1 = n => { const s = Math.sin(n * 91.7 + 3.1) * 43758.5; return s - Math.floor(s); };
 // ---- buracos no chão: retângulos onde o terreno some, para a rampa aparecer ----
@@ -20,7 +21,7 @@ export const derruba = p => { let cx = 0, cz = 0; for (const q of p) { cx += q[0
 export function andares({ bl, somb, piso, add, leve, alt, letreiro, MATC }) {
   const CIM = MATS.c ||= sujar(new T.MeshLambertMaterial({ color: '#7d7a72', side: T.DoubleSide }), 1.3, .6, 'cimento'), AREIA = MATS.a ||= sujar(new T.MeshLambertMaterial({ color: '#c4a672', side: T.DoubleSide }), .5, .3, 'cimento'), TIJ = ['#9a5a42', '#a8654a', '#8f523c'], REB = ['#d9a93a', '#5f9fb0', '#d8d2c0', '#c9705a', '#8fb06a', '#e0c36a', '#7fb0c4', '#c58fa0'];
   for (const r of P.ramos) {
-    if (!r.via) continue; if (r.segredo) casca(r, { bl, somb, mat: CIM, add, leve }); const G = new Map(), geo = i => { const b = bl(i); return G.get(b) || G.set(b, { g: new Geo(), m: new Map() }).get(b); }, HT = CLOSED[r.pele] || 0;
+    if (!r.via) continue; if (r.segredo) casca(r, { bl, somb, mat: CIM, add, leve }); if (r.pele === 'predio') { miolo(r, { bl, somb, CIM, LAJ: piso('laje', leve), add, leve }); continue; } const G = new Map(), geo = i => { const b = bl(i); return G.get(b) || G.set(b, { g: new Geo(), m: new Map() }).get(b); }, HT = CLOSED[r.pele] || 0;
     const fr = i => { const a = P.a[i], c = Math.cos(a), s = Math.sin(a); return (l, h) => new V(P.x[i] + c * l, P.y[i] + h, P.z[i] + s * l); };
     const chao = (i, mat, a, b, c, d, u) => { const m = geo(i).m, o = m.get(mat) || m.set(mat, { p: [], u: [] }).get(mat); for (const [q, w] of [[a, 0], [b, 1], [c, 2], [a, 0], [c, 2], [d, 3]]) { o.p.push(q.x, q.y, q.z); o.u.push(...u[w]); } };
     const pi = { galeria: 'laje', gruta: 'laje', piscinao: 'laje', metro: 'laje', garagem: 'laje', viaduto: 'asfalto', laje: 'laje' }[r.pele], sala = i => { let v = 0; if (r.pele === 'garagem' && !r.tunel || r.pele === 'piscinao') v = 5.6; if (r.estacao && P.eq[i] > r.estacao[0] && P.eq[i] < r.estacao[1]) v = 5; return v; };
@@ -53,6 +54,7 @@ export function andares({ bl, somb, piso, add, leve, alt, letreiro, MATC }) {
           if (r.pele === 'piscinao') { for (const s of [-1, 1]) if (k % 2 === 0) { const q = A(s * (w0 + .5), 0); g.cil([q.x, q.y, q.z], [q.x, q.y + H, q.z], .42, .42, 12, '#9a988e', .08).cil([q.x, q.y + H - .9, q.z], [q.x, q.y + H, q.z], .42, 1.1, 12, '#9a988e', .08).cil([q.x, q.y, q.z], [q.x, q.y + 1.4, q.z], .43, .43, 12, '#55604f', .06); } Q(-W, .03, W, .03, '#22302d', .08); }
           if (lamp && !est(i)) { for (const s of r.pele === 'metro' ? [k % 2 ? 1 : -1] : [-1, 1]) { const x = s * w0 * (r.pele === 'metro' ? .85 : .45); Q(x - .09, H - .05, x + .09, H - .05, r.pele === 'metro' ? '#fff0c8' : '#f2f8ff', 1.9); } } if (r.tunel && k % 7 === 0) { const q = A(0, H - .3); g.cil(A(0, H - .45).toArray(), B(0, H - .45).toArray(), .4, .4, 10, '#8f9294', .08); }
         }
+        if (r.praia && (sub === 3 || sub === 2 && P.eq[i] > r.praia - 12)) { /* a galeria sai da areia dentro de uma caixa de concreto: o tubo não fica à mostra */ const e = w0 + 1.4, e1 = w1 + 1.4, h = HT + .5; g.quad(A(-e, h), A(e, h), B(e1, h), B(-e1, h), '#b3ac9c').quad(B(-e1, h), B(e1, h), A(e, h), A(-e, h), '#b3ac9c'); for (const s of [-1, 1]) { g.quad(A(s * e, -2), B(s * e1, -2), B(s * e1, h), A(s * e, h), k % 2 ? '#a8a192' : '#a19a8b'); } }
         if (P.sub[i + 1] !== 2 && P.sub[i + 1] !== 3 || sub === 3 && P.eq[i + 1] >= r.praia - 1) { frente(i, r, g, B, w1, HT, P.dy[i + 1], 1); boca = 0; }
       } else if (d < -.12 && !areia) {
         // ---------- rampa aberta: muro de arrimo dos dois lados e mureta em cima ----------

@@ -21,7 +21,7 @@ export function trombadas(C) {
   const L = [], perto = C.eu.p; for (const c of C.carros) if (!c.caiu) L.push(caixa(c, 0, {})); const nc = L.length; for (const o of C.traf) if (o.m.visible && o.m.position.distanceToSquared(perto) < 40000) L.push(caixa(o, 1, {}));
   const at = L.filter(b => b.solto); for (const t of C.tralha) if (t.carro && t.m.visible && (t.cr || !t.fora) && at.some(b => Math.abs(b.x - t.m.position.x) < 9 && Math.abs(b.z - t.m.position.z) < 9)) L.push(caixa(t, 2, {}));
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-    const A = L[i], B = L[j]; if (!A.solto && !B.solto) continue; if (j < nc && !A.o.solto3 && !B.o.solto3 && Math.abs(A.s * B.s + A.c * B.c) > .9) continue; // lado a lado: quem cuida é colidir()
+    const A = L[i], B = L[j]; if (!A.solto && !B.solto) continue; if (!A.k && B.k === 1 && A.o.solta4) continue; if (j < nc && !A.o.solto3 && !B.o.solto3 && Math.abs(A.s * B.s + A.c * B.c) > .9) continue; // lado a lado: quem cuida é colidir()
     const al = A.l + B.l + .6; if (Math.abs(A.x - B.x) > al || Math.abs(A.z - B.z) > al || A.y > B.y + B.h || B.y > A.y + A.h) continue; const r = pega(A, B); if (!r) continue; bate(C, A, B, r); }
 }
 function bate(C, A, B, { nx, nz, pen, x, z }) {
@@ -38,5 +38,5 @@ function leva(C, Q, nx, nz, d, X, F, x, z, outro, rem) {
   if (o.cr) { const k = o.cr; k.v.x += nx * d; k.v.z += nz * d; if (d > 3) k.v.y += Math.min(3, d * .12); if (k.solto3) { k.solto3.w.y -= gira * d * .7; k.solto3.par = 0; } k.parou = 0; Q.vx = k.v.x; Q.vz = k.v.z; return; }
   if (Q.k === 2) { if (d < .4) return; o.fora = 1; o.cr = new Avulso(o.m, 'carro', new V(nx * d, Math.min(4, d * .1), nz * d), cl(gira * d * .7, -5, 5), 0, Math.max(0, o.s | 0), C.efx); Q.solto = true; Q.vx = nx * d; Q.vz = nz * d; return; }
   const a = o.an ?? P.a[cl(o.s | 0, 0, P.n - 1)], v = o.va ?? o.v, ao = nx * Math.sin(a) - nz * Math.cos(a), la = nx * Math.cos(a) + nz * Math.sin(a);
-  if (d > (o.moto ? 1.5 : 4.5)) { C.soltarTraf(o, nx * d, nz * d, cl(gira * d * .7, -5, 5), cl(la * Math.max(0, d - 5) * .3, -4, 4)); Q.solto = true; Q.vx = o.cr.v.x; Q.vz = o.cr.v.z; if (o.moto && outro.o === C.eu) C.ui.aviso('Motoboy no chão! Ele levanta xingando'); } else { o.em = cl((o.em || 0) + la * d * .5, -2, 2); o.v2 = cl(v + ao * d, -14, 14) || .01; }
+  if (d > (o.moto ? 1.5 : 4.5)) { C.soltarTraf(o, nx * d, nz * d, cl(gira * d * .7, -5, 5), cl(la * Math.max(0, d - 5) * .3, -4, 4)); Q.solto = true; Q.vx = o.cr.v.x; Q.vz = o.cr.v.z; if (o.moto && outro.o === C.eu) C.ui.aviso('Motoboy no chão! Ele levanta xingando'); } else { o.em = cl((o.em || 0) + la * d * .5, -2, 2); o.v2 = cl(v + ao * d, -14, 14) || .01; if (d > 1.1 && !o.trem) o.batido = 1; }
 }

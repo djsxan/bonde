@@ -58,7 +58,7 @@ export function casca(r, { bl, somb, mat, add, leve }) {
   // letreiro na frente que dá para a rua
   { const i = p0 + p1 >> 1, A = fr(i), y = lisa ? 4.15 : te.casca === 'obra' ? 1.6 : 4.55, q = A(-W - .48, y), map = tela(1024, 110, (c, w, h) => { c.fillStyle = cor2; c.fillRect(0, 0, w, h); c.fillStyle = '#f2ead8'; c.font = '700 78px "Arial Narrow","Archivo Narrow",Arial'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(te.letra, w / 2, h / 2 + 5, w - 60); }), m = new T.Mesh(new T.PlaneGeometry(9.6, 1.02), new T.MeshLambertMaterial({ map, side: T.DoubleSide, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: .22 })); m.position.copy(q); m.rotation.y = -P.a[i] - L * Math.PI / 2; bl(i).add(m); }
 }
-function dentro(t, { g, i, k, Q, cx, por, em, m, W, X, leve, L, ry }) {
+export function dentro(t, { g, i, k, Q, cx, por, em, m, W, X, leve, L, ry }) {
   const c = REDE[(k * 5 + 3) % 8], h = H(i * 2.3), cilH = (l, y, u, raio, c, comp = .5) => { const a = em(l - comp / 2, y, u), b = em(l + comp / 2, y, u); g.cil(a, b, raio, raio, 12, c); }, gente = (l = m + .4, u = h) => { if (!leve || k % 3 === 0) por('gente', l, u, .01, c, L > 0 ? 1.57 : -1.57); };
   // prateleira ou bancada encostada na parede do fundo
   const estante = (co, n = 4) => { for (const u of [.04, .96]) cx(X - .5, 1.6, u, .8, 3.2, .07, '#3f474a'); for (let j = 0; j < n; j++) { cx(X - .5, .25 + j * .85, .5, .85, .06, 3.7, '#59615f'); if (!leve || j % 2) for (let q = 0; q < 5; q++) cx(X - .5, .5 + j * .85, .12 + q * .19, .5 + H(k + q) * .2, .3 + H(k * 3 + q + j) * .25, .5, co[(q + j + k) % co.length]); } };
