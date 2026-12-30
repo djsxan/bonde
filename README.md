@@ -68,7 +68,7 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/pecas.js` | peças da oficina que aparecem no carro |
 | `js/tijuca.js` | dados reais da Volta do Maracanã: ruas, relevo e prédios da Prefeitura |
 | `js/maracana.js` | o estádio, o Maracanãzinho, a estação, os trens e o canal |
-| `js/bairros.js` | som de cada bairro e eco nos prédios e no túnel, calculados na hora |
+| `js/bairros.js` | som de cada bairro e eco nos prédios e no túnel, com gravações |
 | `js/niteroi.js` | dados reais da Travessia de Niterói: ruas, costa, relevo, lotes e prédios (dados abertos da Prefeitura de Niterói) |
 | `js/baia.js` | a Ponte, navios, barca, o museu, Itapuca e Icaraí |
 | `js/sinais.js` | sinal de trânsito que abre e fecha, faixa e gente atravessando |
@@ -79,6 +79,8 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/largo.js` | Canteiros, cafés, bancas, pracinhas e estacionamentos entre a calçada e o prédio |
 | `js/rotas.js` | Desenha os caminhos por baixo (galeria, metrô, garagem, mergulhão), por cima (viaduto) e pelas lajes, seguindo a rua real |
 | `js/andares.js` | Constrói esses caminhos: rampas, túneis, viadutos, lajes e bocas na praia |
+| `js/gravacoes.js` | Gravações reais em domínio público (autores em SONS.md) |
+| `js/fita.js` | Toca as gravações: laços, golpes e trechos |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

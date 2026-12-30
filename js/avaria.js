@@ -1,6 +1,6 @@
 // AVARIA: carro que apanhou demais para, solta fumaça e volta remendado poucos segundos depois.
 import { T } from './geo.js';
-import { P } from './pista.js';
+import { P, local } from './pista.js';
 import { efeito, pancada } from './som.js';
 const EY = new T.Vector3(0, 1, 0), rnd = (a, b) => a + Math.random() * (b - a), cl = (v, a, b) => v < a ? a : v > b ? b : v;
 export const FORA = 3.5, REPARO = 2.6; // segundos parado: motor morto e remendo pedido pelo piloto
@@ -16,9 +16,9 @@ export class Avaria {
   // remendo na hora: encosta, a galera ajeita e volta. Custa poucos segundos e serve em qualquer ponto da rua
   remendar(c) { const C = this.c; if (c.destruido > 0 || c.fim || c.fora || c.caiu || c.solto3 || C.estado !== 'corre' || !(c.ruim || c.casco < 70 || c.pecas < 8)) return false; c.destruido = REPARO; c.reparo = 1; if (this.perto(c.p)) efeito('oficina'); if (c === C.eu) C.ui.aviso('Remendando na rua…'); return true; }
   esperar(c, dt) {
-    const C = this.c; c.destruido -= dt; if (c.reparo && c.l.r < 0 && !c.solto3) { const a = c.l.a, L = P.w[c.l.i] / 2 - (P.rua[c.l.i] || 0) - 1.4, d = (L - c.l.lat) * Math.min(1, dt * 1.6); c.p.x += Math.cos(a) * d; c.p.z += Math.sin(a) * d; c.yaw += Math.atan2(Math.sin(a - c.yaw), Math.cos(a - c.yaw)) * Math.min(1, dt * 4); c.q.setFromAxisAngle(EY, -c.yaw); } if (this.perto(c.p) && Math.random() < .45) { const s = Math.sin(c.yaw), k = Math.cos(c.yaw), e = Math.random() < .4 ? .2 : .66; C.pt.solta(c.p.x + s * 1.6 + rnd(-.3, .3), c.p.y + 1, c.p.z - k * 1.6 + rnd(-.3, .3), rnd(-.5, .5), rnd(1.6, 3), rnd(-.5, .5), 1.7, .5, 3, e, e, e, .45); }
-    if (c.solto3) c.passo(dt); else c.v.multiplyScalar(Math.exp(-3 * dt)), c.p.addScaledVector(c.v, dt), c.vf *= Math.exp(-3 * dt);
-    if (c.destruido <= 0) { c.destruido = 0; const rp = c.reparo; c.reparo = 0; c.consertar(99); c.casco = 100; let i = c.l.r < 0 ? c.l.i : c.l.e; while (P.vao[i]) i++; c.largar(Math.min(i, P.n - 6), rp && c.l.r < 0 ? c.l.lat * .8 : 0, rp ? 9 : 14); c.imuneT = 3; if (c === C.eu) C.ui.aviso('Carro inteiro de novo, bora!'); }
+    const C = this.c; c.destruido -= dt; if (c.reparo && !c.solto3) { /* conserta onde parou: só alinha com a rua, sem andar de lado */ const a = c.l.a; c.yaw += Math.atan2(Math.sin(a - c.yaw), Math.cos(a - c.yaw)) * Math.min(1, dt * 4); c.q.setFromAxisAngle(EY, -c.yaw); } if (this.perto(c.p) && Math.random() < .45) { const s = Math.sin(c.yaw), k = Math.cos(c.yaw), e = Math.random() < .4 ? .2 : .66; C.pt.solta(c.p.x + s * 1.6 + rnd(-.3, .3), c.p.y + 1, c.p.z - k * 1.6 + rnd(-.3, .3), rnd(-.5, .5), rnd(1.6, 3), rnd(-.5, .5), 1.7, .5, 3, e, e, e, .45); }
+    if (c.solto3) c.passo(dt); else { const k = Math.exp(-(c.reparo ? 7 : 3) * dt); c.v.multiplyScalar(k); c.vf *= k; c.p.addScaledVector(c.v, dt); /* não deixa a sobra de velocidade levar o carro para cima da calçada */ const l = local(c.p.x, c.p.z, c.l.i, c.l, 4, 4), m = l.w / 2 - (P.rua[l.i] || 0) * .6 - 1; if (c.chao && Math.abs(l.lat) > m && c.v.lengthSq() > .04) { c.v.set(0, 0, 0); c.vf = 0; } }
+    if (c.destruido <= 0) { c.destruido = 0; const rp = c.reparo; c.reparo = 0; c.consertar(99); c.casco = 100; let i = c.l.i; while (P.vao[i]) i++; if (c.l.r < 0) i = Math.min(i, P.n - 6); c.largar(i, rp ? cl(c.l.lat, -(P.w[i] / 2 - (P.rua[i] || 0) - 1.6), P.w[i] / 2 - (P.rua[i] || 0) - 1.6) : 0, rp ? 9 : 14); c.imuneT = 3; if (c === C.eu) C.ui.aviso('Carro inteiro de novo, bora!'); }
   }
   passo(dt) {
     const C = this.c; for (const c of C.carros) { if (c.imuneT > 0) c.imuneT -= dt; if (c.rem || c.destruido > 0) continue; /* o motor esfria e a direção assenta sozinhos, se parar de bater */ if (c.motor > .2) c.motor = Math.max(.2, c.motor - dt * .02); if (c.puxa) c.puxa *= Math.exp(-dt * .04);

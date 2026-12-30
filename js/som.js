@@ -1,26 +1,21 @@
-// SOM: batidas e efeitos sintetizados na hora, e a rádio do carro. O motor e o ambiente ficam em ronco.js.
+// SOM: batidas e efeitos gravados, e a rádio do carro. O motor e o ambiente ficam em ronco.js.
 import { Ronco, MOTORES } from './ronco.js';
 import { Pancadas } from './pancadas.js';
+import { Fita, adianta } from './fita.js';
+if (typeof window !== 'undefined') setTimeout(adianta, 900);
 export const eletrico = id => !!MOTORES[id]?.ev;
-let panc = null, abafa = null; let A, mestre, musica, filtro, seco, ronco, der, ruido, prox = 0, passo = 0; export const BPM = 150; let t0 = 0; export let mudo = false;
+let panc = null, abafa = null; let A, mestre, ronco, fita, prox = 0; export const BPM = 150; let t0 = 0; export let mudo = false;
 export const batida = () => (A ? Math.max(0, A.currentTime - t0) : performance.now() / 1000) * BPM / 60;
 export function ligar(ctx) {
   if (A) { A.resume?.(); return; } const K = window.AudioContext || window.webkitAudioContext; if (!ctx && !K) return; A = ctx || new K(); mestre = A.createGain(); mestre.gain.value = mudo ? 0 : .8; const c = A.createDynamicsCompressor(); c.threshold.value = -20; c.ratio.value = 9; c.attack.value = .002; c.release.value = .09; const sai = A.createGain(); sai.gain.value = .82; abafa = A.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.value = 20000; abafa.Q.value = .4; mestre.connect(abafa); abafa.connect(c); c.connect(sai); sai.connect(A.destination);
-  filtro = A.createBiquadFilter(); filtro.type = 'lowpass'; filtro.frequency.value = 9000; musica = A.createGain(); musica.gain.value = .6; filtro.connect(musica); musica.connect(mestre);
-  const b = A.createBuffer(1, A.sampleRate * 2, A.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; ruido = b;
-  // eco curto de quadra
-  seco = A.createGain(); const dl = A.createDelay(1), fb = A.createGain(), fe = A.createBiquadFilter(); dl.delayTime.value = 60 / BPM * .75; fb.gain.value = .32; fe.type = 'highpass'; fe.frequency.value = 500; seco.connect(filtro); seco.connect(dl); dl.connect(fe); fe.connect(fb); fb.connect(dl); fb.connect(filtro);
-  const lo = (fr, Q) => { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(); s.buffer = b; s.loop = true; f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = Q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(mestre); s.start(); return { f, g }; }; der = lo(1500, 3); ronco = new Ronco(A, mestre, b); panc = new Pancadas(A, mestre, b); panc.sai.connect(ronco.rev); for (const e of ronco.bai.eco) panc.sai.connect(e.e); t0 = prox = A.currentTime + .08; radio.comeca();
+  fita = new Fita(A, mestre); ronco = new Ronco(A, mestre, fita); panc = new Pancadas(A, mestre, fita); panc.sai.connect(ronco.rev); for (const e of ronco.bai.eco) panc.sai.connect(e.e); t0 = prox = A.currentTime + .08; radio.comeca();
 }
 export function calar(v) { mudo = v; if (mestre) mestre.gain.value = v ? 0 : .8; if (radio.el && !radio.sai) radio.el.volume = v ? 0 : radio.vol; }
 export const pausar = v => { if (A) v ? A.suspend() : A.resume(); radio.pausa(v); };
-const env = (n, t, v, d) => { n.gain.setValueAtTime(v, t); n.gain.exponentialRampToValueAtTime(.001, t + d); };
-function tom(t, f0, f1, d, v, tipo = 'sine', dst = filtro) { const o = A.createOscillator(), g = A.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(1, f1), t + d * .7); env(g, t, v, d); o.connect(g); g.connect(dst); o.start(t); o.stop(t + d + .02); }
-function chi(t, f, d, v, dst = filtro, tipo = 'bandpass', Q = 1) { const s = A.createBufferSource(), k = A.createBiquadFilter(), g = A.createGain(); s.buffer = ruido; k.type = tipo; k.frequency.value = f; k.Q.value = Q; env(g, t, v, d); s.connect(k); k.connect(g); g.connect(dst); s.start(t, Math.random()); s.stop(t + d + .02); }
 // tipo: lata, muro, onibus, moto, teto, plast, caco, trinca
 let calado = 0; export const surdo = v => { calado = v; };
-export function pancada(tipo, v = 1, lado = 0) { if (calado || !A || A.state !== 'running' || !panc || v < .05) return; panc.toca(tipo, Math.min(1.1, v), lado); if (v > .55 && ['muro', 'onibus', 'lata', 'teto'].includes(tipo)) tom(A.currentTime, tipo === 'onibus' ? 62 : 88, 28, .3, .5 * v, 'sine', mestre); }
-export function motor(C, dt, cam, on, dentro = false) { if (!A || A.state !== 'running') return; ronco.passo(C, dt, cam, on); panc.passo(C.eu, dentro, on); radio.mistura(C.eu, false, on); const t = A.currentTime, d = C.eu.derrapa || 0; der.g.gain.setTargetAtTime(on ? Math.min(.2, d * .015) : 0, t, .05); der.f.frequency.setTargetAtTime(900 + Math.min(900, d * 60) + Math.random() * 160, t, .05); }
+export function pancada(tipo, v = 1, lado = 0) { if (calado || !A || A.state !== 'running' || !panc || v < .05) return; panc.toca(tipo, Math.min(1.1, v), lado); }
+export function motor(C, dt, cam, on, dentro = false) { if (!A || A.state !== 'running') return; ronco.passo(C, dt, cam, on); panc.passo(C.eu, dentro, on); radio.mistura(C.eu, false, on); }
 // ---------- rádio: faixas autorizadas do jogo e arquivos do próprio aparelho (nunca saem dele) ----------
 // quando houver autorização por escrito do artista: { artista, faixa, url }
 export const FAIXAS = [];
@@ -43,35 +38,38 @@ export const radio = { l: [], i: 0, el: null, on: true, vol: .55, aviso: null,
 const cl2 = v => Math.max(-1, Math.min(1, v));
 export function efeito(n, v = 1, lado = 0) {
   if (calado || n === 'buzina' || n === 'buzina2') return; // sem buzina no jogo: tocava demais e cansava
-  if (!A || A.state !== 'running') return; const t = A.currentTime, d = mestre; v = Math.min(1, v);
-  if (n === 'bate') { chi(t, 700, .28, .8 * v, d); tom(t, 140, 40, .22, .7 * v, 'sine', d); tom(t, 820 + Math.random() * 500, 500, .16, .12 * v, 'square', d); }
-  
-  // vulto que passa: o ar comprimido entre os dois carros, do lado em que ele passou
-  if (n === 'vulto') { const s = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain(), l = cl2(lado); s.buffer = ruido; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(420, t); f.frequency.linearRampToValueAtTime(1300, t + .09); f.frequency.exponentialRampToValueAtTime(260, t + .42); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(.55 * v, t + .08); g.gain.exponentialRampToValueAtTime(.001, t + .45); s.connect(f); f.connect(g); if (A.createStereoPanner) { const p = A.createStereoPanner(); p.pan.value = l; g.connect(p); p.connect(d); } else g.connect(d); s.start(t, Math.random()); s.stop(t + .5); }
-  // depois da batida: caco e plástico quicando no asfalto, cada vez mais espaçados
-  if (n === 'detrito') { const N = 7 + v * 16 | 0; for (let i = 0; i < N; i++) { const q = t + .12 + Math.pow(Math.random(), 1.5) * (.6 + v * .9), a = .2 * v * (1 - (q - t) / 1.9); Math.random() < .55 ? chi(q, 2600 + Math.random() * 4200, .03, Math.max(.02, a), d, 'bandpass', 5) : chi(q, 500 + Math.random() * 900, .045, Math.max(.02, a * 1.3), d, 'bandpass', 3); } }
+  if (!A || A.state !== 'running') return; const t = A.currentTime, F = fita, p = { pan: cl2(lado) }; v = Math.min(1, v);
   // batida forte: o mundo fica abafado por um instante e volta
-  if (n === 'zumbe' && abafa) { const f = abafa.frequency; f.cancelScheduledValues(t); f.setValueAtTime(520 + (1 - v) * 1600, t + .05); f.exponentialRampToValueAtTime(20000, t + .9 + v * .9); }
-  if (n === 'poca') { chi(t, 900, .34, .75 * v, d, 'lowpass', .6); chi(t + .02, 2600, .26, .4 * v, d, 'bandpass', .7); chi(t, 160, .16, .6 * v, d, 'lowpass'); }
-  if (n === 'porta') { chi(t, 3600, .5, .16 * v, d, 'highpass', .6); chi(t + .1, 900, .3, .1 * v, d, 'bandpass', 2); }
-  if (n === 'pisa') { for (let i = 0; i < 4; i++) chi(t + i * .018 + Math.random() * .02, 1700 + Math.random() * 3000, .03, .16 * v, d, 'bandpass', 4); }
-  // batucada do bloco: surdo, caixa e tamborim
-  if (n === 'surdo') { tom(t, 92, 54, .34, .75 * v, 'sine', d); chi(t, 240, .05, .25 * v, d, 'lowpass'); }
-  if (n === 'caixa') { chi(t, 2300, .05, .2 * v, d, 'bandpass', .8); tom(t, 230, 180, .035, .06 * v, 'triangle', d); }
-  if (n === 'tamborim') { tom(t, 1080, 820, .045, .13 * v, 'triangle', d); chi(t, 3600, .02, .12 * v, d, 'bandpass', 3); }
-  if (n === 'latido') for (let i = 0; i < 2 + Math.random() * 2; i++) { const q = t + i * (.2 + Math.random() * .08); tom(q, 620 + Math.random() * 80, 300, .11, .3 * v, 'sawtooth', d); chi(q, 1100, .09, .35 * v, d, 'bandpass', 1.4); }
-  if (n === 'trovao') { chi(t, 120, 3.4, 1 * v, d, 'lowpass', .5); chi(t + .12, 300, 1.2, .5 * v, d, 'lowpass', .6); for (let i = 0; i < 4; i++) chi(t + .3 + Math.random() * 1.8, 70 + Math.random() * 70, .9, .7 * v, d, 'lowpass', .8); if (v > .6) chi(t, 1400, .22, .5 * v, d, 'bandpass', .5); }
-  if (n === 'lataria') { tom(t, 1500 + Math.random() * 900, 700, .09, .2 * v, 'triangle', d); chi(t, 2400, .05, .5 * v, d, 'bandpass', 2); }
-  if (n === 'pneu') { chi(t, 500, .12, 1 * v, d, 'lowpass'); tom(t, 160, 50, .1, .7 * v, 'sine', d); chi(t + .05, 3400, .6, .22 * v, d, 'highpass'); }
-  if (n === 'corpo') { chi(t, 260, .16, 1 * v, d, 'lowpass'); tom(t, 95, 40, .16, .8 * v, 'sine', d); chi(t + .02, 900, .06, .25 * v, d); }
-  if (n === 'grito') { const o = A.createOscillator(), o2 = A.createOscillator(), F1 = A.createBiquadFilter(), F2 = A.createBiquadFilter(), g = A.createGain(), b = Math.random() < .5 ? 210 : 330, D = .3 + Math.random() * .3; for (const x of [o, o2]) { x.type = 'sawtooth'; x.frequency.setValueAtTime(b, t); x.frequency.linearRampToValueAtTime(b * 1.7, t + .09); x.frequency.linearRampToValueAtTime(b * .9, t + D); } o2.detune.value = 14; F1.type = F2.type = 'bandpass'; F1.frequency.value = 850; F1.Q.value = 5; F2.frequency.value = 1350; F2.Q.value = 6; env(g, t, .55 * v, D); o.connect(F1); o2.connect(F2); F1.connect(g); F2.connect(g); g.connect(d); for (const x of [o, o2]) { x.start(t); x.stop(t + D + .05); } }
-  if (n === 'lata') { chi(t, 420, .5, .7 * v, d, 'lowpass'); for (let i = 0; i < 5; i++) { chi(t + i * .045 + Math.random() * .03, 1300 + Math.random() * 2200, .07, .3 * v, d, 'bandpass', 4); tom(t + i * .05, 240 + Math.random() * 380, 120, .14, .1 * v, 'square', d); } tom(t, 70, 26, .4, .9 * v, 'sine', d); }
-  if (n === 'vidro') for (let i = 0; i < 9; i++) tom(t + Math.random() * .35, 3200 + Math.random() * 3600, 2600, .05 + Math.random() * .08, .05 * v, 'sine', d);
-  if (n === 'peca') for (let i = 0; i < 3; i++) tom(t + i * .08, 1500 - i * 260 + Math.random() * 300, 700, .12, .16 * v, 'square', d);
-  if (n === 'pouso') { tom(t, 95, 34, .3, .9 * v, 'sine', d); chi(t, 350, .2, .5 * v, d); } if (n === 'rojao') { chi(t, 1800, .7, .4, d); tom(t, 500, 2200, .6, .14, 'sawtooth', d); }
-  if (n === 'grave') { tom(t, 75, 30, .9, 1, 'sine', d); tom(t, 150, 60, .5, .4, 'square', d); } if (n === 'oleo') tom(t, 300, 90, .3, .4, 'sine', d); if (n === 'item') { tom(t, 660, 660, .09, .2, 'triangle', d); tom(t + .09, 990, 990, .14, .2, 'triangle', d); }
-  if (n === 'conta') { tom(t, 180, 60, .18, .8, 'sine', d); chi(t, 1700, .1, .5, d); } if (n === 'vai') { tom(t, 160, 40, .4, 1, 'sine', d); chi(t, 4000, .5, .3, d); } if (n === 'vapor') chi(t, 3500, .6, .4 * v, d, 'highpass'); if (n === 'turbina') { tom(t, 200, 900, .5, .2, 'sawtooth', d); chi(t, 2500, .5, .35, d); }
-  if (n === 'radio') { chi(t, 2100, .07, .35, d, 'bandpass', 3); tom(t + .07, 1250, 1250, .05, .12, 'square', d); chi(t + .13, 1700, .1, .22, d, 'bandpass', 3); } if (n === 'oficina') for (let i = 0; i < 6; i++) chi(t + i * .055, 2600 + i * 120, .045, .4, d, 'bandpass', 5);
-  if (n === 'buzina2') { const p = A.createStereoPanner?.(), s = p || d, f = arguments[3] || 380; if (p) { p.pan.value = cl2(lado); p.connect(d); } for (const q of [0, .2]) for (const k of [1, 1.26]) tom(t + q, f * k, f * k, .15, .2 * v, 'sawtooth', s); }
-  if (n === 'buzina') for (const f of [311, 392]) { tom(t, f, f, .55, .2, 'sawtooth', d); tom(t + .65, f, f, .8, .2, 'sawtooth', d); } if (n === 'onda') { chi(t, 500, 1.8, .9 * v, d, 'lowpass'); chi(t + .3, 2600, 1.2, .35 * v, d); } if (n === 'marcha') { chi(t, 900, .05, .16, d); tom(t, 120, 70, .06, .18, 'square', d); if (v > .3) { tom(t + v * .55, 95, 45, .09, .32, 'triangle', d); chi(t + v * .55, 480, .05, .3, d, 'bandpass', 3); } if (v < .2) chi(t + .03, 5200, .22, .16, d, 'highpass'); } if (n === 'papel') chi(t, 2400, .09, .3, d, 'bandpass', .6);
+  if (n === 'zumbe') { const f = abafa.frequency; f.cancelScheduledValues(t); f.setValueAtTime(520 + (1 - v) * 1600, t + .05); f.exponentialRampToValueAtTime(20000, t + .9 + v * .9); return; }
+  switch (n) {
+    case 'bate': F.tiro('media', .8 * v, p); break;
+    case 'vulto': F.trecho('via', .9 * v, .5, { pan: p.pan, ate: p.pan * .3, vel: 1.8, hp: 200, sobe: .25 }); break; // o ar entre dois carros
+    case 'detrito': for (let i = 0; i < 3 + v * 4; i++) F.tiro(Math.random() < .5 ? 'caco' : 'metal', (.1 + .22 * v) * (1 - i * .1), { ...p, at: .14 + i * .13 + Math.random() * .15 }); break;
+    case 'poca': F.tiro('agua', .7 * v, p); F.trecho('chuva', .8 * v, .5, { ...p, sobe: .15 }); break;
+    case 'porta': F.tiro('porta', .3 * v, p); break;
+    case 'pisa': F.tiro('caco', .3 * v, p); break;
+    case 'surdo': F.tiro('surdo', .8 * v, p); break; case 'caixa': F.tiro('caixa', .4 * v, p); break; case 'tamborim': F.tiro('tamborim', .3 * v, p); break;
+    case 'trovao': F.tiro('trovao', .9 * v, { ...p, vel: .92 }); break;
+    case 'lataria': F.tiro('lata', .4 * v, p); break;
+    case 'pneu': F.tiro('estalo', .9 * v, { ...p, vel: .75 }); break;
+    case 'corpo': F.tiro('corpo', .8 * v, p); break;
+    case 'grito': F.tiro('grito', .4 * v, p); break;
+    case 'lata': F.tiro('media', .8 * v, p); break;
+    case 'vidro': F.tiro('vidro', .45 * v, p); break;
+    case 'peca': F.tiro('metal', .5 * v, p); break;
+    case 'pouso': F.tiro('leve', .8 * v, { ...p, vel: .72, lp: 1800 }); F.tiro('lata', .25 * v, { ...p, at: .03 }); break;
+    case 'rojao': F.tiro('estalo', .6 * v, { ...p, vel: .8 }); F.tiro('estalo', .5 * v, { ...p, vel: .9, at: .22 }); break;
+    case 'oleo': F.tiro('agua', .3, { ...p, vel: .7, lp: 1200 }); break;
+    case 'item': F.tiro('ferro', .3, p); break;
+    case 'conta': F.tiro('surdo', .8, { vel: 1.05 }); break;
+    case 'vai': F.tiro('surdo', 1, { vel: .92 }); F.tiro('caixa', .6); for (let i = 1; i < 6; i++) F.tiro('caixa', .3 + i * .05, { at: i * .07 }); break;
+    case 'vapor': F.trecho('chuva', .9 * v, .9, { ...p, vel: 1.4, hp: 1500, sobe: .1 }); break;
+    case 'turbina': F.trecho('vento', .9, .7, { vel: 1.9 }); break;
+    case 'radio': F.tiro('ferro', .14, { hp: 1500, dur: .12 }); break;
+    case 'oficina': for (let i = 0; i < 4; i++) F.tiro('ferro', .45, { at: i * .5 }); break;
+    case 'onda': F.trecho('mar', 1.1 * v, 2.2, p); break;
+    case 'marcha': F.tiro('ferro', .1 + .06 * v, { vel: .8, lp: 1500, dur: .16 }); break;
+    case 'papel': F.trecho('brita', .3, .16, p); break;
+  }
 }
+export const _t = () => ({ A, fita, ronco, panc });
