@@ -99,6 +99,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/helicoptero.js` | Helicóptero da polícia, com holofote, no modo fuga |
 | `js/humano.js` | Cabeça dos rivais: pressão, erro, bronca, troco e duelo |
 | `js/oficina.js` | Elevador, mecânicos e estante de peças da garagem |
+| `js/corpo.js` | Pessoas esculpidas: rosto, cabelo, mãos e roupa |
+| `js/equipe.js` | Corrida em dupla: ordens e parceiro |
+| `js/final.js` | Foto da chegada e melhores momentos |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

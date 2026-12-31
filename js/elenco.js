@@ -1,11 +1,12 @@
 // ELENCO: o jeito de cada piloto. O mesmo rosto e a mesma roupa aparecem ao volante, na largada e no pódio.
 // Só aparência; a história de cada um fica por conta de quem fez o jogo.
+import { esculpir, depois, apressa } from './corpo.js';
 import { T, Geo } from './geo.js';
 import { tubo, pessoa, cabeca, tronco, braco, poe } from './gente.js';
 const anel = (g, y, z, a, b, r, cor, n = 14, i = 0) => { const p = []; for (let k = 0; k <= n; k++) { const t = k / n * 6.2832; p.push([Math.cos(t) * a, y + Math.sin(t) * i, z + Math.sin(t) * b]); } tubo(g, p, p.map(() => r), 6, cor, 0); };
 // estampa: que desenho o tecido leva (o shader escolhe pela semente)
 const FAIXA = { listra: [0, .17], meio: [.17, .27], peito: [.27, .4], risca: [.4, .48], florida: [.48, .62], lisa: [.62, 1] };
-const semente = e => { const [a, b] = FAIXA[e || 'lisa']; for (let s = -.03; s > -1; s -= .013) { const r = Math.sin(s * 33.1 + 33.1) * 437.585, f = r - Math.floor(r); if (f > a + .01 && f < b - .01) return s; } return -.5; };
+export const semente = e => { const [a, b] = FAIXA[e || 'lisa']; for (let s = -.03; s > -1; s -= .013) { const r = Math.sin(s * 33.1 + 33.1) * 437.585, f = r - Math.floor(r); if (f > a + .01 && f < b - .01) return s; } return -.5; };
 export const CARAS = {
   'Dona Fumaça': { fem: 1, pele: '#8a5638', cabelo: '#77726c', camisa: '#c3bba8', calca: '#2c3b52', manga: .6, cab: { corte: 'coque' },
     cabX(g) { g.lu = .1; tubo(g, [[0, .204, .006], [0, .222, .008], [0, .238, .01]], [[.081, .1], [.0815, .1], [.079, .096]], 14, '#a3261e', 0); g.lu = .5; for (const s of [-1, 1]) g.cil([s * .032, .243, -.074], [s * .034, .246, -.1], .026, .024, 12, '#3a3530').cil([s * .034, .246, -.1], [s * .034, .246, -.103], .019, .019, 12, '#c98a2c'); },
@@ -25,11 +26,23 @@ export const CARAS = {
 const doCarro = m => ({ pele: m.pele || '#8a5a3e', cabelo: m.id === 'vovo' ? '#d8d4cc' : '#14100d', barba: m.id === 'laje' ? '#1a1410' : m.id === 'vovo' ? '#d8d4cc' : 0, camisa: m.roupa || m.cor2, calca: ['#26314a', '#2a2826', '#3a4654', '#4a4438'][m.id.length % 4], manga: .55, forte: m.id === 'laje' ? 1.1 : 1.02, cab: { corte: m.id === 'rabiola' ? 'black' : 'curto', bone: m.cap, oculos: m.id === 'rabiola' }, estampa: { marmita: 'peito', fujao: 'listra', vovo: 'risca', gato: 'meio' }[m.id] || 'lisa' });
 export const cara = m => CARAS[m.quem] || doCarro(m);
 const CORPO = {};
+// macacão e avental: camada de pano por cima da camisa; a conta diz onde ela existe
+const mxa = Math.max, abs = Math.abs;
+export const MACACAO = cor => ({ cor, zona: 2, reg: (x, y, z) => { const a = abs(x); return Math.min(mxa(y - 1.262, a - .098 - (1.262 - y) * .2, z - .01), y - 1.004, mxa(abs(a - .085) - .0185, z < 0 ? 1.2 - y : .98 - y)); } });
+const AVENTAL = cor => ({ cor, zona: 6, esp: .0085, caixa: [-.24, .74, -.24, .24, 1.3, .06], reg: (x, y, z) => mxa(y - 1.25, abs(x) - .1 - mxa(0, 1.2 - y) * .34, z + .005) });
+// de cada cara, o que o escultor precisa saber
+const JEITOS = { 'Dona Fumaça': { idade: .8, olho: '#3a2414', camadas: [MACACAO('#2c3b52')], pes: 'bota', nariz: 1.05 }, 'Zé Caldeira': { idade: .5, olho: '#4a3a22', camadas: [AVENTAL('#5b4030')], nariz: 1.18, queixo: 1.1, pes: 'bota' }, 'Maré Alta': { olho: '#4a5a3a', corte: 'cachos', nariz: 1.04, sombra: .7, tenis: '#1f7a86' }, 'Tia do Grave': { corte: 'cachos', labio: 1.5, nariz: 1.2, olho: '#24120a', tenis: '#e8e2d6' }, 'Seu Bandeira': { idade: 1, olho: '#5a6a6a', nariz: 1.12, liso: 1 } };
+const receita = (m, o, x) => ({ fem: o.fem, pele: o.pele, cabelo: o.cabelo, camisa: o.camisa, calca: o.calca, jeans: 1, manga: o.manga, forte: o.forte, barriga: o.barriga, baixo: o.baixo, pes: o.pes, barba: o.barba, corte: o.cab?.corte, chapeu: o.cab?.bone ? 'aba' : 0, bone: o.cab?.bone, viseira: o.cab?.viseira, oculos: o.cab?.oculos, semente: k0(m), ...x });
+const k0 = m => [...(m.quem || m.id || 'x')].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7) % 97;
+const chave = m => CARAS[m.quem] ? m.quem : m.id + m.cor2 + m.roupa;
+const opcoes = m => { const o = cara(m), j = JEITOS[m.quem]; return receita(m, o, { sombra: m.quem ? 0 : .6, ...j, extra: g => { if (!j?.camadas) o.extra?.(g); else if (m.quem === 'Dona Fumaça') { g.lu = .8; g.box(.05, 1.2, -.137, .012, .1, .006, '#b9bec1', { rz: .2 }); } else { g.lu = .8; g.box(.2, .9, -.09, .02, .2, .02, '#a9aeb1', { rx: .1 }).box(.2, .81, -.09, .05, .035, .025, '#a9aeb1'); } if (o.cabX) { const a = g.p.length; o.cabX(g); poe(g, a, { y: 1.4, e: o.fem ? .955 : 1 }); } } }); };
+const pedido = new Map(); let FINO = 1; export const finura = v => { FINO = v; };
+const pronto = (m, g) => { g.userData.sem = semente(cara(m).estampa); return CORPO[chave(m)] = g; };
 // corpo inteiro, em pé, já com as cores dele
-export function corpoPiloto(m) {
-  const k = CARAS[m.quem] ? m.quem : m.id + m.cor2 + m.roupa; if (CORPO[k]) return CORPO[k]; const o = cara(m), g = pessoa({ fem: o.fem, forte: o.forte, barriga: o.barriga, baixo: o.baixo || 'calca', manga: o.manga, pes: o.pes, pose: 'solta', cab: { ...o.cab, barba: o.barba }, extra: h => { o.extra?.(h); if (o.cabX) { const a = h.p.length; o.cabX(h); poe(h, a, { y: 1.4, e: o.fem ? .95 : 1 }); } } });
-  const z = g.attributes.zona, C = g.attributes.color, K = [0, o.camisa, o.calca, o.pele, o.cabelo].map(c => c ? new T.Color(c) : null); for (let i = 0; i < z.count; i++) { const q = K[z.getX(i)]; if (q) { const f = C.getX(i); C.setXYZ(i, q.r * f, q.g * f, q.b * f); } } g.userData.sem = semente(o.estampa); return CORPO[k] = g;
-}
+export function corpoPiloto(m) { const q = pedido.get(chave(m)); if (q && !CORPO[chave(m)]) apressa(q); return CORPO[chave(m)] || pronto(m, esculpir(opcoes(m), FINO)); }
+// deixa pronto nas folgas do menu, para a largada não esperar
+export function adianta(m) { const k = chave(m); if (CORPO[k] || pedido.has(k)) return; pedido.set(k, depois(opcoes(m), FINO, g => CORPO[k] || pronto(m, g))); }
+export const falta = m => !CORPO[chave(m)];
 // o mesmo motorista sentado
 export function sentado(c, m, { px, yo, z, vy, vz, N0, simples }) {
   const o = cara(m); let a = c.p.length; tronco(c, { camisa: o.camisa, pele: o.pele, forte: Math.min(1.1, o.forte || 1), n: N0 }); poe(c, a, { x: px, y: yo, z: z + .06, rx: -.1 });

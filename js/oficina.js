@@ -1,5 +1,8 @@
 // OFICINA: o que faz a garagem trabalhar. Elevador com um carro no alto, mecânicos, motor no cavalete e a estante das peças que você já comprou.
 import { T, Geo, MATC, sorteio } from './geo.js';
+import { depois } from './corpo.js';
+import { MACACAO, semente } from './elenco.js';
+import { tecer, PANO_VS } from './real.js';
 import { torno, montarCarro, matDec } from './lataria.js';
 import { juntar } from './corrida.js';
 import { pessoa, tubo as tuboR } from './gente.js';
@@ -20,15 +23,14 @@ const ITENS = {
   nitro: (g, n) => { g.lu = .6; for (let k = 0; k < Math.max(1, n); k++) { const x = (k - (Math.max(1, n) - 1) / 2) * .19; tubo(g, [[x, .0, 0], [x, .03, 0], [x, .38, 0], [x, .44, 0], [x, .47, 0]], [[.06, .06], [.078, .078], [.078, .078], [.05, .05], [.028, .028]], 18, n ? '#2558a8' : '#54524d'); g.cil([x, .47, 0], [x, .53, 0], .022, .022, 8, '#c9a227').box(x + .03, .52, 0, .05, .02, .02, '#c9a227').box(x, .22, .079, .07, .12, .004, '#e8e4da'); } },
   aero: (g, n) => { g.lu = .5; const c = n ? NIV[n][0] : '#54524d', h = n > 2 ? .42 : .26; for (const s of [-1, 1]) g.box(s * .26, h / 2, 0, .022, h, .13, '#2b2e31', { rx: .12 }).box(s * .4, h + .02, -.01, .014, .13, .24, c); g.box(0, h + .02, 0, .8, .022, .2, c, { rx: -.14 }); if (n > 1) g.box(0, h + .09, .06, .8, .016, .09, c, { rx: -.4 }); } };
 const ORDEM = [['motor', 0, 0], ['pneu', 1, 0], ['nitro', 2, 0], ['freio', 0, 1], ['susp', 1, 1], ['casca', 2, 1], ['aero', 1, 2]], ALT = [.32, 1.12, 1.9];
-// mecânico: mesma gente do jogo, de macacão; os braços da pose mexem com o tempo
-function mecanico(o, rel, jeito) {
-  const g = pessoa({ fem: o.fem, forte: o.forte || 1, barriga: o.barriga || 0, manga: .5, pes: 'social', pose: jeito === 'cima' ? 'cima' : 'bancada', cab: o.cab, extra: h => { h.lu = .1; for (const s of [-1, 1]) h.box(s * .09, 1.22, -.128, .035, .24, .008, o.alca).box(0, 1.1, -.135, .15, .1, .008, o.alca); h.box(.2, .86, .02, .02, .22, .1, '#b8452c'); } });
-  const z = g.attributes.zona, C = g.attributes.color, K = [0, o.camisa, o.calca, o.pele, o.cabelo].map(c => c ? new T.Color(c) : null); for (let i = 0; i < z.count; i++) { const q = K[z.getX(i)]; if (q) { const f = C.getX(i); C.setXYZ(i, q.r * f, q.g * f, q.b * f); } }
-  const m = new T.MeshStandardMaterial({ vertexColors: true, roughness: .82, envMapIntensity: .5 }), mexe = s => { s.uniforms.uT = rel; s.vertexShader = 'attribute float osso;uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-{float c=smoothstep(.95,1.5,position.y),r=sin(uT*.9)*.5+sin(uT*2.3)*.22;transformed.x+=r*.018*c;transformed.z+=sin(uT*.7+1.)*.012*c;
-if(osso>2.5){float k=smoothstep(.02,.28,length(position-vec3(sign(position.x)*.18,1.3,0.)));float g=sin(uT*7.5)*step(.0,sin(uT*.8));transformed.${jeito === 'cima' ? 'x' : 'y'}+=g*.028*k*(position.x>0.?1.:.25);}
-if(position.y>1.42&&osso<.5){float a=sin(uT*.6)*.22;vec2 q=position.xz;transformed.xz+=vec2(q.x*cos(a)+q.y*sin(a),-q.x*sin(a)+q.y*cos(a))-q;}}`); };
-  m.onBeforeCompile = mexe; m.customProgramCacheKey = () => 'mec' + jeito; const o1 = new T.Mesh(g, m); o1.castShadow = o1.receiveShadow = true; return o1;
+// mecânico: gente esculpida, de macacão; tronco, cabeça e braços mexem com o tempo. Monta aos poucos e entra em cena quando fica pronto
+function mecanico(o, rel, jeito, leve) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, envMapIntensity: .55 }), V1 = `{float c=smoothstep(.95,1.5,position.y),r=sin(uT*.9)*.5+sin(uT*2.3)*.22;transformed.x+=r*.018*c;transformed.z+=sin(uT*.7+1.)*.012*c;
+if(osso>2.5){float k=smoothstep(.02,.28,length(position-vec3(sign(position.x)*.18,1.3,0.)));float g=sin(uT*7.5)*step(.0,sin(uT*.8));transformed.${jeito === 'cima' ? 'x' : 'y'}+=g*.022*k*(position.x>0.?1.:.2);}
+if(position.y>1.36&&osso<.5){float t=smoothstep(1.4,1.5,position.y),a=sin(uT*.6)*.2*t,b=${jeito === 'cima' ? '.34' : '-.3'}*t;vec3 q=transformed-vec3(0.,1.46,.02);q.yz=vec2(q.y*cos(b)-q.z*sin(b),q.y*sin(b)+q.z*cos(b));q.xz=vec2(q.x*cos(a)+q.z*sin(a),-q.x*sin(a)+q.z*cos(a));transformed=q+vec3(0.,1.46,.02);}}`;
+  m.onBeforeCompile = s => { s.uniforms.uT = rel; s.vertexShader = 'attribute float osso,zona;uniform float uT;\n' + PANO_VS + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\nvZo=zona;vPb=position;vSm=${semente('lisa').toFixed(4)};\n` + V1); tecer(s); }; m.customProgramCacheKey = () => 'mec' + jeito;
+  const p = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking }); p.onBeforeCompile = s => { s.uniforms.uT = rel; s.vertexShader = 'attribute float osso;uniform float uT;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + V1); };
+  const q = new T.Mesh(new T.BufferGeometry(), m); q.customDepthMaterial = p; q.castShadow = q.receiveShadow = true; q.visible = false; q.frustumCulled = false; depois({ ...o, pose: jeito, graxa: 1, jeans: 0, pes: 'bota', manga: .5 }, leve ? 0 : 1, g => { q.geometry = g; q.visible = true; }); return q;
 }
 export class Oficina {
   constructor(cena, mat, leve) {
@@ -50,7 +52,7 @@ export class Oficina {
     // lâmpada pendente de serviço, embaixo do carro
     const l = this.lamp = new T.PointLight('#ffe2b0', 7, 5, 1.7); l.position.set(LX + .75, 1.36, LZ + .3); s.add(l); const l2 = new T.PointLight('#ffe6c4', leve ? 9 : 14, 6.5, 1.6); l2.position.set(EX + .4, 3.5, EZ + 1.9); s.add(l2); const bl = new T.Mesh(new Geo().bola(0, 0, 0, .05, .05, .05, '#fff', 1).fim(), new T.MeshBasicMaterial({ color: '#fff1d0', toneMapped: false })); bl.position.copy(l.position); s.add(bl); { const h = new Geo(); h.cil([0, .06, 0], [0, .16, 0], .07, .03, 10, '#c9561a').cil([0, .16, 0], [0, .3, 0], .006, .006, 5, '#111'); const q = new T.Mesh(h.fim(), mat); q.position.copy(l.position); s.add(q); }
     // quem trabalha
-    const a = this.a = mecanico({ pele: '#7a4c34', cabelo: '#17120f', camisa: '#c9c3b2', calca: '#2c425c', alca: '#2c425c', forte: 1.06, cab: { corte: 'curto', bone: '#2c425c', barba: '#1a1410' } }, this.rel, 'cima'); a.position.set(LX + .28, 0, LZ + .95); a.rotation.y = .35; s.add(a); const b = this.b = mecanico({ fem: 1, pele: '#a06a45', cabelo: '#1c1410', camisa: '#3f4a40', calca: '#4a4438', alca: '#4a4438', cab: { corte: 'coque', oculos: 1 } }, this.rel, 'bancada'); b.position.set(MX + .72, 0, MZ + .1); b.rotation.y = 1.57 + .1; s.add(b);
+    const a = this.a = mecanico({ pele: '#7a4c34', cabelo: '#17120f', camisa: '#c9c3b2', calca: '#2c425c', forte: 1.04, barba: '#1a1410', corte: 'curto', chapeu: 'aba', bone: '#2c425c', viseira: -1, nariz: 1.12, semente: 12, camadas: [MACACAO('#2c425c')] }, this.rel, 'cima', leve); a.position.set(LX + .28, 0, LZ + .95); a.rotation.y = .35; s.add(a); const b = this.b = mecanico({ fem: 1, pele: '#a06a45', cabelo: '#1c1410', camisa: '#a8482e', calca: '#4a4a40', corte: 'coque', olho: '#3a2010', oculos: 'grau', semente: 31, camadas: [MACACAO('#4a4a40')] }, this.rel, 'bancada', leve); b.position.set(MX + .72, 0, MZ + .1); b.rotation.y = 1.57 + .1; s.add(b);
     // chave de roda na mão dele, chave na dela
     const ch = (L, c) => { const q = new Geo(); q.lu = .7; q.cil([0, 0, 0], [0, L, 0], .012, .012, 7, c).box(0, L, 0, .05, .05, .02, c); const m = new T.Mesh(q.fim(), mat); s.add(m); return m; }; this.c1 = ch(.24, '#c3c8cb'); this.c2 = ch(.22, '#c3c8cb'); this.R = R;
   }

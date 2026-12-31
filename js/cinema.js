@@ -26,8 +26,8 @@ export function gesto(u, o, jeito, t, y0 = 0) {
   u.ab.value = ab; o.position.y = y0 + y; o.rotation.x = x;
 }
 export function pilotoFora(C, c, k) {
-  if (!C.povo) return null; const [m, u, d] = andarAtor(C.povo.g.mat), gm = corpoPiloto(c.m), o = new T.Mesh(gm, m);
-  o.customDepthMaterial = d; o.castShadow = o.receiveShadow = true; o.frustumCulled = false; u.sem.value = gm.userData.sem; return { o, u, livra() { o.removeFromParent(); m.dispose(); d.dispose(); } };
+  if (!C.povo) return null; const [m, u, d] = andarAtor(C.povo.g.mat, 1), gm = corpoPiloto(c.m), o = new T.Mesh(gm, m);
+  o.customDepthMaterial = d; o.castShadow = o.receiveShadow = true; if (!gm.boundingSphere) { gm.computeBoundingSphere(); gm.boundingSphere.radius += .5; } u.sem.value = gm.userData.sem; return { o, u, livra() { o.removeFromParent(); m.dispose(); d.dispose(); } };
 }
 const LAR = { publico: 2.7, rival: 2.3, meu: 2.6 };
 export class Largada {
