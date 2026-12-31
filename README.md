@@ -105,6 +105,14 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/gentes.js` | As pessoas da rua já esculpidas, compactadas |
 | `js/multidao.js` | Abre as pessoas da rua e escolhe o detalhe pela distância |
 | `js/miolo.js` | Motor, bancos, forro das portas, freios e raios das rodas |
+| `js/cobertura.js` | cobertura do programa inventado Cidade no Talo: frases da corrida e manchetes |
+| `js/tv.js` | televisão da garagem, com estúdio e apresentador próprios |
+| `js/quintal.js` | garagem de morro: paredão de som, mesa de plástico, beco, vizinhos e caramelo |
+| `js/arma.js` | pistola de quatro tiros em dois pontos do percurso e a viatura que ela chama |
+| `js/ocupantes.js` | motoristas e passageiros do trânsito, feitos com as pessoas da calçada |
+| `js/fachada.js` | relevo das lojas de perto e mercadoria na calçada |
+| `js/rua.js` | fios, postes com transformador e pontos de ônibus com cartaz |
+| `js/aguaceiro.js` | cortina de chuva, respingos e guarda-chuvas |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

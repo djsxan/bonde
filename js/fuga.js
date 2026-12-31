@@ -20,7 +20,7 @@ export const VEZES = 3;
 const teto = i => P.sub[i] === 2 || P.sub[i] === 3 || P.sub[i] === 5 || bairroDe(P.zona[i]) === 'tunel';
 let brilho; const matLuz = () => { if (brilho) return brilho; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, '#fff'); r.addColorStop(.4, '#fff7'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); return brilho = ['#2f62ff', '#ff2a1c'].map(k => new T.MeshBasicMaterial({ map: t, color: k, transparent: true, opacity: .5, blending: T.AdditiveBlending, depthWrite: false, fog: false })); };
 // giroflex: duas lentes que se alternam e a cor delas batendo no asfalto
-function giro(c) {
+export function giro(c) {
   const y = c.altM - .03, b = new Geo().box(0, y + .03, 0, 1.2, .05, .28, '#17181a').box(-.46, y - .01, 0, .05, .06, .2, '#17181a').box(.46, y - .01, 0, .05, .06, .2, '#17181a').malha(), zt = (c.D.cab.zp + (c.D.cab.zt ?? c.D.cab.z1)) / 2 || 0, g = new T.Group(); g.position.z = zt; c.partes.teto.add(g); g.add(b);
   c.sinal = [[-.31, '#2a5cff', 0], [.31, '#ff2a1c', 1]].map(([x, k, n]) => { const l = new Geo().box(x, y + .11, 0, .54, .11, .24, k, { g: 9 }).malha(), a = new Geo().box(x, y + .11, 0, .54, .11, .24, n ? '#5a1210' : '#141f4a').malha(), h = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), matLuz()[n]); h.scale.set(6.4, 1, 6.4); h.position.set(x * 6, .06, 0); h.renderOrder = 2; g.add(l, a); c.g.add(h); return { l, a, h }; });
 }

@@ -55,12 +55,14 @@ float hB=0.;{float dz=vViewPosition.z;vec3 dc=diffuseColor.rgb,an=abs(vNo);
 // cromado e alumínio polido viram metal de verdade
 if(vLus>.985&&vLus<=1.&&vGlow<.01)chr=smoothstep(.2,.07,max(max(dc.r,dc.g),dc.b)-min(min(dc.r,dc.g),dc.b))*smoothstep(.12,.3,dc.g);
 if(vLus>3.5){// pneu: sulcos, blocos e frisos do flanco; poeira na banda e no ombro
-float R=max(.1,-vGlow),r=length(vPo.yz)/R,a=atan(vPo.z,vPo.y),k=smoothstep(9.,4.,dz),x=vPo.x,b=smoothstep(.55,.75,an.x),n1=hL(floor(vec2(a*40.,x*300.)));
+float R=max(.1,-vGlow);vec3 pp=vPo;if(vLus>4.5)pp=vec3(abs(vPo.x)-floor(vLus*.01)*.02,vPo.y-R,vPo.z-mod(vLus,100.)+10.);float r=length(pp.yz)/R,a=atan(pp.z,pp.y),k=smoothstep(9.,4.,dz),x=pp.x,b=smoothstep(.55,.75,an.x),n1=hL(floor(vec2(a*40.,x*300.)));
 float su=smoothstep(.0052,.0036,abs(abs(x)-.021))+smoothstep(.0048,.0034,abs(abs(x)-.052)),la=a*38.197+sign(x)*.35+abs(x)*(abs(x)>.052?14.:46.),si=smoothstep(.2,.14,abs(fract(la)-.5))*step(.024,abs(x))+smoothstep(.06,.03,abs(fract(la*2.)-.5))*step(abs(x),.018),gr=clamp(su+si,0.,1.)*(1.-b);
 float fl=b*(.5+.5*sin(r*R*1500.))*smoothstep(.93,.95,r)+b*smoothstep(.1,.02,abs(r-.955))*step(.5,fract(a*24.))*.6+b*smoothstep(.028,.024,abs(r-.845))*step(.42,hL(vec2(floor(a*30.),3.)))*step(fract(a*30.),.72)*step(.25,fract(a*.955));
 diffuseColor.rgb=mix(vec3(.026,.025,.025),vec3(.075,.066,.055),(1.-b)*.55+smoothstep(.9,1.,r)*b*.5+n1*.12);diffuseColor.rgb*=1.-gr*.72*k;diffuseColor.rgb*=1.+fl*.55*k;hB=(-gr*.004+fl*.0012)*k;}
 else if(vLus>2.5){// lanterna: prisma por fora, lâmpada e refletor por dentro
 vec2 g=an.z>.6?vPo.xy:vPo.zy;float k=smoothstep(7.,2.5,dz);vec2 c=fract(g*vec2(95.,95.))-.5;hB=(.25-dot(c,c))*.0022*k;vec2 q=abs(fract(g*vec2(9.,9.)+.5)-.5);diffuseColor.rgb*=.55+.75*smoothstep(.42,.05,length(q))+.25*step(.44,max(abs(c.x),abs(c.y)))*k;}
+else if(vLus>1.9){// farol visto de fora: refletor facetado, lâmpada e canaleta
+float k=smoothstep(9.,3.,dz),x=abs(vPo.x),f=abs(fract(x*62.)-.5),q=abs(fract(x*7.4+.2)-.5);hB=f*.0016*k;diffuseColor.rgb*=.4+.5*smoothstep(.45,.06,q)+.35*k*smoothstep(.1,.45,f)+.5*smoothstep(.1,.03,q);}
 else if(vLus<.36&&abs(vLus-.22)>.006&&vGlow<.01&&dz<2.6){// plástico e couro: grão miúdo, só de bem perto
 vec2 g=an.y>.6?vPo.xz:an.x>an.z?vPo.zy:vPo.xy;vec2 i=floor(g*420.),f=fract(g*420.);float m=1.;for(int u=-1;u<2;u++)for(int v=-1;v<2;v++){vec2 o=vec2(float(u),float(v)),p=o+vec2(hL(i+o),hL(i+o+7.3))-f;m=min(m,dot(p,p));}float k=smoothstep(2.6,.7,dz)*smoothstep(.75,.3,length(fwidth(g))*420.);hB=min(m,.35)*.0011*k;diffuseColor.rgb*=1.+(m-.3)*.35*k;}
 else if(vLus>.6&&vLus<=.985&&dz<9.){// pintura: grão metálico e leve casca de laranja no verniz

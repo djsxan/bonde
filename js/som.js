@@ -54,6 +54,7 @@ export function efeito(n, v = 1, lado = 0) {
     case 'trovao': F.tiro('trovao', .9 * v, { ...p, vel: .92 }); break;
     case 'lataria': F.tiro('lata', .4 * v, p); break;
     case 'pneu': F.tiro('estalo', .9 * v, { ...p, vel: .75 }); break;
+    case 'tiro': F.tiro('estalo', 1.35 * v, { ...p, vel: 1.45, hp: 180 }); F.tiro('leve', .7 * v, { ...p, vel: 1.7, hp: 900, dur: .16 }); F.tiro('trovao', .22 * v, { ...p, vel: 1.9, at: .05, dur: 1.1, lp: 1500 }); break; // estouro de escapamento, lata seca e eco: tudo gravação
     case 'corpo': F.tiro('corpo', .8 * v, p); break;
     case 'grito': F.tiro('grito', .4 * v, p); break;
     case 'lata': F.tiro('media', .8 * v, p); break;

@@ -131,6 +131,8 @@ export function* passos(o, fino = 1) {
   const G = new T.BufferGeometry(), A = (n, v, q) => G.setAttribute(n, new T.Float32BufferAttribute(v, q)); A('position', out.p, 3); A('normal', out.N, 3); A('color', out.c, 3); A('zona', out.z, 1); A('osso', out.o, 1); A('glow', new Float32Array(out.n), 1); A('lus', new Float32Array(out.n).fill(.1), 1); G.setIndex(out.i); G.userData.maos = maos; return G;
 }
 
+// qualquer outra coisa viva ou macia, pela mesma conta: lista de { f, caixa, h, pinta, osso }
+export function moldar(l) { const out = { p: [], N: [], c: [], z: [], o: [], i: [], n: 0 }; for (const q of l) { const g = malha(q.f, q.caixa, q.h, q.pinta, q.osso || 0, out); while (!g.next().done); } const G = new T.BufferGeometry(), A = (n, v, k) => G.setAttribute(n, new T.Float32BufferAttribute(v, k)); A('position', out.p, 3); A('normal', out.N, 3); A('color', out.c, 3); A('zona', out.z, 1); A('osso', out.o, 1); A('glow', new Float32Array(out.n), 1); A('lus', new Float32Array(out.n).fill(.1), 1); G.setIndex(out.i); return G; }
 // peças para montar o que se carrega
 export const FORMAS = { U, C, el, os, bo, mn, mx, ab, sq, pas, sin, ru, cx };
 export function esculpir(o, fino = 1) { const g = passos(o, fino); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
