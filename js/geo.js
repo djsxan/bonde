@@ -108,7 +108,10 @@ export class Geo {
     const g = new T.BufferGeometry(), a = (n, v, k) => g.setAttribute(n, new T.Float32BufferAttribute(v, k));
     a('position', this.p, 3); a('normal', this.n, 3); a('color', this.c, 3); a('glow', this.g, 1); a('lus', this.l, 1); return g;
   }
-  malha() { return new T.Mesh(this.fim(), MAT); }
+  // versão enxuta, para o que não muda depois de pronto: metade da memória. O que é tudo zero nem entra
+  enxuta() { const g = new T.BufferGeometry(), N = this.n.length, n = new Int8Array(N); for (let i = 0; i < N; i++) n[i] = Math.max(-127, Math.min(127, Math.round(this.n[i] * 127))); let mx = 0; for (const v of this.c) if (v > mx) mx = v; for (let i = 0; i < this.p.length; i += 9) for (let j = 0; j < 9; j++) if (this.p[i + j] !== this.p[i + j]) { for (let q = 0; q < 9; q++) this.p[i + q] = 0; break; }
+    g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.BufferAttribute(n, 3, true)); if (mx <= 1) { const c = new Uint16Array(this.c.length); for (let i = 0; i < c.length; i++) c[i] = this.c[i] * 65535; g.setAttribute('color', new T.BufferAttribute(c, 3, true)); } else g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); if (this.g.some(v => v)) g.setAttribute('glow', new T.Float32BufferAttribute(this.g, 1)); if (this.l.some(v => v)) g.setAttribute('lus', new T.Float32BufferAttribute(this.l, 1)); return g; }
+  malha() { const m = new T.Mesh(this.p.length > 3000 ? this.enxuta() : this.fim(), MAT); /* o rascunho já virou malha */ this.p = []; this.n = []; this.c = []; this.g = []; this.l = []; return m; }
 }
 export function engrenagem(r, dentes, larg, cor) {
   const g = new Geo(); g.cil([0, 0, -larg / 2], [0, 0, larg / 2], r * .84, r * .84, 18, cor); g.cil([0, 0, -larg * .7], [0, 0, larg * .7], r * .3, r * .3, 10, '#c98a3a');
