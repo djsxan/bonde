@@ -97,6 +97,8 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/turno.js` | O que muda em cada bairro de manhã, à tarde e à noite |
 | `js/fuga.js` | Modo fuga: viaturas, cerco, bloqueios e rotas |
 | `js/helicoptero.js` | Helicóptero da polícia, com holofote, no modo fuga |
+| `js/humano.js` | Cabeça dos rivais: pressão, erro, bronca, troco e duelo |
+| `js/oficina.js` | Elevador, mecânicos e estante de peças da garagem |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

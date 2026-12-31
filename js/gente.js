@@ -62,6 +62,8 @@ export function pessoa({ perto = 1, fem = 0, forte = 1, barriga = 0, baixo = 'ca
   if (pose === 'celular') { solto(-1); bra(1, [w + .03, 1.06, -.03], [w - .06, 1.17, -.23], 3); marca(3, () => { g.lu = .8; g.box(w - .065, 1.235, -.27, .07, .14, .01, '#15171b', { rx: -.5 }).box(w - .065, 1.237, -.264, .06, .12, .006, '#9fc4e8', { rx: -.5, g: .5 }); }); }
   else if (pose === 'conversa') { solto(1); bra(-1, [-w - .05, 1.07, -.02], [-w + .03, 1.12, -.23], 3); }
   else if (pose === 'cintura') { solto(-1); bra(1, [w + .14, 1.09, .05], [w + .01, .97, -.05], 3); }
+  else if (pose === 'cima') for (const s of [-1, 1]) bra(s, [s * (w + .09), 1.4, -.1], [s * .1, 1.66, -.2], 3);
+  else if (pose === 'bancada') for (const s of [-1, 1]) bra(s, [s * (w + .06), 1.06, -.04], [s * .1, 1.05, -.31], 3);
   else if (pose === 'mochila') { solto(-1); bra(1, [w + .03, 1.07, -.02], [w - .055, 1.2, -.13], 3); } else for (const s of [-1, 1]) solto(s);
   return marcar(g, os);
 }

@@ -1,4 +1,5 @@
 // PILOTO: como os rivais dirigem. Traçado de corrida, vácuo, bote, defesa de posição e erro de gente.
+import { sente, maos, erra } from './humano.js';
 import { P, PASSO, Z, ponto, limite, adiante, segura, estica, MU } from './pista.js';
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a);
 // agr: o quanto força a barra; frio: o quanto não erra; tarde: o quanto adia a freada; rua: gosto por caminho alternativo
@@ -29,6 +30,7 @@ export function pilotar(C, c, dt) {
   if (vaoPerto) alvo = c.faixa * .4;
   // quem está perto na mesma rua
   let A = null, B = null, da = 1e9, db = 1e9; for (const o of C.carros) { if (o === c || o.caiu || o.l.r !== c.l.r) continue; const d = (o.l.s - s) * UM; if (d > 0 && d < da) { da = d; A = o; } if (d <= 0 && -d < db) { db = -d; B = o; } }
+  const gente = !eu && !c.policia; if (gente) sente(C, c, { A, da, B, db, J, niv, v, t, dt, km });
   const time = C.equipe, rival = o => o && !(time && o.time === c.time);
   // REAÇÃO AO QUE VOCÊ FAZ: revida ultrapassagem, tira o seu vácuo, pisca o farol e buzina quando você segura a fila
   const E = C.eu, contra = !eu && !E.fim && rival(E), dE = (s - E.l.s) * PASSO, junto = contra && E.l.r === c.l.r; if (contra) {
@@ -42,18 +44,18 @@ export function pilotar(C, c, dt) {
   let aperta = 0; if (P.lo && c.l.r < 0) for (let k = 0; k < 11; k += 2) { const u = Math.min(P.n - 1, i + k); if (P.lo[u] > -P.w[u] / 2 + 2.5 || P.hi[u] < P.w[u] / 2 - 2.5) { aperta = 1; break; } }
   if (no && !vaoPerto && !aperta) {
     // BOTE: cola no vácuo, escolhe o lado e vai; de preferência por dentro da próxima curva
-    const cabeB = M > 2.7 && km < .014; if (A && da < 34 && !(c.bote > t)) { const ch = v - (A.vf || 0); if (da > 9 + Math.max(0, ch) * 1.1 && ch > -4 && km < .008) { alvo = A.l.lat; } else if (cabeB && ch > -2 && !(c.pens > t)) { const h = c.cv || (A.l.lat > 0 ? -1 : 1), cabe = l => M - l * A.l.lat; let l = cabe(h) > 2.6 ? h : cabe(-h) > 2.6 ? -h : 0; if (l) { c.bote = t + 3.2; c.lado = l; c.quem = A; } else c.pens = t + .8; } }
+    const cabeB = M > 2.7 && km < .014; if (A && da < 34 && !(c.bote > t)) { const ch = v - (A.vf || 0); if (da > 9 + Math.max(0, ch) * 1.1 && ch > -4 && km < .008) { alvo = A.l.lat; } else if (cabeB && ch > -2 && !(c.pens > t)) { const h = c.cv || (A.l.lat > 0 ? -1 : 1), cabe = l => M - l * A.l.lat; let l = cabe(h) > 2.6 ? h : cabe(-h) > 2.6 ? -h : 0; if (l) { c.bote = t + 3.2; c.lado = l; c.quem = A; } else c.pens = t + (c.duelo === A ? .3 : .8); } }
     if (c.bote > t && c.quem && !c.quem.caiu) { const d = (c.quem.l.s - s) * PASSO; if (d < -6 || d > 40 || km > .02 && d > 5) c.bote = 0; else { alvo = cl(c.quem.l.lat + c.lado * 2.8, -M, M); if (km < .008) folga = 1 + .05 * J.tarde; } }
     // DEFESA: um movimento só, para o lado de dentro, quando alguém chega embalado
-    else if (rival(B) && db < 20 && db > 4 && (B.vf || 0) > v - 1.5) { if (!(c.def > t) && !(c.defp > t)) { c.defp = t + rnd(5, 9); if (Math.random() < J.agr * [.35, .65, .95][niv] + (B === C.eu ? (c.raiva || 0) * .5 : 0)) { c.def = t + 2.6; c.dl = cl(c.cv && c.dc < 130 ? c.cv * M * .75 : B.l.lat, -M, M); } } if (c.def > t) alvo = alvo * .3 + c.dl * .7; }
+    else if (rival(B) && db < 20 && db > 4 && (B.vf || 0) > v - 1.5) { if (!(c.def > t) && !(c.defp > t)) { c.defp = t + rnd(5, 9); if (B === c.duelo || Math.random() < J.agr * [.35, .65, .95][niv] + (B === C.eu ? (c.raiva || 0) * .5 : 0)) { c.def = t + 2.6; c.dl = cl(c.cv && c.dc < 130 ? c.cv * M * .75 : B.l.lat, -M, M); } } if (c.def > t) alvo = alvo * .3 + c.dl * .7; }
     if (c.tira > t && !(c.bote > t)) alvo = cl(c.l.lat + c.tl2 * 2.4, -M, M);
     // lado a lado: respeita a largura do outro; quem é bravo encosta
-    for (const o of C.carros) { if (o === c || o.caiu || o.l.r !== c.l.r) continue; const d = Math.abs(o.l.s - s) * UM; if (d > 5.2) continue; const dl = c.l.lat - o.l.lat, q = o === C.eu && c.raiva > .55 && (t % 7) < 2.6 || c.bronca === o && c.broncaT > t ? 1.35 : J.agr > .8 && niv === 2 && rival(o) ? 1.75 : 2.3 + J.medo * .4; if (Math.abs(alvo - o.l.lat) < q || Math.sign(alvo - o.l.lat) !== Math.sign(dl || 1)) alvo = o.l.lat + (dl >= 0 ? 1 : -1) * q; }
+    for (const o of C.carros) { if (o === c || o.caiu || o.l.r !== c.l.r) continue; const d = Math.abs(o.l.s - s) * UM; if (d > 5.2) continue; const dl = c.l.lat - o.l.lat, q = o === C.eu && c.raiva > (c.deve > 0 ? .4 : .55) && (t % 7) < (c.deve > 0 ? 3.4 : 2.6) || c.bronca === o && c.broncaT > t ? 1.35 : c.duelo === o ? 1.95 - J.agr * .2 + J.medo * .3 : J.agr > .8 && niv === 2 && rival(o) ? 1.75 : 2.3 + J.medo * .4; if (Math.abs(alvo - o.l.lat) < q || Math.sign(alvo - o.l.lat) !== Math.sign(dl || 1)) alvo = o.l.lat + (dl >= 0 ? 1 : -1) * q; }
   }
   if (c.fecha !== undefined && no && !vaoPerto && !aperta) alvo = cl(c.fecha, -M, M);
   // ERRO: chega tarde na freada e espalha; mais comum com alguém pressionando
   const vb = T.V[c.molhado > .4 ? 1 : 0], vmA = no ? vb[adiante(i, 1) | 0] : limite(raw, c.molhado) * 1.02, freada = no && v > vmA * .97 && v > 17;
-  if (freada && !(c.errou > t) && !eu) { c.errou = t + 9; const p = [.2, .12, .06][niv] * (1.5 - J.frio) * (B && db < 14 ? 1.8 : 1) * (B === C.eu && c.colado > 2 ? 1.5 - J.frio * .5 : 1) * (c.molhado ? 1.6 : 1); if (Math.random() < p) { c.er = t + rnd(.35, .7); c.el = -(c.cv || 1); } }
+  if (freada && !(c.errou > t) && !eu) { c.errou = t + 9; const p = [.2, .12, .06][niv] * (1.5 - J.frio) * (1 + (c.pr || 0) * 2.4) * (c.molhado ? 1.6 : 1); if (Math.random() < p) { if (gente && Math.random() < .45 && !c.erro) erra(C, c, 'trava', t, B); else { c.er = t + rnd(.35, .7); c.el = -(c.cv || 1); } c.pr = (c.pr || 0) * .4; } }
   if (c.er > t) { folga = 1.35; alvo += c.el * 2.2; }
   // caminho livre: compara faixas e foge de quem vai fechar a passagem nos próximos segundos
   if (no) {
@@ -83,6 +85,6 @@ export function pilotar(C, c, dt) {
   if (c.preso > .7 && t > 3 && no && !(c.reT > t - 2.4)) { c.reT = t + 1.15; const T1 = C.traf.filter(o => o.m.visible && o.lat < 50 && (o.rm ?? -1) === c.l.r && o.s > s - .3 && o.s < s + 5).sort((x, y) => x.s - y.s)[0], ob = T1 ? T1.lat : A && da < 9 ? A.l.lat : 0; c.reL = c.l.lat < ob && c.l.lat < -1 && M < 5.5 || c.l.lat >= ob && ob < M - 2.4 ? 1 : -1; } if (c.reT > t) { I.ac = 0; I.fr = 1; I.nitro = 0; I.dir = -c.reL * .9; c.mira = cl(c.l.lat + c.reL * 3, -M, M); } else if (c.reT > t - 1.3) { I.dir = cl(I.dir + c.reL * .35, -1, 1); }
   // cada um gasta o nitro na sua hora
   if (I.nitro && !eu && !(c.troco > t)) { const pg = s / P.fim, N = J.nit; if (N === 'fim' && pg < .62 && c.nitro < .97 || N === 'ataque' && !(A && da < 45) && c.nitro < .95 && i < P.fim - 160 || N === 'reta' && c.dc < 110 || N === 'saida' && v > vm - 7 && !c.ligN) I.nitro = 0; } c.ligN = I.nitro; if (c.troco > t && c.nitro > .08 && km < .005 && !freia && !vaoPerto) I.nitro = 1;
-  const dif = s - C.eu.l.s; c.garra = eu ? C.euGarra || 1.1 : [1.1, 1.17, 1.24][niv] + cl(-dif * .004, 0, [.03, .09, .14][niv]); c.gana = eu ? 1 : dif > 0 ? cl([1, 1.05, 1.12][niv] - dif * .0006, .9, 1.2) : [1, 1.06, 1.14][niv] + cl(-dif * .008, 0, [.1, .3, .45][niv]); const pg = cl(s / P.fim, 0, 1); c.elastico = eu ? 1 : c.hab * cl(1 - (dif > 10 ? dif - 10 : Math.min(0, dif)) * (dif > 0 ? [.0014, .0012, .0009][niv] : [.002, .0042, .006][niv]), [.86, .89, .94][niv], [1.07, 1.17, 1.27][niv]) * (1 - cl((dif - 140) * .001, 0, [.1, .09, .05][niv])) * (J.larga + (J.fim - J.larga) * pg) * (c.molhado ? J.chuva : 1) * (c.troco > t ? 1.03 : 1);
+  const dif = s - C.eu.l.s; c.garra = eu ? C.euGarra || 1.1 : [1.1, 1.17, 1.24][niv] + cl(-dif * .004, 0, [.03, .09, .14][niv]); c.gana = eu ? 1 : dif > 0 ? cl([1, 1.05, 1.12][niv] - dif * .0006, .9, 1.2) : [1, 1.06, 1.14][niv] + cl(-dif * .008, 0, [.1, .3, .45][niv]); const pg = cl(s / P.fim, 0, 1); c.elastico = eu ? 1 : c.hab * cl(1 - (dif > 10 ? dif - 10 : Math.min(0, dif)) * (dif > 0 ? [.0014, .0012, .0009][niv] : [.002, .0042, .006][niv]), [.86, .89, .94][niv], [1.07, 1.17, 1.27][niv]) * (1 - cl((dif - 140) * .001, 0, [.1, .09, .05][niv])) * (J.larga + (J.fim - J.larga) * pg) * (c.molhado ? J.chuva : 1) * (c.troco > t ? 1.03 : 1) * (c.duelo && dif > 0 ? .985 : 1); if (gente) maos(C, c, t);
   if (c.extra) { /* jogada própria, só no campeonato */ c.gana *= c.extra.gana || 1; c.garra += c.extra.garra || 0; c.elastico *= c.extra.vel || 1; }
 }
