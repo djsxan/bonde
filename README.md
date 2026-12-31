@@ -113,6 +113,11 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/fachada.js` | relevo das lojas de perto e mercadoria na calçada |
 | `js/rua.js` | fios, postes com transformador e pontos de ônibus com cartaz |
 | `js/aguaceiro.js` | cortina de chuva, respingos e guarda-chuvas |
+| `js/aberta.js` | Rio Aberto: Santa Teresa, Lapa e Centro num mapa só, com as ruas ligadas |
+| `js/livre.js` | rodar livre: trânsito que vira nos cruzamentos, caminho traçado e pontos de corrida |
+| `js/mapag.js` | mapa grande e mapinha do Rio Aberto |
+| `js/reportagem.js` | equipe de TV na calçada e helicóptero filmando a corrida |
+| `js/morro.js` | casas do morro de perto: portas, escadas, lajes, varais, becos e moradores |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

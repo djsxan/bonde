@@ -2,7 +2,7 @@
 // Também: vitrine que trinca quando o carro bate nela e folha e papel que sobem atrás de quem passa rápido.
 import { T, Geo, MAT, tela, sorteio } from './geo.js';
 import { macio } from './miolo.js';
-import { P, Z, morroZ, ponto, local } from './pista.js';
+import { P, Z, morroZ, ponto, local, acha } from './pista.js';
 import { efeito, pancada } from './som.js';
 const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), M = new T.Matrix4(), q = new T.Quaternion(), e3 = new T.Euler(), v1 = new V(), v2 = new V(), ZERO = new T.Matrix4().makeScale(0, 0, 0);
 let F = null;
@@ -25,7 +25,7 @@ const GRUPO = { bar: [['mesa', 0, 0], ['cadeira', 0, .75], ['cadeira', 0, -.75]]
 export class Calcada {
   constructor(C) {
     this.C = C; const f = formas(), leve = C.leve, R = sorteio(311 + P.num * 13), L = {}, urb = z => ![Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.TUNEL, Z.AMARELA, Z.VERMELHA, Z.BRASIL, Z.PONTE, Z.NIEMEYER, Z.JOA, Z.SILV].includes(z); this.b = new Map(); this.voo = []; this.mortos = []; this.g = new T.Group(); C.cena.add(this.g);
-    const poe = (t, i, lat, dz, giro, y = 0) => { const p = ponto(cl(i + dz / 4, 1, P.t - 2), lat); (L[t] ||= []).push({ t, i: Math.floor(i), x: p.x, y: p.y + y, z: p.z, r: -p.a + giro }); }, grupo = (n, i, lat, y) => { const s = Math.sign(lat); for (const [t, a, b] of GRUPO[n]) poe(t, i, lat - s * a, b, t === 'cadeira' ? (b > 0 ? 0 : Math.PI) + (R() - .5) * .7 : t === 'cavalete' ? 0 : R() * 6, y); };
+    const poe = (t, i, lat, dz, giro, y = 0) => { const p = ponto(cl(i + dz / 4, 1, P.t - 2), lat); if (P.aberto) { const a = acha(p.x, p.z, p.y, i | 0); if (a && a[1] < .3) return; } (L[t] ||= []).push({ t, i: Math.floor(i), x: p.x, y: p.y + y, z: p.z, r: -p.a + giro }); }, grupo = (n, i, lat, y) => { const s = Math.sign(lat); for (const [t, a, b] of GRUPO[n]) poe(t, i, lat - s * a, b, t === 'cadeira' ? (b > 0 ? 0 : Math.PI) + (R() - .5) * .7 : t === 'cavalete' ? 0 : R() * 6, y); };
     const livre = i => !P.vao[i] && !P.ramos.some(r => Math.abs(r.de - i) < 13 || Math.abs(r.ate - i) < 13) && !C.ofis?.some(o => Math.abs(o.s - i) < 8), tem = (i, L) => !P.ab[L < 0 ? 0 : 1][i];
     for (const L of [-1, 1]) for (let i = 26 + (R() * 9 | 0); i < P.fim - 8; i += (leve ? 11 : 5) + (R() * 8 | 0)) { const ru = P.rua[i]; if (!(ru >= 1.2) || !livre(i) || !tem(i, L) || !urb(P.zona[i])) continue; const mo = morroZ(P.zona[i]), u = R(), n = mo ? u < .22 ? 'bar' : u < .4 ? 'feira' : u < .62 ? 'lixo' : u < .78 ? 'agua' : 'carga' : u < .26 ? 'bar' : u < .4 ? 'feira' : u < .55 ? 'lixo' : u < .76 ? 'placa' : u < .92 ? 'planta' : 'carga'; grupo(n, i, L * (P.w[i] / 2 - Math.min(.55, ru * .3)), .11); }
     // dentro das passagens, encostado na parede; nas lajes, encostado na mureta

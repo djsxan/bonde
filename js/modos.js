@@ -33,7 +33,7 @@ export function comecaModo(C) {
   C.fant?.tira(); C.fant = null; C.grav = null; const eu = C.eu; C.corte = 0; C.vivos = C.carros.length; for (const c of C.carros) c.fora = 0;
   if (C.modo === 'elimina') { C.gap = cl((P.fim - 10) * PASSO / 34 * .8 / Math.max(1, C.carros.length - 1), 16, 40); C.corte = C.gap + 8; }
   if (C.modo === 'tempo' && !C.rede) { C.grav = new Gravador(); const f = guardado(P.num); if (f) C.fant = new Fantasma(C, f); }
-  if (C.modo === 'passeio') eu.livre = 1;
+  if (C.modo === 'passeio') eu.livre = 1; if (P.aberto) eu.largar(C.ondeLivre ?? 1238, C.ondeLivre === undefined ? 1.8 : 0, 0);
   if (C.modo === 'fuga') C.fuga = new Fuga(C);
 }
 // quem saiu encosta na direita e para
@@ -46,7 +46,7 @@ export function corta(C, c, vivos) {
 export function passoModo(C, dt) {
   const eu = C.eu, corre = C.estado === 'corre';
   if (corre && C.modo === 'tempo') C.grav?.passo(eu, dt);
-  if (corre && C.modo === 'passeio') { eu.casco = Math.max(eu.casco ?? 100, 25); if (eu.l.r < 0 && eu.l.i >= P.fim + 2 && eu.chao) { eu.largar(12, 2, 8); C.ui.aviso('Fim da rua. De volta ao começo'); } }
+  if (corre && C.modo === 'passeio') { eu.casco = Math.max(eu.casco ?? 100, 25); if (!P.aberto && eu.l.r < 0 && eu.l.i >= P.fim + 2 && eu.chao) { eu.largar(12, 2, 8); C.ui.aviso('Fim da rua. De volta ao começo'); } }
   C.fuga?.passo(dt);
   if (C.modo !== 'elimina' || !corre && !C.rede?.host) return; C.corte -= dt;
   if (C.corte > 0) { const s = Math.ceil(C.corte); if (corre && s <= 3 && s !== C.cs) { C.cs = s; efeito('conta'); } return; }

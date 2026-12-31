@@ -17,7 +17,7 @@ function faixas(i, contra, moto) { const h = H(i); if (!(P.rua[i] > 0) && h > 7.
 const noFechado = (s, o) => { if (o?.contra || o?.trem) for (const D of P.desvios) if (s > D.a + 1 && s < D.r.ate) return true; if (o?.contra && P.evs) for (const e of P.evs) if (!e.r && s > e.a - 3 && s < e.b + 13 && P.rua[e.a] > 0) return true; return false; };
 // GÊNIO de cada motorista: o atento percebe cedo e dá passagem; o distraído demora a reagir e anda colado; o teimoso não sai da faixa
 const GENIO = [{ rea: .32, dist: 1.3, abre: 78, foge: 1 }, { rea: .95, dist: .75, abre: 26, foge: .35 }, { rea: .55, dist: 1.05, abre: 0, foge: .6 }];
-const genio = o => { if (o.gn === undefined) { const r = Math.random(); o.gn = r < .56 ? 0 : r < .84 ? 1 : 2; o.rea = GENIO[o.gn].rea * (.8 + Math.random() * .5); } return GENIO[o.gn]; };
+export const genio = o => { if (o.gn === undefined) { const r = Math.random(); o.gn = r < .56 ? 0 : r < .84 ? 1 : 2; o.rea = GENIO[o.gn].rea * (.8 + Math.random() * .5); } return GENIO[o.gn]; };
 // uma batida ou freada de pânico: quem vem perto, atrás, leva um susto depois do seu tempo de reação
 export function alarme(C, x, y, z, forca, dono) { const l = C.sustos ||= []; if (l.length > 7) l.shift(); l.push({ x, y, z, forca, dono, t: C.t, viu: new Set() }); }
 export function mover(C, dt) {
