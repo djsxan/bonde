@@ -4,6 +4,7 @@ import { T } from './geo.js';
 import { P } from './pista.js';
 import { massa, choque, MASSA, Avulso } from './batida.js';
 import { pancada } from './som.js';
+import { alarme } from './transito.js';
 const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, f = new V(), rnd = (a, b) => a + Math.random() * (b - a);
 const TAM = { carro: [.86, 2.05, 1.45], bus: [1.25, 5.5, 3.1], bau: [1.05, 3, 3], moto: [.32, 1, 1.5] }, tp = o => o.bus ? 'bus' : o.bau ? 'bau' : o.moto ? 'moto' : 'carro';
 function caixa(o, k, B) { // k: 0 carro da corrida, 1 trânsito, 2 estacionado
@@ -21,7 +22,7 @@ export function trombadas(C) {
   const L = [], perto = C.eu.p; for (const c of C.carros) if (!c.caiu) L.push(caixa(c, 0, {})); const nc = L.length; for (const o of C.traf) if (o.m.visible && o.m.position.distanceToSquared(perto) < 40000) L.push(caixa(o, 1, {}));
   const at = L.filter(b => b.solto); for (const t of C.tralha) if (t.carro && t.m.visible && (t.cr || !t.fora) && at.some(b => Math.abs(b.x - t.m.position.x) < 9 && Math.abs(b.z - t.m.position.z) < 9)) L.push(caixa(t, 2, {}));
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
-    const A = L[i], B = L[j]; if (!A.solto && !B.solto) continue; if (!A.k && B.k === 1 && A.o.solta4) continue; if (j < nc && !A.o.solto3 && !B.o.solto3 && Math.abs(A.s * B.s + A.c * B.c) > .9) continue; // lado a lado: quem cuida é colidir()
+    const A = L[i], B = L[j]; const trilho = !A.solto && !B.solto; /* dois carros da rua só se batem quando um deles freou no susto ou acabou de levar pancada */ if (trilho && !(A.k === 1 && B.k === 1 && !A.o.trem && !B.o.trem && (A.o.sT > C.t - 2.4 || B.o.sT > C.t - 2.4) && Math.hypot(A.vx - B.vx, A.vz - B.vz) > 2.2)) continue; if (!A.k && B.k === 1 && A.o.solta4) continue; if (j < nc && !A.o.solto3 && !B.o.solto3 && Math.abs(A.s * B.s + A.c * B.c) > .9) continue; // lado a lado: quem cuida é colidir()
     const al = A.l + B.l + .6; if (Math.abs(A.x - B.x) > al || Math.abs(A.z - B.z) > al || A.y > B.y + B.h || B.y > A.y + A.h) continue; const r = pega(A, B); if (!r) continue; bate(C, A, B, r); }
 }
 function bate(C, A, B, { nx, nz, pen, x, z }) {
@@ -29,6 +30,7 @@ function bate(C, A, B, { nx, nz, pen, x, z }) {
   const vr = (A.vx - B.vx) * nx + (A.vz - B.vz) * nz; if (vr < .5) return;
   const loc = q => { const ex = x - q.x, ez = z - q.z; return [cl(ex * q.c + ez * q.s, -q.w, q.w), cl(ex * q.s - ez * q.c, -q.l, q.l)]; }, [xa, fa] = loc(A), [xb, fb] = loc(B), br = (q, X, F) => (F * (nx * q.c + nz * q.s) - X * (nx * q.s - nz * q.c)) / (q.l / 2.05), [da, db] = choque(vr, A.m, br(A, xa, fa), B.m, br(B, xb, fb), .15);
   if (C.op && vr > 4 && !A.k && !B.k && (A.o === C.eu || B.o === C.eu)) { const a = A.vx * nx + A.vz * nz, b = -(B.vx * nx + B.vz * nz); if (A.o === C.eu ? a > b : b > a) C.lembra(A.o === C.eu ? B.o : A.o); }
+  if (vr > 3.2 && (A.k || B.k)) { alarme(C, x, A.y, z, vr, A.k === 1 ? A.o : B.o); for (const q of [A, B]) if (q.k === 1) q.o.sT = C.t - .01; }
   leva(C, A, -nx, -nz, da, xa, fa, x, z, B, ra); leva(C, B, nx, nz, db, xb, fb, x, z, A, rb);
   if (vr > 3 && f.set(x, A.y, z).distanceToSquared(C.eu.p) < 6400) { if (A.k && B.k) pancada(A.t === 'bus' || B.t === 'bus' ? 'onibus' : A.t === 'moto' || B.t === 'moto' ? 'moto' : 'lata', vr / 22, C.ladoDe(x, z)); C.fa.jorro(Math.min(26, vr * 1.6 | 0), x, A.y + .5, z, (A.vx + B.vx) * .35, 1.6, (A.vz + B.vz) * .35, 2 + vr * .22, A.y); for (let i = 0; i < Math.min(14, 2 + vr); i++) C.pt.solta(x, A.y + rnd(.4, 1), z, (A.vx + B.vx) * .3 + rnd(-5, 5), rnd(1, 5), (A.vz + B.vz) * .3 + rnd(-5, 5), .4, .15, .04, 1, .75, .3, 1, 12); }
 }
