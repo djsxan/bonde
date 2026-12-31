@@ -46,6 +46,9 @@ export const FAROL = (() => { const c = document.createElement('canvas'); c.widt
     noite(n) { this.neon.color.set('#5a1fff').multiplyScalar(.06 + 1.35 * n); this.facho.color.setScalar(1.05 * n); this.lente.color.set('#ffe9c2').multiplyScalar(2.6 * n); this.tras.color.set('#ff0a05').multiplyScalar(.45 * n); } }; })();
 export const FIS = { vol0: 20, vol1: 8.5, in: 1.25, am: 1.7, folga: .1, alin: .72, alin0: .5, fB: 13, tB: 14, aj: .22 };
 // derrapagem: ângulo máximo, quanto a curva fecha, quanto o carro perde de velocidade, rapidez para entrar e sair
+// COMO CADA PISO ESCORREGA. a: ângulo; e: pressa para sair; s: pressa para voltar; p: velocidade que a derrapagem custa; r: firmeza do pneu
+// asfalto agarra e devolve logo; pedra portuguesa e paralelepípedo soltam aos poucos; terra escorrega larga e longa; areia segura e freia
+const SOLO = { pedra: [1.05, .86, .76, .84, .86], trilho: [1.06, .88, .76, .84, .84], escada: [1, .85, .8, .9, .85], terra: [1.2, .72, .56, .58, .62], areia: [1, .66, .55, 1.35, .52], mata: [1.06, .9, .8, .82, .86], beco: [1.02, .95, .92, .96, .94], laje: [1.02, .95, .9, .95, .94] }, LISO = [1, 1, 1, 1, 1], so = [1, 1, 1, 1, 1];
 export const DER = { ang: .56, curva: 1.95, perde: 8.5, entra: 6.5, sai: 3, solta: .3, giro: .95 };
 export class Carro {
   constructor(cena, modelo, nome, fx) {
@@ -98,6 +101,7 @@ export class Carro {
       if (AJ === 1) { const lm = limite(l.raw, this.molhado) * .97 + (this.der ? 4 : 0); if (vf > lm + 1) { ac = 0; fr = Math.max(fr, cl((vf - lm) / 6, 0, .9)); } }
       // PISO E PESO: a aderência vem do chão embaixo do carro, e se divide entre os eixos conforme o peso anda.
       // Freou, o peso vai para a frente e a traseira fica leve; acelerou, volta para trás.
+      { /* passa de um piso para o outro em uns 2 décimos, como o pneu que vai saindo de um e entrando no outro */ const q = SOLO[pisoEm(l.i)] || LISO, w = Math.min(1, this.molhado || 0), S = this.solo ||= [...LISO], k = 1 - Math.exp(-dt * 6), wx = [1 + .1 * w, 1 - .12 * w, 1 - .3 * w, 1 - .28 * w, 1 - .1 * w]; for (let i = 0; i < 5; i++) S[i] += (q[i] * wx[i] - S[i]) * k; if (this.ia) for (let i = 0; i < 5; i++) so[i] = 1; else for (let i = 0; i < 5; i++) so[i] = S[i]; }
       const piso = this.piso = segura(l.i, this.molhado), av = Math.max(4, Math.abs(vf)), aG = MU * piso * m.curva * (1 + (m.aero || 0) * Math.min(1, av * av / 1600)) * (1 - faltam * .04) * (this.ia ? this.garra || 1.1 : 1) * (fu ? .9 : 1) * (this.oleo > 0 ? .3 : 1) * (this.sujo > 0 ? .84 : 1) * (1 - .24 * (ag[0] + ag[1]) * flu), pF0 = m.pesoF, LA = 2.6 * (1 - pF0), LB = 2.6 * pF0;
       const pF = this.pesoF = cl(pF0 - this.axm / G * m.cg, .28, .86), lado = Math.min(1, Math.abs(this.guin * vf) / MU), mu2 = aG * (1 - .07 * lado * m.mole), uF = mu2 * pF, uT = mu2 * (1 - pF) * 1.06;
       // FREIO: a pressão sobe enquanto o pé fica no pedal. Passou do que o pneu segura, a roda trava, escorrega e não vira mais
@@ -119,22 +123,22 @@ export class Carro {
       // segurar para dentro fecha a curva, soltar endireita, virar ao contrário endireita mais rápido
       // vale a direção que o jogador está pedindo agora (I.quer), e apertar um pouco antes de virar também conta
       this.pediu = I.drift ? .35 : Math.max(0, (this.pediu || 0) - dt); const quer = I.quer ?? dir;
-      if (this.pediu > 0 && Math.abs(quer) > .25 && vf > 9 && !porta && (!this.der || (this.der * quer < 0 && Math.abs(this.beta) < .22))) { this.der = Math.sign(quer); this.pediu = 0; this.solto = 0; }
+      if (this.pediu > 0 && Math.abs(quer) > .25 && vf > 9 && !porta && (!this.der || (this.der * quer < 0 && Math.abs(this.beta) < .22))) { this.der = Math.sign(quer); this.derT = 0; this.pediu = 0; this.solto = 0; }
       if (this.der) {
-        const s0 = this.der, S = Math.hypot(vf, vl), b0 = Math.atan2(vl, vf), ds = dir * s0, alvo = -s0 * DER.ang * J.ang * (ds > 0 ? .12 + .88 * ds : .12 + .5 * ds), dentro = Math.abs(alvo) > Math.abs(b0) && alvo * b0 >= 0;
-        const b = b0 + (alvo - b0) * (1 - Math.exp(-(dentro ? DER.entra * J.solta : DER.sai * (ds < -.3 ? 1.7 : 1)) * dt)), forca = cl(-b * s0 / DER.ang, 0, 1);
-        const w = s0 * Math.min(DER.giro, aG * DER.curva * (.25 * Math.max(0, ds) + .75 * forca) / Math.max(8, S)), S1 = Math.max(0, S - DER.perde * J.perde * Math.abs(b) * dt);
+        const s0 = this.der, S = Math.hypot(vf, vl), b0 = Math.atan2(vl, vf), ds = dir * s0, alvo = -s0 * DER.ang * J.ang * so[0] * (this.ia ? 1 : .86 + .2 * I.ac) * (ds > 0 ? .12 + .88 * ds : .12 + .5 * ds), dentro = Math.abs(alvo) > Math.abs(b0) && alvo * b0 >= 0;
+        const b = b0 + (alvo - b0) * (1 - Math.exp(-(dentro ? DER.entra * J.solta * so[1] * (this.ia ? 1 : Math.min(1, .42 + (this.derT += dt) * 2.6)) : DER.sai * so[2] * (ds < -.3 ? 1.7 : 1)) * dt)), forca = cl(-b * s0 / DER.ang, 0, 1);
+        const w = s0 * Math.min(DER.giro, aG * DER.curva * (.25 * Math.max(0, ds) + .75 * forca) / Math.max(8, S)), S1 = Math.max(0, S - DER.perde * J.perde * so[3] * Math.abs(b) * dt);
         r = w - (b - b0) / dt; this.yaw += r * dt; vf = S1 * Math.cos(b); vl = S1 * Math.sin(b); this.beta = b; eT = Math.abs(b) * .55; this.dl = dl = cl(b * .8 + dir * .12, -.55, .55);
         this.solto = !I.drift && ds < .2 && Math.abs(b) < .15 ? (this.solto || 0) + dt * (ds < -.3 ? 2.5 : 1) : 0;
         if (S < 7 || this.solto > DER.solta) { this.der = 0; r = w; }
       }
-      else if (vf > 3.5) { const h = dt / 4, cd = Math.cos(dl), sd = Math.sin(dl); for (let k = 0; k < 4; k++) { const wF = vl + LA * r, wT = vl - LB * r; eF = Math.atan2(wF, av) - (this.travF ? 0 : dl); eT = Math.atan2(wT, av); const yF = this.travF ? -.78 * uF * wF / Math.hypot(wF, av) : -gF * Math.sin(1.5 * Math.atan(FIS.fB * J.fB * eF)), yT = this.travT ? -.74 * uT * wT / Math.hypot(wT, av) : -gT * Math.sin(1.5 * Math.atan(FIS.tB * J.tB * eT)), v0 = vf; vf += (r * vl * .55 - (this.travF ? 0 : yF * sd * .75)) * h; vl += (yF * cd + yT - r * v0) * h; r += (LA * yF * (this.travF ? 1 : cd) - LB * yT) / (FIS.in * J.in) * h; r *= 1 - (FIS.am + av * .055 * J.peso) * h; this.yaw += r * h; }
+      else if (vf > 3.5) { const h = dt / 4, cd = Math.cos(dl), sd = Math.sin(dl); for (let k = 0; k < 4; k++) { const wF = vl + LA * r, wT = vl - LB * r; eF = Math.atan2(wF, av) - (this.travF ? 0 : dl); eT = Math.atan2(wT, av); const yF = this.travF ? -.78 * uF * wF / Math.hypot(wF, av) : -gF * Math.sin(1.5 * Math.atan(FIS.fB * J.fB * so[4] * eF)), yT = this.travT ? -.74 * uT * wT / Math.hypot(wT, av) : -gT * Math.sin(1.5 * Math.atan(FIS.tB * J.tB * so[4] * eT)), v0 = vf; vf += (r * vl * .55 - (this.travF ? 0 : yF * sd * .75)) * h; vl += (yF * cd + yT - r * v0) * h; r += (LA * yF * (this.travF ? 1 : cd) - LB * yT) / (FIS.in * J.in) * h; r *= 1 - (FIS.am + av * .055 * J.peso) * h; this.yaw += r * h; }
         const be = Math.atan2(vl, av); if (Math.abs(be) > .5) r += Math.sign(be) * (Math.abs(be) - .5) * 22 * dt; this.beta = be; }
       else { r = vf * Math.tan(dl) / 2.6; vl *= Math.exp(-10 * dt); this.yaw += r * dt; this.beta = 0; }
       this.guin = r; this.drift = Math.abs(this.beta) > .15 && vf > 10 ? Math.sign(-this.beta) : 0;
       if (this.drift) { this.nitro = Math.min(1, this.nitro + dt * .14); }
       this.derrapa = vf > 8 ? Math.max(0, Math.max(Math.abs(eF), Math.abs(eT)) - .12) * 55 + (this.travF ? 7 : this.travT && !I.drift ? 4 : 0) + (this.patina ? 5 : 0) : this.patina && ac ? 6 : 0; if (this.derrapa > 16) this.derrapa = 16;
-      vf -= l.sl * 9.5 * dt; F.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); F.addScaledVector(N, -F.dot(N)).normalize(); L.crossVectors(F, N);
+      vf -= l.sl * 9.5 * dt; /* parado na ladeira, sem pisar em nada: o freio de estacionamento segura */ if (!this.ia && !I.ac && !I.fr && !this.der && Math.abs(vf) < .7 && Math.abs(vl) < .7) vf = 0; F.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); F.addScaledVector(N, -F.dot(N)).normalize(); L.crossVectors(F, N);
       v.copy(F).multiplyScalar(vf).addScaledVector(L, vl); this.vf = vf;
       /* suspensão: a carroceria mergulha, senta e tomba conforme a força, e balança quando ela some */ this.pitV += (cl(this.axm, -16, 11) * .0046 * m.mole - this.pit) * J.mola * dt; this.rolV += (-this.guin * vel * .0044 * m.mole - this.vaz) * J.mola * dt; /* buraco, meio-fio e mudança de rampa: a mola devolve cada um do seu jeito */ { const na = l.rua && Math.abs(l.lat) > l.w / 2 - l.rua ? 1 : 0, ru = { pedra: .38, trilho: .32, escada: .8, terra: .4, beco: .2, laje: .16 }[P.tipo[l.i]] ?? (P.zona[l.i] === 1 || P.zona[l.i] === 45 ? .38 : .1); if (na !== (this.na0 || 0)) { this.na0 = na; if (vel > 3) { this.hvV = (this.hvV || 0) + (na ? .5 : -.35) * J.salto; this.rolV += Math.sign(l.lat) * (na ? -.35 : .25) * J.salto; } } const ds = l.sl - (this.sl0 ?? l.sl); this.sl0 = l.sl; this.hvV = (this.hvV || 0) - cl(ds * vf * 1.6, -.6, .6) * J.salto + (Math.random() - .5) * Math.min(1, vel / 22) * ru * J.salto * dt * 34; this.pitV += (Math.random() - .5) * Math.min(1, vel / 22) * ru * J.salto * dt * 7; }
     } else {
