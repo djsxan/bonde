@@ -102,6 +102,9 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/corpo.js` | Pessoas esculpidas: rosto, cabelo, mãos e roupa |
 | `js/equipe.js` | Corrida em dupla: ordens e parceiro |
 | `js/final.js` | Foto da chegada e melhores momentos |
+| `js/gentes.js` | As pessoas da rua já esculpidas, compactadas |
+| `js/multidao.js` | Abre as pessoas da rua e escolhe o detalhe pela distância |
+| `js/miolo.js` | Motor, bancos, forro das portas, freios e raios das rodas |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |

@@ -52,7 +52,7 @@ export const BATIDA = {
   // o que quebra ou sai do lugar conforme o canto que levou: farol, lanterna, capô, porta-malas, porta
   solta1(d, dv, rx, nr, nf) {
     const D = this.D, pt = this.partes, K = this.solto1 ||= {}, luz = (k, m, s) => { if (K[k + s]) return; K[k + s] = 1; for (const o of m) cega(o, s); this.fx.lente?.(this, k === 'f' ? 1 : -1, s, dv); }; if (!pt?.capo) return;
-    if (Math.abs(nf) > .5 && d > .07) for (const s of rx > .28 ? [1] : rx < -.28 ? [-1] : d > .17 ? [-1, 1] : []) nf < 0 ? luz('f', [this.lf], s) : luz('t', [this.lt, this.lb], s);
+    if (Math.abs(nf) > .5 && d > .07) for (const s of rx > .28 ? [1] : rx < -.28 ? [-1] : d > .17 ? [-1, 1] : []) nf < 0 ? luz('f', [this.lf, this.lc], s) : luz('t', [this.lt, this.lb], s);
     /* o capô empena e abre um palmo, nunca o bastante para tampar o para-brisa */ if (nf < -.5 && d > .13 && this.vida.capo > 0) { K.capo = Math.min(.115, (K.capo || 0) + d * .22); entorta(pt.capo, 0, D.cond.yc, D.cab.z0, K.capo, rx * .05); }
     if (nf > .5 && d > .13 && this.vida.mala > 0 && !D.van) { K.mala = Math.min(.42, (K.mala || 0) + d * .8); entorta(pt.mala, 0, D.cond.yc, D.cab.z1, -K.mala, rx * .06); }
     if (Math.abs(nr) > .6 && d > .1) { const s = nr < 0 ? 1 : -1, k = s > 0 ? 'portaD' : 'portaE'; if (this.vida[k] > 0) { K[k] = Math.min(.3, (K[k] || 0) + d * .5); entorta(pt[k], s * D.W, .6, D.porta?.[0] ?? -.6, 0, s * K[k]); } }

@@ -7,7 +7,7 @@ const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) =
 export class Povo {
   constructor(c) {
     this.c = c; this.g = c.cen.gente; this.at = []; this.fora = []; this.vez = 0; const { F, somb } = this.g;
-    for (let i = 0; i < N; i++) { const [m, u, d] = andarAtor(this.g.mat), o = new T.Mesh(F.genteA0[0], m); o.customDepthMaterial = d; somb(o, 1, 1); o.visible = false; o.frustumCulled = false; const g = new T.Group(); g.add(o); c.cena.add(g); this.at.push({ g, o, u, m, e: 0 }); }
+    for (let i = 0; i < N; i++) { const [m, u, d] = andarAtor(this.g.mat, c.leve ? 0 : 2), o = new T.Mesh(F.genteA0[0], m); o.customDepthMaterial = d; somb(o, 1, 1); o.visible = false; o.frustumCulled = false; const g = new T.Group(); g.add(o); c.cena.add(g); this.at.push({ g, o, u, m, e: 0 }); }
   }
   // posição de agora: quem anda segue a mesma conta do shader
   onde(mt, s) { const e = mt.elements, sx = Math.hypot(e[0], e[1], e[2]); if (sx < .5) return null; if (sx < 1.015) return s.set(e[12], e[13], e[14]); const h = e[12] * .137 + e[14] * .071, hp = h - Math.floor(h), k = tempo.value * (1.05 + hp * .4) + hp * 32, ro = k - 32 * Math.floor(k / 32), fa = (ro < 16 ? ro : 32 - ro) - 8; this.costas = ro >= 16; return s.set(0, 0, -fa).applyMatrix4(mt); }

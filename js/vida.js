@@ -11,6 +11,7 @@ const V = T.Vector3, cl = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, 
 const ROUPA = ['#c8432a', '#e8e2d2', '#2f5f8a', '#d9a52e', '#3f7a4c', '#7a3f62', '#dfe3e0', '#30343a', '#b85a2a', '#5f8f9a'], CORG = ['#23272b', '#b3262a', '#1f4f7a', '#e0b02e', '#2f6a4a', '#7a2f5a', '#d86a2a', '#e8e4da'];
 // quem está de pé vira quem está sentado: a coxa vai para a frente, a canela continua descendo
 function senta(g) { const p = g.attributes.position.array, n = g.attributes.normal.array, o = g.attributes.osso.array, k = g.attributes.osso.itemSize; for (let i = 0; i < p.length / 3; i++) { const a = i * 3, y = p[a + 1], z = p[a + 2]; if (Math.abs(o[i * k] - 1) < .3 && y < .93) { if (y > .5) { p[a + 1] = .9 - z; p[a + 2] = y - .9; const t = n[a + 1]; n[a + 1] = -n[a + 2]; n[a + 2] = t; } else { p[a + 1] = .9 + y - .5; p[a + 2] = z - .42; } } p[a + 1] -= .42; } return g; }
+import { GENTES } from './multidao.js';
 let SG = null, COMUM = null;
 const cadeira = (g, x, z, dz, cor) => { g.box(x, .45, z, .42, .04, .42, cor).box(x, .78, z + dz * .2, .4, .5, .04, cor, { rx: dz * -.12 }); for (const a of [-.17, .17]) for (const b of [-.17, .17]) g.cil([x + a, 0, z + b], [x + a, .45, z + b], .018, .018, 4, '#8d8f90'); };
 function formas() {
@@ -55,8 +56,8 @@ function formas() {
 export class Vida {
   constructor(C) {
     this.C = C; const G = this.G = C.cen.gente, F = formas(), R = sorteio(601 + P.num * 17), rr = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0], leve = C.leve; this.cenas = []; this.bar = 0; if (!G) { this.caes = []; return; } this.samba = 0;
-    for (let v = 0; v < 5; v++) G.F['sentA' + v] = G.F['genteA' + v];
-    SG ||= [{ forte: 1.1, barriga: .07, pose: 'conversa', cab: { corte: 'curto', bone: '#2a3440', barba: '#0000ff' } }, { baixo: 'curta', pes: 'chinelo', pose: 'cintura', cab: { corte: 'black' } }, { fem: 1, manga: .02, pose: 'conversa', cab: { corte: 'longo' } }].map(o => senta(pessoa({ ...o, perto: leve ? 0 : 1 })));
+    for (let v = 0; v < 7; v++) G.F['sentA' + v] = G.F['genteA' + v];
+    SG ||= ['genteA5', 'genteA1', 'gente2A0'].map(k => senta(GENTES[k][1].clone()));
     const mesas = F.mesa(['#d8b41c', '#c9382a', '#e8e4da']), perto = P.ramos, urb = z => ![Z.FLORESTA, Z.CASCATA, Z.VISTA, Z.CONDO, Z.TUNEL, Z.AMARELA, Z.VERMELHA, Z.BRASIL, Z.PONTE, Z.JACARE, Z.ENCANTADO, Z.MARE, Z.NIEMEYER, Z.JOA, Z.ALTO, Z.SERRA, Z.SILV, Z.JOATINGA].includes(z);
     let lado = 1; for (let i = 40; i < P.fim - 40; i += 16 + (R() * 16 | 0)) {
       if (!(P.rua[i] >= 1.4) || !urb(P.zona[i]) || P.vao[i] || Math.abs(P.k[i]) > .012 || Math.abs(P.sl[i]) > .13 || C.ofis.some(o => Math.abs(o.s - i) < 9) || perto.some(r => Math.abs(r.de - i) < 9 || Math.abs(r.ate - i) < 9) || C.cen.trav.some(t => Math.abs(t.i - i) < 5 && t.ini < 20)) continue;
@@ -82,7 +83,7 @@ export class Vida {
       });
       // gente: entra na mesma lista de quem anda na calçada, então corre, pula fora e leva tombo igual
       n.g = []; const grupos = new Map(); for (const x of n.p) { const k = (x[0] === 'sent' ? 's' + (R() * 3 | 0) + '0' : 'g' + (R() < .55 ? 0 : 1) + (R() * 5 | 0)) + x[3].split(':')[0]; (grupos.get(k) || grupos.set(k, []).get(k)).push(x); }
-      for (const [k, l] of grupos) { const g = k[0] === 's' ? SG[+k[1]] : G.F[(k[1] === '0' ? 'genteA' : 'gente2A') + k[2]][0], m = new T.InstancedMesh(g, G.mat, l.length); m.frustumCulled = false; m.castShadow = !leve; m.receiveShadow = true; m.visible = false; const o = { m, t: k[0] === 's' ? 'sent' : 'parado', on: new Set(), l: l.map(([, p, ry, cond, cor], j) => { const mt = new T.Matrix4().compose(p, q.setFromEuler(e.set(0, ry, 0)), v2.set(1, 1, 1)); m.setColorAt(j, C1.set(cor)); m.setMatrixAt(j, G.zero); const E = [mt, cor, 1]; E.cond = cond; return E; }) }; for (let v = 0; v < 5; v++) G.F['paradoA' + v] ||= G.F['genteA' + v]; C.cena.add(m); (G.povo[G.bk(i)] ||= []).push(o); n.g.push(o); }
+      for (const [k, l] of grupos) { const g = k[0] === 's' ? SG[+k[1]] : G.F[(k[1] === '0' ? 'genteB' : 'gente2B') + k[2]][0], m = new T.InstancedMesh(g, G.mat, l.length); m.frustumCulled = false; m.castShadow = !leve; m.receiveShadow = true; m.visible = false; const o = { m, t: k[0] === 's' ? 'sent' : 'parado', on: new Set(), l: l.map(([, p, ry, cond, cor], j) => { const mt = new T.Matrix4().compose(p, q.setFromEuler(e.set(0, ry, 0)), v2.set(1, 1, 1)); m.setColorAt(j, C1.set(cor)); m.setMatrixAt(j, G.zero); const E = [mt, cor, 1]; E.cond = cond; return E; }) }; for (let v = 0; v < 7; v++) G.F['paradoA' + v] ||= G.F['genteA' + v]; C.cena.add(m); (G.povo[G.bk(i)] ||= []).push(o); n.g.push(o); }
       this.cenas.push(n);
     }
     { const m = this.gu = new T.InstancedMesh(F.guarda, MATC, leve ? 14 : 40); m.frustumCulled = false; m.castShadow = !leve; m.count = 0; m.setColorAt(0, C1.set('#fff')); C.cena.add(m); }

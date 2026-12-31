@@ -26,9 +26,9 @@ const RODA = [[-.72, -1.3], [.72, -1.3], [-.72, 1.3], [.72, 1.3]];
 const modeloGeo = {};
 // geometrias prontas: ao trocar de estilo na garagem, as mais antigas saem da memória
 const chaveG = m => m.id + m.cor + chaveVis(m.vis) + chaveEst(m) + (m.remendo ? 'r' : '') + (m.quem || '');
-export function poda(fica) { const l = Object.keys(modeloGeo), f = chaveG(fica); for (const k of l) { if (Object.keys(modeloGeo).length < 12) return; if (k === f) continue; const q = modeloGeo[k]; for (const g of [...Object.values(q.g), q.r, q.r2, ...Object.values(q.luz), ...q.dec.map(d => d[1])]) g?.dispose(); delete modeloGeo[k]; } }
-const gerar = m => modeloGeo[chaveG(m)] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), luz: { f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
-import { MATC, MATG } from './geo.js';
+export function poda(fica) { const l = Object.keys(modeloGeo), f = chaveG(fica); for (const k of l) { if (Object.keys(modeloGeo).length < 12) return; if (k === f) continue; const q = modeloGeo[k]; for (const g of [...Object.values(q.g), q.r, q.r2, q.pin, ...Object.values(q.luz), ...q.dec.map(d => d[1])]) g?.dispose(); delete modeloGeo[k]; } }
+const gerar = m => modeloGeo[chaveG(m)] ||= (() => { const k = montarCarro(m); return { ...k, g: Object.fromEntries(Object.entries(k.g).map(([n, v]) => [n, v.fim()])), r: k.r.fim(), r2: k.r2?.fim(), pin: k.pin?.fim(), luz: { c: k.luz.c.fim(), f: k.luz.f.fim(), t: k.luz.t.fim(), b: k.luz.b.fim() }, dec: Object.entries(k.dec).map(([n, d]) => [n, d.fim()]) }; })();
+import { MATC, MATG, MATL } from './geo.js';
 import { pocaEm } from './real.js';
 import { BATIDA, choque, massa } from './batida.js';
 import { montarCarro, matDec, CARROS } from './lataria.js';
@@ -53,12 +53,12 @@ export const DER = { ang: .56, curva: 1.95, perde: 8.5, entra: 6.5, sai: 3, solt
 export class Carro {
   constructor(cena, modelo, nome, fx) {
     this.m = modelo; this.nome = nome; this.fx = fx; this.cena = cena; this.g = new T.Group(); this.corpo = new T.Group(); this.g.add(this.corpo); cena.add(this.g);
-    const { g, r, r2, dec, luz, RR, xr, D } = gerar(modelo); this.partes = {}; this.vida = {}; this.RR = RR; this.D = D; this.altM = Math.max(...D.cab.topo.map(t => t[1])) + .04; this.ez = RODA.map(r => r[1]); this.nRec = 0;
+    const { g, r, r2, pin, dec, luz, RR, xr, D } = gerar(modelo); this.partes = {}; this.vida = {}; this.RR = RR; this.D = D; this.altM = Math.max(...D.cab.topo.map(t => t[1])) + .04; this.ez = RODA.map(r => r[1]); this.nRec = 0;
     for (const k in g) { if (k === 'vidro') continue; const o = new T.Mesh(g[k], MATC); this.corpo.add(o); o.castShadow = ['nucleo', 'teto', 'capo', 'mala', 'extra'].includes(k); if (k === 'nucleo') this.nucleo = o; else this.partes[k] = o; }
     { const v = this.vidro = new T.Mesh(g.vidro, MATG); v.renderOrder = 4; this.partes.teto.add(v); for (const [k, d] of dec) { const o = new T.Mesh(d, matDec()); o.renderOrder = k === 'teto' ? 5 : 1; (k === 'nucleo' ? this.nucleo : this.partes[k]).add(o); } }
-    this.eixos = RODA.map(([x, z], i) => { const e = new T.Group(); e.position.set(Math.sign(x) * xr, RR, z); const w = new T.Mesh(i === 1 && r2 ? r2 : r, MATC); if (x < 0) w.scale.x = -1; e.add(w); this.g.add(e); this.partes['r' + i] = e; e.roda = w; return e; });
+    this.eixos = RODA.map(([x, z], i) => { const e = new T.Group(); e.position.set(Math.sign(x) * xr, RR, z); const w = new T.Mesh(i === 1 && r2 ? r2 : r, MATC); if (x < 0) w.scale.x = -1; e.add(w); if (pin) { const f = new T.Mesh(pin, MATC); if (x < 0) f.scale.x = -1; e.add(f); } this.g.add(e); this.partes['r' + i] = e; e.roda = w; return e; });
     { const par = (g, m) => { const o = new T.Mesh(g, m); o.renderOrder = 6; this.corpo.add(o); return o; };
-      this.lf = par(luz.f, FAROL.lente); this.lt = par(luz.t, FAROL.tras); this.lb = par(luz.b, FAROL.freio); this.lb.visible = false; this.facho = new T.Mesh(FAROL.geo, FAROL.facho); this.facho.renderOrder = 2; this.g.add(this.facho); if (modelo.neon) { const n = this.neon = new T.Mesh(FAROL.gneon, FAROL.neon); n.renderOrder = 2; this.g.add(n); } }
+      this.lf = par(luz.f, FAROL.lente); this.lc = par(luz.c, MATL); this.lc.renderOrder = 5; this.lt = par(luz.t, FAROL.tras); this.lb = par(luz.b, FAROL.freio); this.lb.visible = false; this.facho = new T.Mesh(FAROL.geo, FAROL.facho); this.facho.renderOrder = 2; this.g.add(this.facho); if (modelo.neon) { const n = this.neon = new T.Mesh(FAROL.gneon, FAROL.neon); n.renderOrder = 2; this.g.add(n); } }
     this.sombra = new T.Mesh(geoSombra, matSombra); cena.add(this.sombra);
     this.p = new V(); this.v = new V(); this.q = new T.Quaternion(); this.l = {}; this.in = { dir: 0, ac: 0, fr: 0, drift: 0, nitro: 0 };
     this.zerar();
@@ -184,7 +184,7 @@ export class Carro {
     local(this.p.x, this.p.z, this.i, l); this.i = l.i; F.set(Math.sin(this.yaw), 0, -Math.cos(this.yaw)); this.vf = this.v.dot(F); const c = Math.cos(l.a), s = Math.sin(l.a); if (this.chao && !l.vao) t1.set(-s * l.sl + c * l.b, 1, c * l.sl + s * l.b).normalize(); else t1.set(0, 1, 0); F.addScaledVector(t1, -F.dot(t1)).normalize(); L.crossVectors(F, t1); m4.makeBasis(L, t1, t2.copy(F).negate()); q1.setFromRotationMatrix(m4); if (e && e[8] & 256 && e.length > 16) { q1.set(e[13], e[14], e[15], e[16]); q1.lengthSq() > .5 ? q1.normalize() : q1.identity(); } this.q.slerp(q1, 1 - Math.exp(-14 * dt));
   }
   desenhar(dt, t) {
-    this.lb.visible = this.in.fr > .1 || !!(this.in.drift && this.vf > 3); if (this.neon) this.neon.visible = this.chao; this.facho.visible = this.chao && this.vida.paraF > 0 || this.chao && this.vida.capo > 0;
+    { const p = this.partes; if (p.miolo) p.miolo.visible = !p.capo.visible || p.capo.rotation.x !== 0 || !!p.capo.original; if (p.miolo2) p.miolo2.visible = !p.mala.visible || !!p.mala.original; } this.lb.visible = this.in.fr > .1 || !!(this.in.drift && this.vf > 3); if (this.neon) this.neon.visible = this.chao; this.facho.visible = this.chao && this.vida.paraF > 0 || this.chao && this.vida.capo > 0;
     this.deg = (this.deg || 0) * Math.exp(-6.5 * dt); this.g.position.copy(this.p); this.g.position.y += this.deg; this.g.quaternion.copy(this.q); if (this.yawVis) this.g.quaternion.multiply(q2.setFromAxisAngle(Y, this.yawVis));
     let x = 0, z = 0, y = 0; RODA.forEach(([a, b], i) => { if (!this.vida['r' + i]) { x += b * .055; z -= a * .09; y -= .07; } else { const f = this.furo?.r === i; if (f) { x += b * .02; z -= a * .035; y -= .025; } this.eixos[i].position.y = f ? this.RR - .075 : this.RR; } }); const tr = this.chao ? Math.sin(t * 41 + this.p.x) * .008 * (1 + 4 - this.rodas) + (['pedra', 'trilho', 'terra', 'escada'].includes(pisoEm(this.l.i)) ? Math.sin(t * 38 + this.p.z * .4) * Math.min(.004, Math.abs(this.vf || 0) * .0003) : 0) : 0;
     this.corpo.position.y = y + tr + (this.hv || 0) - (this.m.vis?.susp || 0) * .015; this.corpo.rotation.set(-x + this.pit, 0, z + this.vaz); this.eixos.forEach((e, i) => { if (i < 2) e.rotation.y = -cl(this.dl || 0, -.5, .5); const par = i < 2 ? this.travF : this.travT; if (!par) e.roda.rotation.x -= ((this.vf || 0) + (this.patina && (i < 2) === !this.m.tr ? 9 : 0)) / this.RR * dt; });
