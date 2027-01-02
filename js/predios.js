@@ -7,7 +7,16 @@ import { dentro } from './secreta.js';
 import { TEMAS, sala, loja as fazLoja, solto } from './salas.js';
 const V = T.Vector3, H = n => { const s = Math.sin(n * 47.7 + 2.3) * 43758.5; return s - Math.floor(s); }, SALA = 3.5, PE = 4.1, BOCA = 3.8, FUNDO = 2.8;
 const REDE = ['#c23a2a', '#d8a02a', '#2f6a9a', '#3f7a4a', '#e8e2d2', '#7a3a6a', '#d8622a', '#2f8a8a'];
-const temaDe = r => TEMAS[r.tema2 || 'galeria'];
+// cada prédio atravessado puxa uma variação do seu tema (outra loja, outro andar de cima, outras cores), escolhida pelo nome: dois armazéns não são iguais por dentro
+const VAR = {
+  armazem: [{}, { loja: 'deposito', sala: 'estoque', solto: 'tambor', cL: ['#8f8a7c', '#3f5a4a'], cR: ['#86816f', '#c23a2a'], cS: ['#8f8a7c', '#55604f'], teto: '#6f6a5c' }, { sala: 'maquinas', cL: ['#b08a58', '#2f4f6a'], cR: ['#a4804e', '#e8e2d0'], cS: ['#b08a58', '#2f4f6a'], ripa: ['#6b4a2d', '#7a5534', '#84603c', '#735030'] }],
+  fabrica: [{}, { loja: 'carga', sala: 'deposito', solto: 'caixa', aco: '#2f4f6a', cL: ['#c9c4b6', '#a8332a'], cR: ['#bdb8aa', '#2a2b2c'], cS: ['#c9c4b6', '#a8332a'], teto: '#7a7872' }, { sala: 'estoque', aco: '#3f6a4a', cL: ['#d8d4c8', '#3f6a4a'], cR: ['#cdc9bc', '#d8a62a'], cS: ['#e0dcd0', '#8a5a1a'] }],
+  antigo: [{}, { loja: 'antiquario', sala: 'redacao', solto: 'mesa', cL: ['#a8b8b0', '#3a2a22'], cR: ['#c4ccc0', '#5a3d28'], cS: ['#5f7f8a', '#3a2a22'], teto: '#c9d0c4' }, { sala: 'salao', cL: ['#d8b8a0', '#7a2f28'], cR: ['#e0c8b0', '#7a2f28'], cS: ['#8a2f33', '#4a3020'], teto: '#e4d4c0' }],
+  mercado: [{}, { sala: 'deposito', aco: '#2f6a4a', cL: ['#e8efe4', '#2f6a4a'], cR: ['#b9b4a8', '#2f6a4a'], cS: ['#c4c9be', '#6a7f6a'], solto: 'tambor' }, { aco: '#2f4f8a', cL: ['#e4e8ef', '#d8a02a'], cR: ['#b4b8c0', '#2f4f8a'], cS: ['#c0c4cc', '#8a8578'] }],
+  hotel: [{}, { cL: ['#d0d8dc', '#2f4f5a'], cR: ['#c4ccd0', '#2f4f5a'], cS: ['#e4dccc', '#8a6a46'], teto: '#dfe6e8' }, { sala: 'salao', solto: 'salao', cL: ['#e8d0c0', '#8a3a3a'], cR: ['#dcc4b4', '#8a3a3a'], cS: ['#d8c8a4', '#5a3d28'] }],
+  sobrado: [{}, { loja: 'livraria', sala: 'salao', cL: ['#d8c090', '#5a3d28'], cR: ['#d8c8a4', '#3f5a4a'], cS: ['#c9a86a', '#4a3a2a'] }],
+};
+const temaDe = r => { if (r._tm) return r._tm; const t = r.tema2 || 'galeria', v = VAR[t]; let h = 0; for (const c of r.nome || '') h = (h * 31 + c.charCodeAt(0)) % 997; return r._tm = v ? { ...TEMAS[t], ...v[h % v.length] } : TEMAS[t]; };
 // base: um ponto (l para fora da rua, y absoluto) na amostra i
 const eixo = (r, i, yb = 0) => { const a = P.a[i], c = Math.cos(a), s = Math.sin(a), L = r.lado; return (l, h = 0) => new V(P.x[i] + c * l * L, P.y[i] + yb + h, P.z[i] + s * l * L); };
 const emS = (r, s) => { let i = r.b0; while (i < r.b1 - 2 && P.eq[i] < s) i++; return i; };
