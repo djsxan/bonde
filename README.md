@@ -121,7 +121,7 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/zonasul.js` | Rio Aberto, zona sul: ruas, prédios, relevo e costa do Aterro ao Leblon (cadastro da Prefeitura, DATA.RIO / IPP) |
 | `js/aterro.js` | parque do Aterro, passarelas, campos, barcos, Túnel Novo e calçadão de Copacabana |
 | `js/lagoa.js` | Rio Aberto, Lagoa: Epitácio Pessoa, Borges de Medeiros, Jardim de Alah e Corte do Cantagalo (cadastro da Prefeitura, DATA.RIO / IPP) |
-| `js/gavea2.js` | Rio Aberto, Jardim Botânico, Gávea e Estrada da Gávea (Rocinha): ruas, prédios e relevo do cadastro da Prefeitura (DATA.RIO / IPP) |
+| `js/gavea2.js` | Rio Aberto, Jardim Botânico, Gávea, Estrada da Gávea (Rocinha) e Avenida Niemeyer (Vidigal): ruas, prédios e relevo do cadastro da Prefeitura (DATA.RIO / IPP) |
 | `js/vidasul.js` | zona sul de perto: ciclovia e ciclistas, mesas de bar, feiras, postos e vôlei na praia, quiosques da Lagoa, casas da Estrada da Gávea e a noite (reflexo na água, bar cheio) |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |

@@ -22,7 +22,7 @@ export function moldesSul(gg, F) {
   m('mpsv0', (g, d) => { g.lu = .1; g.box(0, 1.5, 0, 2.6, 3, 2.6, '#ece8dc', { tx: .9 }).box(0, 3.1, 0, 4.4, .22, 4.4, '#f4f2ea').box(0, 4.2, 0, 2.8, 2, 2.8, '#ece8dc').box(0, 5.3, 0, 3.6, .2, 3.6, '#d9432f').box(0, 4.35, -1.41, 1.8, .8, .04, '#27323a'); if (d) { for (const s of [-1, 1]) { g.box(s * 2.15, 3.75, 0, .05, .05, 4.3, '#d8dadb').box(0, 3.75, s * 2.15, 4.3, .05, .05, '#d8dadb'); for (let k = -2; k < 3; k++) g.box(s * 2.15, 3.45, k, .04, .6, .04, '#d8dadb').box(k, 3.45, s * 2.15, .04, .6, .04, '#d8dadb'); } for (let k = 0; k < 9; k++) g.box(2.1 + k * .26, 2.9 - k * .34, 1.6, .28, .06, 1, '#cfcabd'); } g.cil([1.2, 5.4, 1.2], [1.2, 8.2, 1.2], .035, .035, 5, '#d8dadb'); g.lu = .05; g.box(1.75, 7.8, 1.2, 1.05, .7, .02, '#d9432f'); quem(g, d, 5, { x: -.9, y: 3.21, z: -1.7, ry: PI, camisa: '#d9432f' }); });
 }
 export function vidaSul({ raiz, bl, somb, alt, add, livre, leve, casa, anim, i0, A, lumes }) {
-  favelaEstrada({ add, alt, livre, leve });
+  favelaEstrada({ add, alt, livre, leve, raiz });
   const R = sorteio(4242), rr = (a, b) => a + R() * (b - a), outra = (x, z, y, i, f) => { const a = acha(x, z, y, i); return a && a[1] < f; }, cz = (i, s) => P.cruza[s < 0 ? 0 : 1][i], soltas = P.ramos.filter(r => r.solta && r.b0 >= i0);
   // ---------- ciclovia ----------
   const lado = i => { const z = P.zona[i]; if (PRAIA(z)) return -1; if (z === Z.LAGOA) return !cidadeSul(i, -1) ? -1 : !cidadeSul(i, 1) ? 1 : 0; if (P.ramo[i] === A && (z === Z.ATERRO || z === Z.BOTAFOGO) && P.nomeS[i] !== 'Avenida Lauro Sodré') return -1; return 0; }, dentro = i => P.w[i] / 2 + (PRAIA(P.zona[i]) ? .7 : P.rua[i] + .9);
@@ -75,20 +75,29 @@ export function vidaSul({ raiz, bl, somb, alt, add, livre, leve, casa, anim, i0,
 
 // ESTRADA DA GÁVEA: a Rocinha subindo dos dois lados da rua. O traçado e a altura são reais; as casas são montadas
 // pelo jogo em fileiras que acompanham o morro, do jeito que a favela se pendura na encosta.
-function favelaEstrada({ add, alt, livre, leve }) {
-  const ids = []; for (let i = P.sul0 || P.t; i < P.t; i++) if (P.zona[i] === Z.ESTG) ids.push(i); if (!ids.length) return;
-  const R = sorteio(6731), rr = (a, b) => a + (b - a) * R(), pick = l => l[R() * l.length | 0], topo = ids.reduce((a, i) => P.y[i] > P.y[a] ? i : a, ids[0]), fim = ids[ids.length - 1];
+function favelaEstrada({ add, alt, livre, leve, raiz }) {
+  const ids = []; for (let i = P.sul0 || P.t; i < P.t; i++) if (P.zona[i] === Z.ESTG || P.zona[i] === Z.VIDI || P.zona[i] === Z.NIEM) ids.push(i); if (!ids.length) return;
+  const R = sorteio(6731), rr = (a, b) => a + (b - a) * R(), pick = l => l[R() * l.length | 0], eg = ids.filter(i => P.zona[i] === Z.ESTG), topo = eg.reduce((a, i) => P.y[i] > P.y[a] ? i : a, eg[0]), fim = eg[eg.length - 1];
   const TIJ = ['#fff', '#e4d2c6', '#f4dcc8'], REB = ['#d9a93a', '#5f9fb0', '#d8d2c0', '#c9705a', '#8fb06a', '#e0c36a', '#7fb0c4', '#e8e0cc', '#c98a5a'], VD = ['#ffffff', '#e4ecc8', '#cfe0c4'];
   const grade = new Map(), tem = (x, z) => { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const q of grade.get(((x / 9 | 0) + a) + ',' + ((z / 9 | 0) + b)) || []) if (Math.abs(q[0] - x) < 8.2 && Math.abs(q[1] - z) < 8.2 && Math.hypot(q[0] - x, q[1] - z) < 7.6) return 1; return 0; }, poe = (x, z) => { const k = (x / 9 | 0) + ',' + (z / 9 | 0); (grade.get(k) || grade.set(k, []).get(k)).push([x, z]); };
-  const favela = i => i > topo ? i < fim - 26 : P.y[i] > 52, FIL = leve ? 2 : 5;
+  const favela = i => P.zona[i] === Z.VIDI ? 1 : P.zona[i] === Z.NIEM ? 0 : i > topo ? i < fim - 10 : P.y[i] > 52, FIL = leve ? 2 : 5;
+  const GT = ['#a8493c', '#c9a452', '#4f7f7c', '#e2ddd0', '#5d5478', '#8f8a84', '#3d5a78', '#d8d2c0'], FIO = []; let ult = null;
   for (const i of ids) {
     const w = P.w[i] / 2 + (P.rua[i] || 1.4), fav = favela(i);
     if (fav && i % 2 === 0) for (const s of [-1, 1]) { let d = w + .5; for (let f = 0; f < FIL; f++) { const pf = rr(6.2, 8.6), lg = rr(6.4, 7.8); d += pf / 2; const o = ponto(i + rr(-.3, .3), s * d), g = alt(o.x, o.z); d += pf / 2 + (R() < .3 ? rr(1.2, 2.4) : .15);
-        if (g < 2.5 || Math.abs(g - P.y[i]) > 9 + f * 7 || tem(o.x, o.z) || !livre(o.x, o.z, 4.4)) continue; if (f > 1 && R() < .12) continue;
+        if (g < 2.5 || Math.abs(g - P.y[i]) > 9 + f * 7 || P.zona[i] === Z.VIDI && g < P.y[i] - 1.5 || tem(o.x, o.z) || !livre(o.x, o.z, 4.4)) continue; if (f > 1 && R() < .12) continue;
         const h = pick(f ? [6.4, 9.6, 9.6, 12.8, 12.8] : [6.4, 9.6, 9.6, 12.8]), t = pick(['tij1', 'tij2', 'tij1', 'reb1', 'reb2', 'reb1']), base = Math.min(g, alt(o.x + 3, o.z), alt(o.x - 3, o.z), alt(o.x, o.z + 3), alt(o.x, o.z - 3)) - 1.2;
-        poe(o.x, o.z); add(t, i, o.x, base, o.z, pf, h + (f ? g : Math.max(g, P.y[i])) - base, lg, -P.a[i] + (s < 0 ? Math.PI : 0) + rr(-.07, .07), t[0] === 't' ? pick(TIJ) : pick(REB)); } }
+        const piso = f ? g : Math.max(g, P.y[i]), top = piso + h, ry = -P.a[i] + (s < 0 ? Math.PI : 0); poe(o.x, o.z); add(t, i, o.x, base, o.z, pf, top - base, lg, ry + (f ? rr(-.07, .07) : 0), t[0] === 't' ? pick(TIJ) : pick(REB));
+        // laje: caixa d'água, varal, antena
+        if (R() < .6) add('caixa', i, o.x + rr(-1.5, 1.5), top, o.z + rr(-1.5, 1.5), 1, 1, 1); const k = R(); if (k < .4) add('varal', i, o.x, top, o.z, 1, 1, 1, ry); else if (k < .55) add('vergalhao', i, o.x, top, o.z, 1, 1, 1, ry); if (R() < .3) add('parabolica', i, o.x + rr(-2, 2), top, o.z + rr(-2, 2), 1, 1, 1, R() * 6);
+        // térreo da rua: comércio aberto, toldo e gente na porta
+        if (!f && Math.abs(g - P.y[i]) < 2.2) { const e = ponto(i, s * (w + .46)), rl = -P.a[i] + (s > 0 ? -PI / 2 : PI / 2); if (R() < .62) { add('loja' + (R() * 12 | 0), i, e.x, P.y[i] - .02, e.z, Math.min(1, lg / 7.8), 1, 1, rl); if (R() < .45) add('toldo', i, e.x, P.y[i], e.z, Math.min(1, lg / 7.8), 1, 1, rl, pick(['#c8423a', '#3f8a5a', '#d9a02e', '#3a6a9a'])); }
+          for (let n = R() < .5 ? 1 : R() < .4 ? 2 : 0; n > 0; n--) { const q = ponto(i + rr(-.8, .8), s * (w - rr(.25, 1.1))); add('gente', i, q.x, P.y[i] + .12, q.z, 1, rr(.92, 1.08), 1, R() * 6, pick(GT)); } } } }
+    // poste de madeira e o emaranhado de fio de um para o outro
+    if (fav && i % 9 === 4) { const s = 1, q = ponto(i, s * (P.w[i] / 2 + .35)), p = [q.x, P.y[i] + 6.6, q.z]; add('poste2', i, q.x, P.y[i], q.z, 1, .9, 1, -P.a[i]); if (ult && ult.i === i - 9) for (let k = 0; k < (leve ? 3 : 7); k++) { const dy = -k * .22, dx = (k % 3 - 1) * .18, bar = .5 + (k * 7 % 5) * .28; for (let n = 0; n < 4; n++) { const u0 = n / 4, u1 = (n + 1) / 4, yv = u => ult.p[1] + (p[1] - ult.p[1]) * u + dy - bar * 4 * u * (1 - u); FIO.push(ult.p[0] + (p[0] - ult.p[0]) * u0 + dx, yv(u0), ult.p[2] + (p[2] - ult.p[2]) * u0, ult.p[0] + (p[0] - ult.p[0]) * u1 + dx, yv(u1), ult.p[2] + (p[2] - ult.p[2]) * u1); } } ult = { i, p }; }
     // mato no que sobra da encosta
     for (let k = 0; k < (leve ? 1 : 2); k++) { const s = R() < .5 ? -1 : 1, d = w + (fav ? 44 : 4) + R() * R() * (fav ? 90 : 120), o = ponto(i + R(), s * d), g = alt(o.x, o.z); if (g < 3 || tem(o.x, o.z) || !livre(o.x, o.z, 3)) continue; add(R() < .5 ? 'mata3' : 'mata2', i, o.x, g - .3, o.z, rr(.8, 1.3), rr(.85, 1.4), rr(.8, 1.3), R() * 6, pick(VD)); }
-    if (fav && i % 46 === 20) { const s = i % 4 < 2 ? 1 : -1, o = ponto(i, s * (P.w[i] / 2 + .75)); add('motos', i, o.x, P.y[i] + .1, o.z, 1, 1, 1, -P.a[i] + (s > 0 ? 0 : Math.PI)); }
+    if (fav && i % 23 === 20) { const s = i % 4 < 2 ? 1 : -1, o = ponto(i, s * (P.w[i] / 2 + .75)); add('motos', i, o.x, P.y[i] + .1, o.z, 1, 1, 1, -P.a[i] + (s > 0 ? 0 : Math.PI)); }
   }
+  if (FIO.length && raiz) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(FIO, 3)); const m = new T.LineSegments(g, new T.LineBasicMaterial({ color: '#15130f' })); m.frustumCulled = false; raiz.add(m); }
 }
