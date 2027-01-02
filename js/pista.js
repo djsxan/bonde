@@ -3,6 +3,7 @@ import { TRACO_DESCIDA, TOPO } from './descida.js';
 import { TRACO_NOTURNA, MAPA_NOTURNA } from './noturna.js';
 import { ABERTA, MAPA_ABERTA } from './aberta.js';
 import { RUAS_SUL } from './zonasul.js';
+import { RUAS_LAGOA } from './lagoa.js';
 import { RUAS, CENTRO } from './ruas.js';
 import { TRACO, MAPA } from './rio.js';
 import { TRACO_ORLA, MAPA_ORLA } from './orla.js';
@@ -19,7 +20,7 @@ import { TRACO_GAVEA, MAPA_GAVEA } from './gavea.js';
 TRACO.orla = TRACO_ORLA; TRACO.gavea = TRACO_GAVEA; TRACO.barra = TRACO_BARRA; TRACO.amarela = TRACO_AMARELA; TRACO.floresta = TRACO_FLORESTA; TRACO.teresa = TRACO_TERESA; TRACO.penha = TRACO_PENHA; TRACO.brasil = TRACO_BRASIL; TRACO.tijuca = TRACO_TIJUCA; TRACO.niteroi = TRACO_NITEROI;
 export const PASSO = 4; // metros entre amostras
 export const G = 17;
-export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40, MARE: 41, ENCANTADO: 42, HORTO: 43, ALTO: 44, SILV: 45, GROTA: 46, CRUZEIRO: 47, SERRA: 48, PENHA: 49, INHAUMA: 50, TIJUCA: 51, MARACANA: 52, NITCENTRO: 53, GRAGOATA: 54, BOAVIAGEM: 55, ICARAI: 56, ATERRO: 57, BOTAFOGO: 58, TUNOVO: 59, COPAC: 60, ATLANT: 61 };
+export const Z = { LAPA: 0, SANTA: 1, PRAZERES: 2, FLORESTA: 3, CASCATA: 4, VISTA: 5, CONDO: 6, ROCINHA: 7, COPA: 8, IPANEMA: 9, NIEMEYER: 10, CONRADO: 11, JOA: 12, BARRA: 13, RECREIO: 14, VERMELHA: 15, BRASIL: 16, AMARELA: 17, TUNEL: 18, JACARE: 19, COPAIN: 20, RAMOS: 21, IPAIN: 22, PONTE: 23, PORTO: 24, MAUA: 25, RIOBRANCO: 26, MARCO: 27, CASTELO: 28, BEIRAMAR: 29, CINE: 30, CHILE: 31, ARCOS: 32, LAVRADIO: 33, SAARA: 34, SAL: 35, LEBLON: 36, SCONRADO: 37, GAVEA: 38, JOATINGA: 39, BARRINHA: 40, MARE: 41, ENCANTADO: 42, HORTO: 43, ALTO: 44, SILV: 45, GROTA: 46, CRUZEIRO: 47, SERRA: 48, PENHA: 49, INHAUMA: 50, TIJUCA: 51, MARACANA: 52, NITCENTRO: 53, GRAGOATA: 54, BOAVIAGEM: 55, ICARAI: 56, ATERRO: 57, BOTAFOGO: 58, TUNOVO: 59, COPAC: 60, ATLANT: 61, IPAN: 62, LEBL: 63, LAGOA: 64 };
 export const morroZ = z => z === 7 || z === 46 || z === 47;
 // rua = largura da calçada de cada lado (dá para subir nela); sem muro, quem limita são as fachadas
 // piso, muro [cor, cor, altura], t = inclinação do terreno [esquerda, direita], c = cor do chão [esquerda, direita]
@@ -86,6 +87,9 @@ export const ZONAS = [
   { nome: 'Túnel Novo', frase: 'Do outro lado é Copacabana.', piso: 'avenida', muro: ['#8f8a80', '#8f8a80', .6], t: [.002, .002], c: ['#56603a', '#56603a'], rua: 1.3 },
   { nome: 'Copacabana', frase: 'Prédio colado em prédio e padaria em toda esquina.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [.002, .002], c: ['#6d6a62', '#6d6a62'], rua: 3 },
   { nome: 'Avenida Atlântica', frase: 'Copacabana: do cinco estrelas ao vendedor de mate, a mesma calçada.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [.002, .002], c: ['#6d6a62', '#6d6a62'], rua: 4 },
+  { nome: 'Ipanema', frase: 'O metro quadrado mais caro. O pôr do sol ainda é de graça.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [.002, .002], c: ['#6d6a62', '#6d6a62'], rua: 4 },
+  { nome: 'Leblon', frase: 'Novela das nove, pôr do sol e Dois Irmãos no fim da rua.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [.002, .002], c: ['#6d6a62', '#6d6a62'], rua: 4 },
+  { nome: 'Lagoa', frase: 'Sete quilômetros e meio de volta, com o Corcovado olhando.', piso: 'avenida', muro: ['#cfcabd', '#c4bfb2', .28], t: [.002, .002], c: ['#56603a', '#56603a'], rua: 2.8 },
 ];
 const LP = TRACO.lapa.da, parte = (n, a, b) => { RUAS['lapa_' + n] = { da: LP.slice(a, b), dy: [] }; return ['lapa_' + n, 0, 0]; }; RUAS.largo = { da: TRACO.largo.da, dy: TRACO.largo.da.map((_, i, a) => i > a.length - 88 ? 24 * Math.min(1, (i - a.length + 88) / 14) : 0) };
 // Orla em tamanho real: plana até o fim do Leblon, depois a Niemeyer sobe pelo costão
@@ -211,7 +215,7 @@ PISTAS[11].atalhos.push(porBaixo(736, 850, 1, 'Mergulhão de Niterói', 'garagem
 }
 [[0, 1200, 1246, 1, 'Ferro-Velho do Morro', 'ferro'], [1, 704, 750, 1, 'Galeria Maré Mansa', 'galeria'], [2, 2104, 2150, 1, 'Galpão da Transportadora', 'carga'], [3, 1460, 1506, 1, 'Mercado do Camelô', 'camelo'], [4, 1240, 1286, -1, 'Gafieira Lua Cheia', 'gafieira'], [5, 1800, 1846, 1, 'Obra sem Vigia', 'obra'], [6, 356, 402, -1, 'Garagem do Clube', 'clube'], [7, 1304, 1350, 1, 'Viveiro da Serra', 'viveiro'], [8, 298, 344, 1, 'Oficina do Bonde', 'bonde'], [9, 1676, 1722, 1, 'Depósito Três Irmãos', 'deposito'], [10, 1556, 1602, 1, 'Barracão da Curva', 'samba'], [11, 1168, 1214, 1, 'Estaleiro Água Mansa', 'estaleiro']].forEach(([k, ...a]) => PISTAS[k].atalhos.push(secreta(...a)));
 // RIO ABERTO: Santa Teresa, Lapa e Centro juntos. O passeio não tem trajeto: em cada cruzamento o carro passa para a rua em que entrou
-{ const A = ABERTA; PISTAS.push({ id: 'aberta', aberto: 1, nome: 'Rio Aberto', titulo: ['Rio', 'Aberto'], sub: 'De Santa Teresa a Copacabana num mapa só, sem trajeto', rumo: A.rumo * 180 / Math.PI, y: A.y, mar: 0, hora: [-.6, .9], cidade: 'teresa', traco: A, mapa: [...MAPA_ABERTA, ...RUAS_SUL[0][3].filter((_, i) => i % 20 === 0).map((x, n) => [-43.178 + x / 1025460, -22.903 - RUAS_SUL[0][3][n * 20 + 1] / 1107470])], atalhos: PISTAS[8].atalhos,
+{ const A = ABERTA; PISTAS.push({ id: 'aberta', aberto: 1, nome: 'Rio Aberto', titulo: ['Rio', 'Aberto'], sub: 'De Santa Teresa ao Leblon num mapa só, com a Lagoa', rumo: A.rumo * 180 / Math.PI, y: A.y, mar: 0, hora: [-.6, .9], cidade: 'teresa', traco: A, mapa: [...MAPA_ABERTA, ...RUAS_SUL[0][3].filter((_, i) => i % 20 === 0).map((x, n) => [-43.178 + x / 1025460, -22.903 - RUAS_SUL[0][3][n * 20 + 1] / 1107470])], atalhos: PISTAS[8].atalhos,
   trechos: A.trechos.map(([a, b, z, w], k) => { RUAS['ab_' + k] = { da: A.da.slice(a, b).map(v => v / 10), dy: A.dy.slice(a, b) }; return ['ab_' + k, 0, 0, w, z, 0, k === A.trechos.length - 1 ? 'fim' : '']; }) }); }
 export const P = {};
 const cl = (v, a, b) => v < a ? a : v > b ? b : v, ang = a => Math.atan2(Math.sin(a), Math.cos(a));
@@ -229,7 +233,7 @@ export function carregar(k, extra) {
   suav(dys, 8, 3); suav(P.w, 5, 1); if (T.pedagio) for (let i = T.pedagio - 60; i < T.pedagio + 60; i++) { /* a praça do pedágio abre e fecha aos poucos */ const u = cl((60 - Math.abs(i - T.pedagio)) / 42, 0, 1); P.w[i] += 12 * u * u * (3 - 2 * u); } suav(P.livre, 5, 1); let y = T.y; for (let i = 0; i < n; i++) { P.y.push(y); y += dys[i]; } const EL = TRACO[P.ct]?.alto; if (EL) for (let i = 0; i < EL + 30; i++) { /* na ponte, a altura livre é a do tabuleiro até o fundo da baía */ const u = cl((EL + 8 - i) / 46, 0, 1), v = P.y[i] - 3.1 + 8.6 * cl((EL - 52 - i) / 14, 0, 1); P.livre[i] = Math.max(0, v * Math.min(1, u * 1.6)); if (P.livre[i] > 2.5) P.rua[i] = 0; }
   P.b = P.k.map((k, i) => P.rua[i] ? cl(k * 2, -.05, .05) : cl(k * 11, -.15, .15)); P.esq = []; T.trechos.forEach((t, j) => { if (t[6] === 'esq') P.esq.push({ i: P.ini[j], f: (P.ini[j + 1] || n) - 1, d: Math.sign(t[1]) }); }); for (let q = 0; q < 2; q++) { const o = P.rua.slice(); for (let i = 1; i < n - 1; i++) if (o[i] && !(o[i - 1] && o[i + 1])) P.rua[i] = 0; } suav(P.b, 4, 2); if (P.ct) for (let i = P.i0; i < P.cfim; i++) P.b[i] *= .25; P.t = n;
   inclinar(0, n);
-  P.aberto = T.aberto ? 1 : 0; P.sul0 = 0; P.cruza = P.gr = null; for (const at of extra || T.atalhos) ramo(at); if (P.aberto) abrir();
+  P.aberto = T.aberto ? 1 : 0; P.sul0 = 0; P.cruza = P.gr = P.parada = null; for (const at of extra || T.atalhos) ramo(at); if (P.aberto) abrir();
   // onde um prédio de verdade chega mais perto, a rua aperta ali
   for (const c of { centro: [2189, 2906, 2964], lapa: [1381, 1576], orla: [2606], tijuca: [2379, 2801], barra: [2352], niteroi: [2526, 2805, 3032] }[P.ct] || []) for (let i = c - 12; i <= c + 12; i++) if (P.ramo[i] >= 0) P.w[i] = Math.min(P.w[i], 9.4 + Math.max(0, Math.abs(i - c) - 3) * .4);
   for (const v of P.vaos) { const s = P.sl[v.i0 - 1], c = 1 / Math.hypot(1, s), alvo = (v.i1 - v.i0) * PASSO + (v.curto ? 4 : 6), ya = P.y[v.i1 + (v.curto ? 1 : 2)] - P.y[v.i0 - 1]; let vel = 12; for (; vel < 90; vel += .5) { const t = alvo / (vel * c); if (vel * c * s * t - G * t * t / 2 >= ya) break; } v.vel = vel; }
@@ -293,7 +297,10 @@ function ramoVia(at) {
 function abrir() {
   P.nomeS = [];
   T_RUAS().forEach(([nome, larg, zona, v, seg], q) => { const p = [], o = [], C = []; for (let i = 0; i < v.length; i += 2) p.push([v[i] / 10 + P.org.x, v[i + 1] / 10 + P.org.z]); let ant = null, ac = PASSO; for (let i = 0; i < p.length - 1; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)]; for (let k = 0; k < 60; k++) { const t = k / 60, f = j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3), x = f(0), z = f(1); if (ant) ac += Math.hypot(x - ant[0], z - ant[1]); ant = [x, z]; if (ac >= PASSO) { ac -= PASSO; o.push([x, z]); C.push(i + t); } } }
-    if (q === P.pista.traco.ruas.length) P.sul0 = P.t; const b0 = P.t, N = o.length, id = P.ramos.length, off = .035 + (q % 4) * .022, Y = [], E = []; for (const [x, z] of o) { let m = 1e9, k = 0; if (z - P.org.z > 1500) k = 1360; else for (let j = 1200; j < P.n - 2; j++) { const d = (P.x[j] - x) ** 2 + (P.z[j] - z) ** 2; if (d < m) { m = d; k = j; } } const u = cl((34 - Math.sqrt(m)) / 16, 0, 1); E.push(k); Y.push(4 + (P.y[k] - 4) * u * u * (3 - 2 * u) - off); }
+    if (q === P.pista.traco.ruas.length) P.sul0 = P.t;
+      /* ponta que corre por dentro de outra rua, quase paralela (bifurcação em Y): corta até a borda. Duas ruas no mesmo asfalto travavam o trânsito de frente */
+      if (q >= P.pista.traco.ruas.length) { const fundo = k => { const [x, z] = o[k], v = o[k ? k - 1 : 1], ax = Math.atan2(x - v[0], -(z - v[1])); for (let j = 1200; j < P.t; j++) { const dx = P.x[j] - x, dz = P.z[j] - z; if (dx * dx + dz * dz < (P.w[j] / 2 - 1) ** 2 && Math.abs(Math.cos(P.a[j] - ax)) > .8 && P.ramo[j + 4] === P.ramo[j] && P.ramo[j - 4] === P.ramo[j]) return 1; /* ponta com ponta não conta: ali as duas ruas só se emendam */ } return 0; }; let n = 0; while (o.length > 14 && n++ < 40 && fundo(o.length - 1) && fundo(o.length - 2)) { o.pop(); C.pop(); } n = 0; while (o.length > 14 && n++ < 40 && fundo(0) && fundo(1)) { o.shift(); C.shift(); } }
+      const b0 = P.t, N = o.length, id = P.ramos.length, off = .035 + (q % 4) * .022, Y = [], E = []; for (const [x, z] of o) { let m = 1e9, k = 0; if (z - P.org.z > 1500) k = 1360; else for (let j = 1200; j < P.n - 2; j++) { const d = (P.x[j] - x) ** 2 + (P.z[j] - z) ** 2; if (d < m) { m = d; k = j; } } const u = cl((34 - Math.sqrt(m)) / 16, 0, 1); E.push(k); Y.push(4 + (P.y[k] - 4) * u * u * (3 - 2 * u) - off); }
     for (let v = 0; v < 6; v++) for (let i = 1; i < N - 1; i++) Y[i] = (Y[i - 1] + 2 * Y[i] + Y[i + 1]) / 4;
     o.forEach(([x, z], i) => { const I = b0 + i, c = o[Math.min(N - 1, i + 1)], a = o[Math.max(0, i - 1)]; P.x[I] = x; P.z[I] = z; P.y[I] = Y[i]; P.a[I] = i < N - 1 ? Math.atan2(c[0] - x, -(c[1] - z)) : Math.atan2(x - a[0], -(z - a[1])); const sg = seg?.findLast(k => k[0] <= C[i]); P.nomeS[I] = sg?.[1] || nome; P.w[I] = sg?.[3] || larg; P.zona[I] = sg?.[2] === Z.TUNOVO ? Z.TUNEL : sg?.[2] || zona; P.vao[I] = false; P.livre[I] = 0; P.tipo[I] = P.w[I] > 16 ? 'avenida' : 'rua'; P.rua[I] = sg && q >= P.pista.traco.ruas.length ? ZONAS[P.zona[I]].rua : larg > 16 ? 2.8 : 1.6; P.ramo[I] = id; P.eq[I] = E[i]; P.b[I] = 0; });
     if (seg) for (const A of [P.w, P.rua]) for (let v = 0; v < 8; v++) for (let i = b0 + 1; i < b0 + N - 1; i++) A[i] = (A[i - 1] + 2 * A[i] + A[i + 1]) / 4;
@@ -303,7 +310,7 @@ function abrir() {
   // o morro começa e o cais termina: rua sem saída dos dois lados
   P.pontas = []; for (const r of [{ b0: 0, b1: P.n }, ...P.ramos.filter(r => r.solta)]) for (const f of [0, 1]) { const i = f ? r.b1 - 1 : r.b0; if (!acha(P.x[i], P.z[i], P.y[i], i, 4)) P.pontas.push([i, f]); }
 }
-const T_RUAS = () => [...P.pista.traco.ruas, ...RUAS_SUL];
+const T_RUAS = () => [...P.pista.traco.ruas, ...RUAS_SUL, ...RUAS_LAGOA];
 // outra rua que passa por este ponto: [amostra, metros para fora da beirada (negativo = dentro)]
 export function acha(x, z, y, eu, folga = 0) { let m = null; const r = P.ramo[eu], X = x >> 5, W = z >> 5; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (const j of P.gr.get((X + a) + ',' + (W + b)) || []) { if (P.ramo[j] === r && Math.abs(j - eu) < 30 || Math.abs(P.y[j] - y) > 2.4) continue; const d = Math.hypot(P.x[j] - x, P.z[j] - z) - P.w[j] / 2; if (d < 2.5 + folga && (!m || d < m[1])) m = [j, d]; } return m; }
 export const limites = i => { const r = P.ramo[i] ?? -1; return r < 0 ? [0, P.n] : [P.ramos[r].b0, P.ramos[r].b1]; };

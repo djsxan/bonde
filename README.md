@@ -118,8 +118,10 @@ Quem cria a sala é o anfitrião. A pista e a dificuldade são as escolhidas na 
 | `js/mapag.js` | mapa grande e mapinha do Rio Aberto |
 | `js/reportagem.js` | equipe de TV na calçada e helicóptero filmando a corrida |
 | `js/morro.js` | casas do morro de perto: portas, escadas, lajes, varais, becos e moradores |
-| `js/zonasul.js` | Rio Aberto, zona sul: ruas, prédios, relevo e costa do Aterro a Copacabana (cadastro da Prefeitura, DATA.RIO / IPP) |
+| `js/zonasul.js` | Rio Aberto, zona sul: ruas, prédios, relevo e costa do Aterro ao Leblon (cadastro da Prefeitura, DATA.RIO / IPP) |
 | `js/aterro.js` | parque do Aterro, passarelas, campos, barcos, Túnel Novo e calçadão de Copacabana |
+| `js/lagoa.js` | Rio Aberto, Lagoa: Epitácio Pessoa, Borges de Medeiros, Jardim de Alah e Corte do Cantagalo (cadastro da Prefeitura, DATA.RIO / IPP) |
+| `js/vidasul.js` | zona sul de perto: ciclovia e ciclistas, mesas de bar, feiras, postos e vôlei na praia, quiosques da Lagoa |
 | `js/tutor.js` | dicas da primeira corrida |
 | `tex/` | fotos de superfícies: relevo e luz de asfalto, muro, pedra e chão |
 | `js/ronco.js` | motor e som ambiente gerados por código |
