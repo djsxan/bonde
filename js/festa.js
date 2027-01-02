@@ -5,14 +5,14 @@ import { pilotoFora, gesto } from './cinema.js';
 const V = T.Vector3, ROUPA = ['#a8493c', '#c9a452', '#4f7f7c', '#e2ddd0', '#5d5478', '#8f8a84', '#d8d2c2', '#3d5a78', '#b5553f', '#2f3338', '#7f9a6a', '#c98f9a'];
 const h = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 // onde o público fica: na calçada quando tem calçada, em cima de um tablado quando a rua é estreita
-const faixas = () => [[1, 17, 0], [P.fim - 15, Math.min(P.n - 6, P.fim + 17), 1]];
+/* o terceiro trecho é a reta de chegada: gente mais espalhada nos 400 m antes da linha */ const faixas = () => [[1, 17, 0], [P.fim - 15, Math.min(P.n - 6, P.fim + 17), 1], [Math.max(20, P.fim - 110), P.fim - 15, 2]];
 const lugar = (i, L) => { const w = P.w[i] / 2, r = P.rua[i]; return r >= 2 ? { g: w - r + .42, a: w - r + .95, b: w - .35, y: .12, t: 0 } : { g: w + .35, a: w + .95, b: w + 3.1, y: .55, t: 1 }; };
 const cabe = (i, livre, L, d) => { if (P.vao[i] || P.livre[i] > 2 || P.ramos.some(r => i > r.de - 3 && i < r.de + 6 || i > r.ate - 6 && i < r.ate + 3)) return false; if (P.rua[i] >= 2) return true; const q = ponto(i, L * (P.w[i] / 2 + d)); return livre(q.x, q.z, .3); };
 export function plateia({ add, livre, naTrav, leve }) {
   let n = 0; for (const [a, b, fim] of faixas()) for (let i = Math.max(1, a); i < b; i++) for (const L of [-1, 1]) {
-    if (!cabe(i, livre, L, 2)) continue; const o = lugar(i, L), ry = -P.a[i] - L * Math.PI / 2, q = ponto(i, L * o.g); if (naTrav(q.x, q.z, .5)) continue;
+    if (fim === 2 && (i + (L > 0 ? 1 : 0)) % 3 || !cabe(i, livre, L, 2)) continue; const o = lugar(i, L), ry = -P.a[i] - L * Math.PI / 2, q = ponto(i, L * o.g); if (naTrav(q.x, q.z, .5)) continue;
     add('gradil', i, q.x, q.y + (o.t ? .02 : .1), q.z, 1.04, 1, 1, ry);
-    const N = leve ? 3 : fim ? 9 : 7; for (let k = 0; k < N; k++) { n++; const u = h(n), s = i + (k + u * .8) / N - .5, l = o.a + (k % 2 ? .75 : 0) + h(n + .3) * .45; if (l > o.b) continue; const p = ponto(s, L * l); if (naTrav(p.x, p.z, .5)) continue; /* escala x abaixo de 0,99 faz vibrar */ add('gente', i + k % 3, p.x, p.y + o.y - (o.t ? .02 : 0), p.z, h(n + .6) < (fim ? .62 : .45) ? .98 : 1, .92 + h(n + .1) * .15, 1, ry + (h(n + .2) - .5) * .7, ROUPA[h(n + .4) * 12 | 0]); }
+    const N = fim === 2 ? (leve ? 2 : 5) : leve ? 3 : fim ? 9 : 7; for (let k = 0; k < N; k++) { n++; const u = h(n), s = i + (k + u * .8) / N - .5, l = o.a + (k % 2 ? .75 : 0) + h(n + .3) * .45; if (l > o.b) continue; const p = ponto(s, L * l); if (naTrav(p.x, p.z, .5)) continue; /* escala x abaixo de 0,99 faz vibrar */ add('gente', i + k % 3, p.x, p.y + o.y - (o.t ? .02 : 0), p.z, h(n + .6) < (fim ? .62 : .45) ? .98 : 1, .92 + h(n + .1) * .15, 1, ry + (h(n + .2) - .5) * .7, ROUPA[h(n + .4) * 12 | 0]); }
   }
 }
 export function chegada({ bl, somb, livre, leve, lumes }) {
